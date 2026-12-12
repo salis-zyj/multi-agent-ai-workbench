@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, session } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -86,7 +86,12 @@ ipcMain.handle('pick-app-path', async (_event, appId) => {
   return { ok: true, path: result.filePaths[0] };
 });
 
+const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+app.userAgentFallback = CHROME_UA;
+app.on('session-created', (ses) => { ses.setUserAgent(CHROME_UA); });
+
 app.whenReady().then(() => {
+  session.defaultSession.setUserAgent(CHROME_UA);
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -105,7 +110,11 @@ ipcMain.handle('set-config', (_e, cfg) => {
   fs.writeFileSync(configPath(), JSON.stringify(merged, null, 2));
   return { ok: true };
 });
-ipcMain.handle('open-external', (_e, url) => { shell.openExternal(url); return { ok: true }; });
+ipcMain.handle('open-external', (_e, url) => {
+  if (!/^https:\/\//i.test(String(url || ''))) return { ok: false, error: '只打开 https 链接' };
+  shell.openExternal(url);
+  return { ok: true };
+});
 // 右侧文件预览：选本地文件读文本
 ipcMain.handle('open-file-preview', async () => {
   const r = await dialog.showOpenDialog({ title: '选择要预览的文件', properties: ['openFile'] });
@@ -113,5 +122,8 @@ ipcMain.handle('open-file-preview', async () => {
   const p = r.filePaths[0];
   const stat = fs.statSync(p);
   if (stat.size > 2 * 1024 * 1024) return { ok: true, name: path.basename(p), content: '文件超过 2MB，暂不预览' };
+  if (/\.(xlsx|xls|docx|pptx|pdf|png|jpe?g|gif|zip|exe|dll)$/i.test(p)) {
+    return { ok: true, name: path.basename(p), content: '这个格式（Excel/Word/PDF/图片等）在桌面版暂不支持内嵌预览，先用文本、Markdown、代码、JSON、CSV 文件。' };
+  }
   return { ok: true, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
 });
