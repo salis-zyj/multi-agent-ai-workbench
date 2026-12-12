@@ -1,1 +1,38 @@
-{"author":"salis-zyj","build":{"appId":"com.saliszyj.multiagent.workbench","files":["src/**/*","demo/**/*","package.json"],"nsis":{"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true,"createStartMenuShortcut":true,"oneClick":false,"shortcutName":"多智能体AI工作台"},"productName":"多智能体AI工作台","win":{"artifactName":"MultiAgentAIWorkbench-Setup-${version}.exe","target":"nsis"}},"description":"多智能体AI工作台：集成 Muse、WorkBuddy、DSH、Gemini、Antigravity，多账号、拉群、右侧文件实时预览","devDependencies":{"electron":"^33.0.0","electron-builder":"^25.0.0"},"license":"MIT","main":"src/main.js","name":"multi-agent-ai-workbench","scripts":{"demo":"npx --yes serve demo","dist":"electron-builder --win nsis","dist:dir":"electron-builder --win dir","start":"electron ."},"version":"0.1.0"}
+{
+  "author": "salis-zyj",
+  "build": {
+    "appId": "com.saliszyj.multiagent.workbench",
+    "files": [
+      "src/**/*",
+      "demo/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "shortcutName": "多智能体AI工作台"
+    },
+    "productName": "多智能体AI工作台",
+    "win": {
+      "artifactName": "MultiAgentAIWorkbench-Setup-${version}.exe",
+      "target": "nsis"
+    }
+  },
+  "description": "多智能体AI工作台：集成 Muse、WorkBuddy、DSH、Gemini、Antigravity，多账号、拉群、右侧文件实时预览",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "license": "MIT",
+  "main": "src/main.js",
+  "name": "multi-agent-ai-workbench",
+  "scripts": {
+    "demo": "npx --yes serve demo",
+    "dist": "electron-builder --win nsis --publish never",
+    "dist:dir": "electron-builder --win dir",
+    "start": "electron ."
+  },
+  "version": "0.1.0"
+}
