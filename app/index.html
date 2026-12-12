@@ -59,6 +59,27 @@ dialog label{display:block;font-size:13px;margin:12px 0 4px;color:#9ca3af}
 dialog input,dialog textarea{width:100%;background:#0b1220;border:1px solid #374151;border-radius:8px;color:#fff;padding:9px;font-family:inherit}
 .svc{border:1px solid #374151;border-radius:10px;padding:10px;margin:10px 0}
 .split{width:5px;cursor:col-resize;background:transparent;flex:none}.split:hover{background:#7c3aed}
+
+#browser{flex:1;display:none;flex-direction:row;background:#111827;min-height:0}
+#browser.open{display:flex}
+#browserMain{flex:1;display:flex;flex-direction:column;min-width:0}
+#tabBar{display:flex;gap:4px;padding:6px 10px 0;flex-wrap:wrap;align-items:center}
+.btab{display:flex;align-items:center;gap:6px;background:#1f2937;border:1px solid #374151;border-bottom:none;border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;cursor:pointer;max-width:190px}
+.btab.active{background:#374151;border-color:#7c3aed}
+.btab .bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btab .bx{color:#9ca3af}.btab .bx:hover{color:#f87171}
+#addrBar{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid #1f2937;align-items:center;flex-wrap:wrap}
+#addrInput{flex:1;min-width:200px;background:#0b1220;border:1px solid #374151;border-radius:8px;color:#fff;padding:8px 10px;font-size:13px}
+#browserViews{flex:1;position:relative;background:#fff}
+#browserViews webview{position:absolute;inset:0;width:100%;height:100%;display:none}
+#browserViews webview.active{display:flex}
+#agentPanel{width:330px;min-width:270px;border-left:1px solid #1f2937;background:#0b1220;display:flex;flex-direction:column}
+#agentPanel h2{font-size:14px;margin:12px 12px 4px}
+#agentPanel .hint{font-size:12px;color:#9ca3af;margin:0 12px 8px;line-height:1.7}
+#agentCmd{margin:0 12px;background:#111827;border:1px solid #374151;border-radius:10px;color:#fff;padding:10px;font-family:inherit;font-size:13px;resize:vertical;min-height:64px}
+#agentRow{display:flex;gap:6px;margin:10px 12px;align-items:center;flex-wrap:wrap}
+#agentLog{flex:1;overflow:auto;margin:0 12px 12px;background:#111827;border:1px solid #1f2937;border-radius:10px;padding:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+#agentBanner{display:none;margin:0 12px 10px;padding:10px;border:1px dashed #7c3aed;border-radius:10px;color:#c4b5fd;font-size:12px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -67,6 +88,7 @@ dialog input,dialog textarea{width:100%;background:#0b1220;border:1px solid #374
   <div id="tools"></div>
   <div id="sideBtns">
     <button id="btnGroup">群聊 / 一问多答</button>
+    <button id="btnBrowser">浏览器 + 智能体</button>
     <button id="btnFile">文件预览</button>
     <button id="btnSettings">设置</button>
   </div>
@@ -99,6 +121,35 @@ dialog input,dialog textarea{width:100%;background:#0b1220;border:1px solid #374
       <button id="btnStop" style="display:none">停止</button>
       <button class="primary" id="btnSend">发送</button>
     </div>
+  </div>
+
+  <div id="browser">
+    <div id="browserMain">
+      <div id="tabBar"></div>
+      <div id="addrBar">
+        <button id="bBack">←</button><button id="bFwd">→</button><button id="bReload">刷新</button>
+        <input id="addrInput" placeholder="输入网址或搜索词，回车打开">
+        <button id="bGo" class="primary">打开</button>
+        <span style="font-size:12px;color:#9ca3af">快捷：</span>
+        <button data-shortcut="https://www.xiaohongshu.com">小红书</button>
+        <button data-shortcut="https://www.goofish.com">闲鱼</button>
+        <button data-shortcut="https://github.com">GitHub</button>
+        <button data-shortcut="https://www.baidu.com">百度</button>
+      </div>
+      <div id="browserViews"></div>
+    </div>
+    <aside id="agentPanel">
+      <h2>浏览器智能体</h2>
+      <div class="hint">下指令，模型一步步操作左侧内嵌页（打开、点击、输入、读取）。干活的是你填密钥的模型，不是 Muse；铁律：最后一步提交/发布/发送/付款/删除/确认类动作一律先弹确认，你点了才执行，绝不自动完成。浏览器登录态在独立分区 persist:browser，与左侧工具账号分区互不相通，需在此重新登录。</div>
+      <div id="agentBanner"></div>
+      <textarea id="agentCmd" placeholder="例如：打开小红书，搜索「运营周报」，把前三条笔记标题读给我"></textarea>
+      <div id="agentRow">
+        <select id="agentModel"></select>
+        <button id="btnAgentStart" class="primary">开始</button>
+        <button id="btnAgentStop" style="display:none">停止</button>
+      </div>
+      <div id="agentLog">操作日志会显示在这里。</div>
+    </aside>
   </div>
 </section>
 <div class="split" id="splitRight"></div>
@@ -176,7 +227,7 @@ function renderTools(){
   });
 }
 function openTool(t,acct){
-  $('group').classList.remove('open'); views.style.display='block';
+  $('group').classList.remove('open'); $('browser').classList.remove('open'); views.style.display='block';
   current={tool:t.id,acct};
   $('curTool').textContent=t.name; $('curAcct').textContent='· '+acct;
   if(t.localOnly){ views.querySelectorAll('webview').forEach(v=>v.classList.remove('active')); renderTools(); launchLocal(t); return; }
@@ -483,7 +534,7 @@ $('btnExport').onclick=async()=>{
 
 // ---------- 打开群聊 ----------
 function openGroup(){
-  views.style.display='none';
+  views.style.display='none'; $('browser').classList.remove('open');
   $('group').classList.add('open');
   $('curTool').textContent='智能体群聊 / 一问多答';
   $('curAcct').textContent='· API 模型';
@@ -558,6 +609,240 @@ function drag(splitId,targetId,min,max,fromRight){
 }
 drag('splitSide','side',180,440,false);
 drag('splitRight','right',240,700,true);
+
+
+// ---------- 内嵌浏览器 + 浏览器智能体（v0.4） ----------
+const CHROME_UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+let btabs=[], bActiveId=null, bSeq=0;
+function normalizeUrl(raw){
+  raw=String(raw||'').trim(); if(!raw) return null;
+  if(/^https?:\/\//i.test(raw)) return raw;
+  if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw)) return 'https://'+raw;
+  return 'https://www.baidu.com/s?wd='+encodeURIComponent(raw);
+}
+function activeTab(){return btabs.find(t=>t.id===bActiveId)}
+function renderTabs(){
+  const bar=$('tabBar'); bar.innerHTML='';
+  btabs.forEach(t=>{
+    const d=document.createElement('div'); d.className='btab'+(t.id===bActiveId?' active':'');
+    d.innerHTML='<span class="bt"></span><span class="bx" title="关闭标签">✕</span>';
+    d.querySelector('.bt').textContent=t.title||t.url;
+    d.onclick=()=>switchTab(t.id);
+    d.querySelector('.bx').onclick=e=>{e.stopPropagation();closeTab(t.id)};
+    bar.appendChild(d);
+  });
+  const add=document.createElement('button'); add.textContent='+ 新标签';
+  add.onclick=()=>newTab('https://www.baidu.com'); bar.appendChild(add);
+  const note=document.createElement('span');
+  note.style.cssText='font-size:12px;color:#6b7280;margin-left:8px';
+  note.textContent='登录分区：persist:browser（与工具账号分区独立）';
+  bar.appendChild(note);
+}
+function newTab(url){
+  url=normalizeUrl(url)||'https://www.baidu.com';
+  const id='b'+(++bSeq);
+  const wv=document.createElement('webview');
+  wv.setAttribute('partition','persist:browser');
+  wv.setAttribute('allowpopups','');
+  wv.setAttribute('useragent',CHROME_UA);
+  wv.src=url;
+  $('browserViews').appendChild(wv);
+  const tab={id,url,title:url,wv};
+  btabs.push(tab);
+  wv.addEventListener('page-title-updated',e=>{tab.title=e.title;renderTabs()});
+  const sync=()=>{ try{tab.url=wv.getURL()}catch(_){} if(tab.id===bActiveId)$('addrInput').value=tab.url; renderTabs(); };
+  wv.addEventListener('did-navigate',sync);
+  wv.addEventListener('did-navigate-in-page',sync);
+  switchTab(id);
+  return tab;
+}
+function switchTab(id){
+  bActiveId=id;
+  btabs.forEach(t=>t.wv.classList.toggle('active',t.id===id));
+  const t=activeTab(); if(t)$('addrInput').value=t.url;
+  renderTabs();
+}
+function closeTab(id){
+  const i=btabs.findIndex(t=>t.id===id); if(i<0)return;
+  btabs[i].wv.remove(); btabs.splice(i,1);
+  if(bActiveId===id){ bActiveId=btabs.length?btabs[Math.max(0,i-1)].id:null; }
+  if(!btabs.length){ newTab('https://www.baidu.com'); return; }
+  switchTab(bActiveId);
+}
+function gotoUrl(raw){
+  const url=normalizeUrl(raw); if(!url)return null;
+  let t=activeTab(); if(!t)t=newTab(url); else {t.url=url;t.wv.src=url;$('addrInput').value=url;}
+  return url;
+}
+$('bGo').onclick=()=>gotoUrl($('addrInput').value);
+$('addrInput').addEventListener('keydown',e=>{if(e.key==='Enter')gotoUrl($('addrInput').value)});
+$('bBack').onclick=()=>activeTab()?.wv.goBack();
+$('bFwd').onclick=()=>activeTab()?.wv.goForward();
+$('bReload').onclick=()=>activeTab()?.wv.reload();
+document.querySelectorAll('[data-shortcut]').forEach(b=>b.onclick=()=>gotoUrl(b.dataset.shortcut));
+
+async function refreshAgentModels(){
+  const {list}=await providers();
+  const sel=$('agentModel'); const prev=sel.value; sel.innerHTML='';
+  list.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;sel.appendChild(o)});
+  if(prev&&list.some(p=>p.id===prev))sel.value=prev;
+  const banner=$('agentBanner');
+  if(!list.length){
+    banner.style.display='block';
+    banner.innerHTML='还没填任何 API 密钥，智能体不能干活。点左下「设置」填 DeepSeek / Gemini 密钥（或添加 OpenAI 兼容自定义服务），保存后回来下指令。';
+  }else banner.style.display='none';
+  return list;
+}
+function openBrowser(){
+  views.style.display='none';
+  $('group').classList.remove('open');
+  $('browser').classList.add('open');
+  $('curTool').textContent='内嵌浏览器';
+  $('curAcct').textContent='· 分区 persist:browser';
+  if(!btabs.length)newTab('https://www.baidu.com');
+  refreshAgentModels();
+}
+$('btnBrowser').onclick=openBrowser;
+
+// ---- 安全：危险按钮关键词 ----
+const DANGER_WORDS=['发布','发送','付款','支付','删除','提交','确认','完成','保存并','立即购买','下单','转账','注销','清空','确定'];
+function isFinalAction(act,elText){ return !!(act&&act.final)||isDangerous(elText); }
+function isDangerous(text){ return DANGER_WORDS.some(w=>String(text||'').includes(w)); }
+
+// ---- 模型动作解析 ----
+const AGENT_ACTIONS=['goto','click','type','scroll','read','done','ask'];
+function parseAgentAction(text){
+  if(!text)return null;
+  let s=String(text).replace(/```(?:json)?/gi,'').trim();
+  const start=s.indexOf('{'), end=s.lastIndexOf('}');
+  if(start<0||end<=start)return null;
+  try{
+    const obj=JSON.parse(s.slice(start,end+1));
+    if(!obj||!AGENT_ACTIONS.includes(obj.action))return null;
+    return obj;
+  }catch(_){ return null; }
+}
+async function callModelOnce(p,messages,signal){
+  if(p.kind==='gemini') return callGemini(p,messages,()=>{},signal);
+  const r=await fetch(p.base+'/chat/completions',{method:'POST',signal,
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
+    body:JSON.stringify({model:p.model,messages,stream:false})});
+  if(!r.ok)throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
+  const j=await r.json();
+  return j.choices?.[0]?.message?.content||'';
+}
+
+// ---- 页面快照与动作执行（在 webview 内跑） ----
+const SNAPSHOT_JS=`(function(){
+  var els=[].slice.call(document.querySelectorAll('a,button,input,textarea,select,[role="button"],[onclick]'));
+  var out=[],idx=0;
+  for(var i=0;i<els.length&&out.length<120;i++){
+    var el=els[i],r=el.getBoundingClientRect(),st=getComputedStyle(el);
+    if(r.width<2||r.height<2||st.display==='none'||st.visibility==='hidden')continue;
+    el.setAttribute('data-wb-idx',String(idx));
+    var text=(el.innerText||el.value||el.placeholder||el.getAttribute('aria-label')||el.title||'').trim().replace(/\\s+/g,' ').slice(0,80);
+    out.push({idx:idx,tag:el.tagName.toLowerCase(),type:el.type||'',text:text,
+      placeholder:el.placeholder||'',href:el.href||''});
+    idx++;
+  }
+  return {title:document.title,url:location.href,
+    text:(document.body?document.body.innerText:'').replace(/\\s+/g,' ').slice(0,3000),
+    elements:out};
+})()`;
+function actionJs(act){
+  const idx=Number(act.index);
+  if(act.action==='click')return `(function(){var el=document.querySelector('[data-wb-idx="${idx}"]');if(!el)return 'notfound';el.scrollIntoView({block:'center'});el.click();return 'clicked'})()`;
+  if(act.action==='type')return `(function(){var el=document.querySelector('[data-wb-idx="${idx}"]');if(!el)return 'notfound';if(el.type==='password')return 'password';el.focus();var v=${JSON.stringify(String(act.text||''))};var proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;var setter=Object.getOwnPropertyDescriptor(proto,'value');if(setter&&setter.set)setter.set.call(el,v);else el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));return 'typed'})()`;
+  if(act.action==='scroll')return `(function(){window.scrollBy(0,${act.direction==='up'?-600:600});return 'scrolled'})()`;
+  if(act.action==='read')return `(function(){return (document.body?document.body.innerText:'').slice(0,6000)})()`;
+  return 'null';
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let agentRunning=false, agentAbort=null;
+function agentLog(line){
+  const box=$('agentLog');
+  if(box.dataset.started!=='1'){box.textContent='';box.dataset.started='1';}
+  box.textContent+=line+'\n'; box.scrollTop=box.scrollHeight;
+}
+async function runAgent(){
+  if(agentRunning)return;
+  const cmd=$('agentCmd').value.trim();
+  if(!cmd){alert('先输入指令');return}
+  const list=await refreshAgentModels();
+  const p=list.find(x=>x.id===$('agentModel').value)||list[0];
+  if(!p){alert('还没填 API 密钥：点左下「设置」填 DeepSeek / Gemini 密钥或添加自定义服务。');return}
+  if(!activeTab())newTab('https://www.baidu.com');
+  agentRunning=true; agentAbort=new AbortController();
+  $('btnAgentStart').disabled=true; $('btnAgentStop').style.display='';
+  $('agentLog').dataset.started=''; agentLog('开始：'+cmd+'（模型 '+p.name+'，上限 20 步）');
+  const sys='你是浏览器操作智能体。根据用户指令和当前页面信息，每次只输出一个 JSON 动作，不要输出其他文字。'
+    +'动作格式：{"action":"goto","url":"https://..."} 打开网址；'
+    +'{"action":"click","index":序号} 点击元素；'
+    +'{"action":"type","index":序号,"text":"要输入的内容"} 在输入框输入（不要填密码）；'
+    +'{"action":"scroll","direction":"down"} 滚动；'
+    +'{"action":"read"} 读取页面全文；'
+    +'{"action":"ask","question":"需要用户确认或补充的问题"}；'
+    +'{"action":"done","summary":"完成情况总结"}。'
+    +'元素序号来自页面元素清单。铁律：提交、发布、发送、付款、删除、确认类最终动作，必须在动作里加 "final":true，本地会先弹确认、用户点了才执行，绝不自动完成；done 只能在最终动作已确认执行后输出。';
+  const history=[{role:'system',content:sys},{role:'user',content:'指令：'+cmd}];
+  try{
+    for(let step=1;step<=20;step++){
+      if(!agentRunning){agentLog('已停止');break}
+      const tab=activeTab();
+      let snap;
+      try{ snap=await tab.wv.executeJavaScript(SNAPSHOT_JS); }
+      catch(e){ agentLog('第'+step+'步 读取页面失败：'+e.message); break; }
+      const elemText=snap.elements.map(e=>'['+e.idx+'] '+e.tag+(e.type?'/'+e.type:'')+' '+(e.text||e.placeholder||'')).join('\n');
+      history.push({role:'user',content:'当前页面：'+snap.title+'\nURL：'+snap.url+'\n页面文字摘录：'+snap.text+'\n可交互元素：\n'+elemText});
+      let reply=await callModelOnce(p,history,agentAbort.signal);
+      let act=parseAgentAction(reply);
+      if(!act){
+        agentLog('第'+step+'步 模型回复无法解析，重试一次');
+        history.push({role:'assistant',content:reply});
+        history.push({role:'user',content:'上条回复不是合法 JSON 动作，请只输出一个 JSON 动作。'});
+        reply=await callModelOnce(p,history,agentAbort.signal);
+        act=parseAgentAction(reply);
+        if(!act){agentLog('第'+step+'步 仍无法解析，停止。模型原文：'+String(reply).slice(0,300));break}
+      }
+      history.push({role:'assistant',content:JSON.stringify(act)});
+      if(act.action==='done'){agentLog('完成：'+(act.summary||''));break}
+      if(act.action==='ask'){agentLog('需要你确认：'+(act.question||''));alert(act.question||'智能体需要你确认');break}
+      if(act.action==='goto'){
+        const url=normalizeUrl(act.url);
+        if(!url||!/^https?:\/\//i.test(url)){agentLog('第'+step+'步 拒绝非法网址：'+act.url);break}
+        agentLog('第'+step+'步 打开 '+url); gotoUrl(url); await sleep(2500); continue;
+      }
+      if(act.action==='click'||act.action==='type'){
+        const el=snap.elements.find(e=>e.idx===Number(act.index));
+        if(!el){agentLog('第'+step+'步 元素序号不存在：'+act.index);history.push({role:'user',content:'元素序号 '+act.index+' 不存在，请从清单里选。'});continue}
+        if(act.action==='type'&&el.type==='password'){agentLog('第'+step+'步 拒绝自动填写密码框，请手动输入');break}
+        if(act.action==='click'&&isFinalAction(act,el.text)){
+          agentLog('第'+step+'步 最终动作待确认：点击「'+el.text+'」（'+snap.title+' '+snap.url+'）');
+          if(!confirm('最后一步确认\n\n将要执行：点击「'+el.text+'」\n所在页面：'+snap.title+'\n网址：'+snap.url+'\n\n点了确认才会执行，取消则停止智能体。')){agentLog('你取消了最终动作，停止');break}
+          agentLog('你已确认，执行最终动作');
+        }
+        agentLog('第'+step+'步 '+(act.action==='click'?('点击 ['+el.idx+'] '+el.text):('在 ['+el.idx+'] '+(el.text||el.placeholder)+' 输入：'+act.text)));
+      }else if(act.action==='scroll'){ agentLog('第'+step+'步 滚动页面'); }
+      else if(act.action==='read'){ agentLog('第'+step+'步 读取页面全文'); }
+      let result;
+      try{ result=await tab.wv.executeJavaScript(actionJs(act)); }
+      catch(e){ result='执行出错：'+e.message; }
+      if(result==='password'){agentLog('拒绝自动填写密码框，请手动输入');break}
+      if(act.action==='read') history.push({role:'user',content:'页面全文：\n'+String(result).slice(0,6000)});
+      else history.push({role:'user',content:'动作执行结果：'+result});
+      agentLog('  结果：'+String(result).slice(0,120));
+      await sleep(1500);
+      if(step===20)agentLog('达到 20 步上限，停止。需要继续就再下一次指令。');
+    }
+  }catch(e){
+    agentLog(e.name==='AbortError'?'已停止':'失败：'+e.message+'。检查密钥/网络，或手动接手操作页面。');
+  }
+  agentRunning=false; agentAbort=null;
+  $('btnAgentStart').disabled=false; $('btnAgentStop').style.display='none';
+}
+$('btnAgentStart').onclick=runAgent;
+$('btnAgentStop').onclick=()=>{agentRunning=false;if(agentAbort)agentAbort.abort();};
+$('agentCmd').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))runAgent()});
 
 renderTools();
 renderAssistants();
