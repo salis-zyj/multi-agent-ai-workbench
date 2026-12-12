@@ -34,10 +34,11 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
+      nodeIntegration: false,
+      webviewTag: true
     }
   });
-  win.loadFile(path.join(__dirname, '..', 'demo', 'index.html'));
+  win.loadFile(path.join(__dirname, '..', 'app', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
@@ -94,4 +95,23 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+// 配置读写（API 密钥、本机软件路径，只存本机 userData）
+ipcMain.handle('get-config', () => loadConfig());
+ipcMain.handle('set-config', (_e, cfg) => {
+  const merged = { ...loadConfig(), ...cfg, apps: { ...(loadConfig().apps||{}), ...(cfg.apps||{}) } };
+  fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+  fs.writeFileSync(configPath(), JSON.stringify(merged, null, 2));
+  return { ok: true };
+});
+ipcMain.handle('open-external', (_e, url) => { shell.openExternal(url); return { ok: true }; });
+// 右侧文件预览：选本地文件读文本
+ipcMain.handle('open-file-preview', async () => {
+  const r = await dialog.showOpenDialog({ title: '选择要预览的文件', properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return { ok: false };
+  const p = r.filePaths[0];
+  const stat = fs.statSync(p);
+  if (stat.size > 2 * 1024 * 1024) return { ok: true, name: path.basename(p), content: '文件超过 2MB，暂不预览' };
+  return { ok: true, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
 });

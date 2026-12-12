@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>多智能体AI工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#111827;color:#e5e7eb;height:100vh;display:flex;overflow:hidden}
+#side{width:250px;min-width:190px;background:#0b1220;border-right:1px solid #1f2937;display:flex;flex-direction:column}
+#side h1{font-size:16px;margin:14px}
+.tool{margin:4px 10px;padding:10px;border:1px solid #1f2937;border-radius:10px;cursor:pointer;background:#111827}
+.tool.active{border-color:#8b5cf6;background:#1e1b4b}
+.tool b{display:block;font-size:14px}.tool span{font-size:12px;color:#9ca3af}
+.tool .row{display:flex;gap:6px;margin-top:8px}
+button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
+button:hover{background:#374151}button.primary{background:#7c3aed;border-color:#7c3aed}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #1f2937;background:#0b1220}
+#top b{font-size:14px}#top .acct{color:#c4b5fd;font-size:13px}
+#views{flex:1;position:relative;background:#fff}
+webview{position:absolute;inset:0;width:100%;height:100%;display:none}
+webview.active{display:flex}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6b7280;background:#111827;font-size:15px;text-align:center;line-height:2}
+#right{width:340px;min-width:260px;border-left:1px solid #1f2937;background:#0b1220;display:none;flex-direction:column}
+#right.open{display:flex}
+#right h2{font-size:14px;margin:12px}
+#fileBody{flex:1;overflow:auto;padding:0 14px 14px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+#group{flex:1;display:none;flex-direction:column;background:#111827}
+#group.open{display:flex}
+#msgs{flex:1;overflow:auto;padding:16px}
+.msg{margin:10px 0;padding:10px 12px;border-radius:12px;background:#1f2937;max-width:85%}
+.msg.me{margin-left:auto;background:#4c1d95}
+.msg .who{font-size:12px;color:#c4b5fd;margin-bottom:4px}
+#composer{display:flex;gap:8px;padding:12px;border-top:1px solid #1f2937}
+#composer input{flex:1;background:#0b1220;border:1px solid #374151;border-radius:10px;color:#fff;padding:10px}
+dialog{background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:14px;width:520px;max-width:92vw}
+dialog label{display:block;font-size:13px;margin:12px 0 4px;color:#9ca3af}
+dialog input{width:100%;background:#0b1220;border:1px solid #374151;border-radius:8px;color:#fff;padding:9px}
+.split{width:5px;cursor:col-resize;background:transparent}.split:hover{background:#7c3aed}
+</style>
+</head>
+<body>
+<aside id="side">
+  <h1>多智能体AI工作台</h1>
+  <div id="tools"></div>
+  <div style="margin:10px;display:flex;gap:6px;flex-wrap:wrap">
+    <button id="btnGroup">群聊</button>
+    <button id="btnFile">打开文件预览</button>
+    <button id="btnSettings">设置</button>
+  </div>
+  <div style="margin:auto 12px 12px;font-size:12px;color:#6b7280;line-height:1.7">点工具在右侧直接登录使用，每个账号独立隔离。本地软件点「启动本机版」。</div>
+</aside>
+<div class="split" id="splitSide"></div>
+<section id="main">
+  <div id="top"><b id="curTool">未选择</b><span class="acct" id="curAcct"></span><span style="flex:1"></span>
+    <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
+  </div>
+  <div id="views"><div id="empty">← 点左侧任意智能体<br>在工作台里直接登录、直接用</div></div>
+  <div id="group">
+    <div id="msgs"></div>
+    <div id="composer"><input id="groupInput" placeholder="发到群里，DeepSeek / Gemini 通过 API 回复（在设置里填密钥）"><button class="primary" id="btnSend">发送</button></div>
+  </div>
+</section>
+<div class="split" id="splitRight"></div>
+<aside id="right"><h2 id="fileName">文件预览</h2><div id="fileBody"></div></aside>
+
+<dialog id="settings">
+  <h3>设置</h3>
+  <label>DeepSeek API 密钥（群聊用）</label><input id="cfgDeepseek" type="password">
+  <label>Gemini API 密钥（群聊用）</label><input id="cfgGemini" type="password">
+  <label>WorkBuddy 本机版路径（exe）</label><input id="cfgWorkbuddy" placeholder="点工具卡上的「选路径」也可">
+  <label>DSH 本机版路径（exe）</label><input id="cfgDsh">
+  <label>Antigravity 本机版路径（exe）</label><input id="cfgAntigravity">
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button id="cfgCancel">取消</button><button class="primary" id="cfgSave">保存</button>
+  </div>
+</dialog>
+
+<script>
+const TOOLS=[
+ {id:'muse',name:'Muse',desc:'Meta 智能体，网页版内嵌',url:'https://muse.ai'},
+ {id:'gemini',name:'Gemini',desc:'谷歌智能体，网页版内嵌',url:'https://gemini.google.com/app'},
+ {id:'dsh',name:'DSH / DeepSeek',desc:'DeepSeek 网页版 + 本机版',url:'https://chat.deepseek.com',local:true},
+ {id:'workbuddy',name:'WorkBuddy',desc:'腾讯智能体，本机版启动',url:'https://www.tencent.com',local:true},
+ {id:'antigravity',name:'Antigravity',desc:'谷歌开发智能体，本机版启动',url:'https://antigravity.google',local:true},
+];
+let accounts=JSON.parse(localStorage.getItem('accounts')||'{}');
+let current=null; // {tool, acct}
+const views=document.getElementById('views');
+
+function saveAccounts(){localStorage.setItem('accounts',JSON.stringify(accounts))}
+function acctList(tool){ if(!accounts[tool]) accounts[tool]=['账号1']; return accounts[tool]; }
+
+function renderTools(){
+  const box=document.getElementById('tools'); box.innerHTML='';
+  TOOLS.forEach(t=>{
+    const div=document.createElement('div'); div.className='tool'+(current&&current.tool===t.id?' active':'');
+    const accts=acctList(t.id);
+    div.innerHTML=`<b>${t.name}</b><span>${t.desc}</span>`;
+    const row=document.createElement('div'); row.className='row';
+    accts.forEach(a=>{
+      const b=document.createElement('button'); b.textContent=a;
+      if(current&&current.tool===t.id&&current.acct===a) b.className='primary';
+      b.onclick=e=>{e.stopPropagation();openTool(t,a)};
+      row.appendChild(b);
+    });
+    const add=document.createElement('button'); add.textContent='+账号';
+    add.onclick=e=>{e.stopPropagation();const n='账号'+(accts.length+1);accts.push(n);saveAccounts();renderTools();openTool(t,n)};
+    row.appendChild(add);
+    if(t.local){
+      const launch=document.createElement('button'); launch.textContent='启动本机版';
+      launch.onclick=async e=>{e.stopPropagation();const r=await window.workbench.launchApp(t.id);if(!r.ok)alert(r.error+'，点「选路径」指定 exe');};
+      row.appendChild(launch);
+      const pick=document.createElement('button'); pick.textContent='选路径';
+      pick.onclick=async e=>{e.stopPropagation();await window.workbench.pickAppPath(t.id);};
+      row.appendChild(pick);
+    }
+    div.appendChild(row);
+    div.onclick=()=>openTool(t,accts[0]);
+    box.appendChild(div);
+  });
+}
+
+function openTool(t,acct){
+  document.getElementById('group').classList.remove('open');
+  views.style.display='block';
+  current={tool:t.id,acct};
+  document.getElementById('curTool').textContent=t.name;
+  document.getElementById('curAcct').textContent='· '+acct;
+  document.getElementById('empty').style.display='none';
+  const key=t.id+'::'+acct;
+  let wv=views.querySelector(`webview[data-key="${key}"]`);
+  views.querySelectorAll('webview').forEach(v=>v.classList.remove('active'));
+  if(!wv){
+    wv=document.createElement('webview');
+    wv.dataset.key=key;
+    wv.setAttribute('partition','persist:'+key); // 每账号独立登录态
+    wv.setAttribute('allowpopups','');
+    wv.src=t.url;
+    views.appendChild(wv);
+  }
+  wv.classList.add('active');
+  renderTools();
+}
+function activeView(){return views.querySelector('webview.active')}
+document.getElementById('btnReload').onclick=()=>activeView()?.reload();
+document.getElementById('btnBack').onclick=()=>activeView()?.goBack();
+document.getElementById('btnExt').onclick=()=>{const v=activeView(); if(v) window.workbench.openExternal(v.getURL());};
+
+// 群聊：API 型智能体真回复
+document.getElementById('btnGroup').onclick=()=>{
+  views.style.display='none';
+  document.getElementById('group').classList.add('open');
+  document.getElementById('curTool').textContent='智能体群聊';
+  document.getElementById('curAcct').textContent='· DeepSeek + Gemini（API）';
+};
+function addMsg(who,text,me){
+  const d=document.createElement('div'); d.className='msg'+(me?' me':'');
+  d.innerHTML=`<div class="who">${who}</div>`; d.appendChild(document.createTextNode(text));
+  const box=document.getElementById('msgs'); box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+document.getElementById('btnSend').onclick=async()=>{
+  const inp=document.getElementById('groupInput'); const text=inp.value.trim(); if(!text)return;
+  inp.value=''; addMsg('我',text,true);
+  const cfg=await window.workbench.getConfig();
+  const jobs=[];
+  if(cfg.apiKeys?.deepseek) jobs.push(['DeepSeek',fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKeys.deepseek},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:text}]})}).then(r=>r.json()).then(j=>j.choices?.[0]?.message?.content||JSON.stringify(j).slice(0,300))]);
+  if(cfg.apiKeys?.gemini) jobs.push(['Gemini',fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+cfg.apiKeys.gemini,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text}]}]})}).then(r=>r.json()).then(j=>j.candidates?.[0]?.content?.parts?.[0]?.text||JSON.stringify(j).slice(0,300))]);
+  if(!jobs.length){addMsg('系统','还没填 API 密钥：点左下「设置」填 DeepSeek / Gemini 密钥，群聊就能真回复。Muse 没有公开 API，在左侧点 Muse 直接用。');return;}
+  for(const [name,p] of jobs){ try{addMsg(name,await p)}catch(e){addMsg(name,'调用失败：'+e.message)} }
+};
+document.getElementById('groupInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btnSend').click()});
+
+// 文件预览
+document.getElementById('btnFile').onclick=async()=>{
+  const r=await window.workbench.openFilePreview(); if(!r.ok)return;
+  document.getElementById('right').classList.add('open');
+  document.getElementById('fileName').textContent=r.name;
+  document.getElementById('fileBody').textContent=r.content;
+};
+
+// 设置
+const dlg=document.getElementById('settings');
+document.getElementById('btnSettings').onclick=async()=>{
+  const cfg=await window.workbench.getConfig();
+  cfgDeepseek.value=cfg.apiKeys?.deepseek||''; cfgGemini.value=cfg.apiKeys?.gemini||'';
+  cfgWorkbuddy.value=cfg.apps?.workbuddy||''; cfgDsh.value=cfg.apps?.dsh||''; cfgAntigravity.value=cfg.apps?.antigravity||'';
+  dlg.showModal();
+};
+document.getElementById('cfgCancel').onclick=()=>dlg.close();
+document.getElementById('cfgSave').onclick=async()=>{
+  await window.workbench.setConfig({apiKeys:{deepseek:cfgDeepseek.value.trim(),gemini:cfgGemini.value.trim()},
+    apps:{workbuddy:cfgWorkbuddy.value.trim(),dsh:cfgDsh.value.trim(),antigravity:cfgAntigravity.value.trim()}});
+  dlg.close(); alert('已保存（只存在本机）');
+};
+
+// 分栏拖动
+function drag(splitId,targetId,min,max,fromRight){
+  const sp=document.getElementById(splitId),el=document.getElementById(targetId);
+  sp.addEventListener('mousedown',e=>{
+    const startX=e.clientX,startW=el.offsetWidth;
+    const move=ev=>{let w=startW+(fromRight?startX-ev.clientX:ev.clientX-startX);el.style.width=Math.max(min,Math.min(max,w))+'px'};
+    const up=()=>{removeEventListener('mousemove',move);removeEventListener('mouseup',up)};
+    addEventListener('mousemove',move);addEventListener('mouseup',up);
+  });
+}
+drag('splitSide','side',170,420,false);
+drag('splitRight','right',240,700,true);
+
+renderTools();
+</script>
+</body>
+</html>
