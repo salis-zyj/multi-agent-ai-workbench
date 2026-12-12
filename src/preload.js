@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('workbench', {
   pickDirectory: () => ipcRenderer.invoke('pick-directory'),
   listProjectDir: (dir) => ipcRenderer.invoke('list-project-dir', dir),
   readProjectFile: (root, file) => ipcRenderer.invoke('read-project-file', root, file),
+  findApp: (appId, exeNames) => ipcRenderer.invoke('find-app', appId, exeNames),
+  launchPath: (target) => ipcRenderer.invoke('launch-path', target),
+  runCli: (command, prompt) => ipcRenderer.invoke('run-cli', command, prompt),
   saveTextFile: (name, content) => ipcRenderer.invoke('save-text-file', name, content),
   // 电脑智能体（v0.5）
   pcAgentState: () => ipcRenderer.invoke('pc-agent-state'),

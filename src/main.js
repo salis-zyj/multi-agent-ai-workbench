@@ -201,6 +201,109 @@ ipcMain.handle('save-text-file', async (_e, name, content) => {
   return { ok: true, path: r.filePath };
 });
 
+
+// ---------- v0.6 本机版自动查找 / 通用启动 / CLI ----------
+function scanForExe(exeNames, maxDepth) {
+  const roots = [
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'),
+    process.env.LOCALAPPDATA,
+    process.env.ProgramFiles,
+    process.env['ProgramFiles(x86)'],
+    process.env.APPDATA
+  ].filter(Boolean);
+  const wanted = new Set((exeNames || []).map((x) => String(x).toLowerCase()));
+  if (!wanted.size) return null;
+  const queue = roots.map((r) => ({ dir: r, depth: 0 }));
+  let visited = 0;
+  while (queue.length && visited < 4000) {
+    const { dir, depth } = queue.shift();
+    visited++;
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    for (const en of entries) {
+      const full = path.join(dir, en.name);
+      if (en.isFile() && wanted.has(en.name.toLowerCase())) return full;
+      if (en.isDirectory() && depth < (maxDepth || 3) && !/^(node_modules|cache|Cache|temp|Temp)$/i.test(en.name)) {
+        queue.push({ dir: full, depth: depth + 1 });
+      }
+    }
+  }
+  return null;
+}
+function registryFindExe(exeNames) {
+  // 查卸载注册表 DisplayIcon / InstallLocation（只读 reg query）
+  return new Promise((resolve) => {
+    if (process.platform !== 'win32') return resolve(null);
+    const keys = [
+      'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall',
+      'HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall',
+      'HKLM\\Software\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall'
+    ];
+    let pending = keys.length, found = null;
+    const wanted = (exeNames || []).map((x) => String(x).toLowerCase());
+    keys.forEach((key) => {
+      const child = spawn('reg.exe', ['query', key, '/s', '/v', 'DisplayIcon'], { windowsHide: true });
+      let out = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.on('error', () => { if (--pending === 0) resolve(found); });
+      child.on('close', () => {
+        if (!found) {
+          for (const line of out.split(/\r?\n/)) {
+            const m = line.match(/REG_(?:EXPAND_)?SZ\s+(.+)$/i);
+            if (!m) continue;
+            const candidate = m[1].trim().replace(/,\d+$/, '').replace(/^"|"$/g, '');
+            if (wanted.includes(path.basename(candidate).toLowerCase()) && fs.existsSync(candidate)) { found = candidate; break; }
+          }
+        }
+        if (--pending === 0) resolve(found);
+      });
+    });
+  });
+}
+ipcMain.handle('find-app', async (_e, appId, exeNames) => {
+  const cfg = loadConfig();
+  const configured = cfg.apps && cfg.apps[appId];
+  if (configured && fs.existsSync(configured)) return { ok: true, path: configured, source: '已保存路径' };
+  const names = (exeNames && exeNames.length ? exeNames : DEFAULT_APPS[appId]) || [];
+  const scanned = scanForExe(names, 3);
+  const found = scanned || await registryFindExe(names);
+  if (!found) return { ok: false, error: '常见安装目录与注册表里都没找到，请手动选择 exe' };
+  cfg.apps = cfg.apps || {}; cfg.apps[appId] = found; saveConfig(cfg);
+  return { ok: true, path: found, source: scanned ? '常见安装目录' : '注册表' };
+});
+ipcMain.handle('launch-path', async (_e, target) => {
+  const full = String(target || '').trim();
+  if (!full) return { ok: false, error: '没给程序路径' };
+  if (!/\.(exe|lnk|bat|cmd)$/i.test(full)) return { ok: false, error: '只启动 exe/lnk/bat/cmd' };
+  if (!fs.existsSync(full)) return { ok: false, error: '程序不存在：' + full };
+  spawn(full, [], { detached: true, stdio: 'ignore' }).unref();
+  return { ok: true, path: full };
+});
+// CLI 智能体：把提示词经 stdin 发给命令行进程，收 stdout（上限 60 秒/64KB）
+ipcMain.handle('run-cli', async (_e, command, prompt) => {
+  const cmd = String(command || '').trim();
+  if (!cmd) return { ok: false, error: '没填 CLI 命令' };
+  if (/[;&|><`$]/.test(cmd)) return { ok: false, error: 'CLI 命令只填程序与固定参数，不要带管道/重定向等符号' };
+  const parts = cmd.match(/"[^"]+"|\S+/g).map((x) => x.replace(/^"|"$/g, ''));
+  const env = { ...process.env };
+  for (const k of Object.keys(env)) if (/KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL/i.test(k)) delete env[k];
+  return new Promise((resolve) => {
+    let child;
+    try { child = spawn(parts[0], parts.slice(1), { env, windowsHide: true, shell: process.platform === 'win32' }); }
+    catch (e) { return resolve({ ok: false, error: e.message }); }
+    let out = '', err = '', timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; try { child.kill(); } catch { /* ignore */ } }, 60000);
+    child.stdout.on('data', (d) => { out += d; if (out.length > 65536) out = out.slice(0, 65536); });
+    child.stderr.on('data', (d) => { err += d; if (err.length > 8192) err = err.slice(0, 8192); });
+    child.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, error: '启动 CLI 失败：' + e.message }); });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ ok: code === 0 && !timedOut, output: out.trim(), error: timedOut ? 'CLI 超时（60 秒）已终止' : (err.trim() || (code === 0 ? '' : '退出码 ' + code)) });
+    });
+    try { child.stdin.write(String(prompt || '')); child.stdin.end(); } catch { /* ignore */ }
+  });
+});
+
 // ---------- 电脑智能体（v0.5） ----------
 // 工具设计借鉴 Windows-MCP（Snapshot/Screenshot/Click/Type/App/PowerShell 分工）
 // 与 DesktopCommanderMCP（allowedDirectories + blockedCommands），
