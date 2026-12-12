@@ -137,3 +137,24 @@ ipcMain.handle('open-file-preview', async () => {
   }
   return { ok: true, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
 });
+
+// 附件进对话：选文本类文件，内容注入上下文（上限 200KB）
+ipcMain.handle('pick-attachment', async () => {
+  const r = await dialog.showOpenDialog({
+    title: '选择附件（文本/Markdown/CSV/JSON/代码）',
+    filters: [{ name: '文本文件', extensions: ['txt','md','markdown','csv','json','js','ts','py','java','c','cpp','html','css','xml','yml','yaml','log'] }],
+    properties: ['openFile']
+  });
+  if (r.canceled || !r.filePaths[0]) return { ok: false };
+  const p = r.filePaths[0];
+  const stat = fs.statSync(p);
+  if (stat.size > 200 * 1024) return { ok: false, error: '附件超过 200KB，请选小一点的文件或截取片段' };
+  return { ok: true, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
+});
+// 导出对话为 Markdown
+ipcMain.handle('save-text-file', async (_e, name, content) => {
+  const r = await dialog.showSaveDialog({ title: '导出对话', defaultPath: name, filters: [{ name: 'Markdown', extensions: ['md'] }] });
+  if (r.canceled || !r.filePath) return { ok: false };
+  fs.writeFileSync(r.filePath, String(content || ''), 'utf8');
+  return { ok: true, path: r.filePath };
+});
