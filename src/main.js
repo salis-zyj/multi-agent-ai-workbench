@@ -121,7 +121,7 @@ ipcMain.handle('set-config', (_e, cfg) => {
   return { ok: true };
 });
 ipcMain.handle('open-external', (_e, url) => {
-  if (!/^https:\/\//i.test(String(url || ''))) return { ok: false, error: '只打开 https 链接' };
+  if (!/^https?:\/\//i.test(String(url || ''))) return { ok: false, error: '只打开 http/https 链接' };
   shell.openExternal(url);
   return { ok: true };
 });
