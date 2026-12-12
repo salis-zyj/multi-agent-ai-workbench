@@ -50,6 +50,8 @@
 
 下载安装包：见本仓库 Releases 里的 `MultiAgentAIWorkbench-Setup-*.exe`（由 GitHub Actions 在 Windows 上自动构建）。
 
+首次安装时 Windows SmartScreen 可能提示「未知发布者」（安装包暂未做代码签名）：点「更多信息」→「仍要运行」即可继续安装。
+
 本地开发：
 
 ```bash

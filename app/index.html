@@ -150,8 +150,8 @@ function openTool(t,acct){
     wv.setAttribute('partition','persist:'+key); // 每账号独立登录态
     wv.setAttribute('allowpopups','');
     wv.setAttribute('useragent','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
-    // 登录弹窗留在同一账号分区里打开，避免跳到系统浏览器丢登录态
-    wv.addEventListener('new-window',e=>{e.preventDefault(); if(e.url) wv.loadURL(e.url);});
+    // 登录弹窗留在同一账号分区：由主进程 did-attach-webview 处理
+    // （<webview> 的 new-window 事件已在 Electron 22 移除，这里挂了也不触发）
     wv.src=t.url;
     views.appendChild(wv);
   }
