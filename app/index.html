@@ -184,6 +184,108 @@ mark.convHit{background:#f59e0b;color:#111827;border-radius:2px}
 #cliOut{flex:1;overflow:auto;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:12px;white-space:pre-wrap;font-size:13px;line-height:1.7}
 #cliRow{display:flex;gap:8px}#cliInput{flex:1;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px;font-family:inherit}
 .pinRow{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+
+/* ===== v0.6.3 自适应与滚动条 ===== */
+:root{--scroll-thumb:#334155;--scroll-thumb-hover:#475569}
+html[data-theme="light"]{--scroll-thumb:#c3cbdd;--scroll-thumb-hover:#9aa7c2}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-hover);background-clip:padding-box}
+*::-webkit-scrollbar-corner{background:transparent}
+html,body{max-width:100vw}img{max-width:100%}
+#side{flex:none}#main{min-width:0}#right{flex:none;min-width:0}
+#brand>span:first-child{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.navItem>div{min-width:0}.navItem b,.navItem span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool .thead>div,.gitem>div{min-width:0;flex:1}
+.tool b,.tool span,.gitem b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top{min-width:0;overflow:hidden}
+#top b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#top .acct{white-space:nowrap;flex:none}
+#top button{white-space:nowrap;flex:none}
+#btnSearch{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btnRightToggle{display:none}
+dialog{width:min(580px,94vw);max-width:94vw;max-height:92dvh;padding:20px;overflow:auto}
+#addToolDlg{width:min(760px,94vw)!important}
+dialog h3{margin-top:0}
+.modeCard{min-width:0;overflow-wrap:anywhere}
+.ngMemberRow{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(110px,150px) auto;column-gap:8px;row-gap:4px}
+.ngMemberRow>span{min-width:0;overflow-wrap:anywhere}
+.ngMemberRow input[type=text]{width:100%;min-width:0}
+.ngMemberRow label{display:flex;align-items:center;gap:4px;white-space:nowrap;margin:0;color:var(--text)}
+.cardGrid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.homeCard{min-width:0}.homeCard b{overflow-wrap:anywhere}
+#groupBar{min-width:0}#convSearch{width:clamp(110px,18vw,170px)}
+#composer{min-width:0}#groupInput{min-width:0}#composer button{white-space:nowrap;flex:none}
+#mentionRow{min-width:0}
+#addrBar{min-width:0}#addrInput{min-width:120px}
+#agentPanel{flex:none;min-width:0}
+#pcDirInput{min-width:0;flex:1 1 200px}
+body[data-nav="home"] #topicsWrap{display:none}
+body[data-nav="tools"] #secGroupsTitle,body[data-nav="tools"] #groupList,body[data-nav="tools"] #btnNewGroup,body[data-nav="tools"] #topicsWrap{display:none}
+body[data-nav="groups"] #secToolsTitle,body[data-nav="groups"] #tools,body[data-nav="groups"] #btnAddTool{display:none}
+@media (max-width:1280px){
+  #right{width:300px}
+  #agentPanel{width:290px}
+  #home{padding:20px}
+}
+@media (max-width:1100px){
+  #btnRightToggle{display:block}
+  #right{display:none}
+  body.right-open #right{display:flex;position:fixed;top:0;right:0;bottom:0;width:min(340px,88vw);z-index:40;box-shadow:-12px 0 32px rgba(0,0,0,.35);background:var(--bg2)}
+  body.right-open #splitRight{display:none}
+  .statBar{grid-template-columns:1fr 1fr 1fr}
+}
+@media (max-width:900px){
+  #side{width:68px!important;min-width:68px}
+  #splitSide{display:none}
+  #brand{justify-content:center;padding:12px 6px 8px}
+  #brand>span:first-child>span:last-child{display:none}
+  #btnSettingsGear{width:32px;height:32px}
+  .navItem{justify-content:center;margin:2px 6px;padding:10px 4px}
+  .navItem>div{display:none}
+  .secTitle,#btnAddTool,#btnNewGroup,#topicsWrap,#sideFooter span{display:none!important}
+  #sideFooter{justify-content:center;padding:10px 2px}
+  .tool,.gitem{margin:3px 6px;padding:7px 4px}
+  .tool .thead,.gitem{justify-content:center}
+  .tool .thead>div,.tool .dot,.tool .row,.gitem>div{display:none}
+  #tools,#groupList{max-height:none}
+  #btnSearch{flex:1 1 auto}
+  #top{gap:6px;padding:0 8px}
+  #home{padding:16px}
+  .cardGrid{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr!important}
+  #browser{flex-direction:column}
+  #agentPanel{width:auto;border-left:none;border-top:1px solid var(--border);max-height:42%}
+  #agentLog{min-height:70px}
+}
+@media (max-width:720px){
+  .statBar{grid-template-columns:1fr}
+  .modeCards{grid-template-columns:1fr}
+  .catalogGrid{grid-template-columns:1fr}
+  .ngMemberRow{grid-template-columns:auto auto minmax(0,1fr) auto}
+  .ngMemberRow input[type=text]{grid-column:3/5}
+  #btnTheme{display:none}
+  #convSearch{width:100px}
+  .msg{max-width:96%}
+  dialog{padding:14px}
+}
+
+.pinRow label{display:flex;align-items:center;gap:5px;margin:0;color:var(--text);white-space:nowrap}
+.regionTabs{flex-wrap:wrap}
+.homeSec{flex-wrap:wrap}.statCard{min-width:0}.statCard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#groupBar select{max-width:42vw;min-width:0}
+#topicsHead{min-width:0}#topicsTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc input{margin-bottom:6px}
+@media (max-width:900px){#topicsWrap{display:none!important}}
+@media (max-width:560px){
+  #side{width:56px!important;min-width:56px}
+  #curAcct{display:none}
+  #groupBar{gap:5px;padding:8px}
+  #composer{gap:5px;padding:8px}
+  #btnAttach{padding:5px 6px}
+}
 </style>
 </head>
 <body>
@@ -193,10 +295,10 @@ mark.convHit{background:#f59e0b;color:#111827;border-radius:2px}
   <div class="navItem active" id="navHome"><span class="nic">⌂</span><div><b data-i18n="home">首页</b><span data-i18n="homeSub">总览 · 点卡直达</span></div></div>
   <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">工具 · 单干</b><span data-i18n="toolsSub">智能体与账号</span></div></div>
   <div class="navItem" id="navGroups"><span class="nic">💬</span><div><b data-i18n="groups">群聊 · 协作</b><span data-i18n="groupsSub">多智能体协作</span></div></div>
-  <div class="secTitle"><span data-i18n="toolAccounts">工具账号</span></div>
+  <div class="secTitle" id="secToolsTitle"><span data-i18n="toolAccounts">工具账号</span></div>
   <div id="tools"></div>
   <button id="btnAddTool" data-i18n="addTool">+ 添加工具</button>
-  <div class="secTitle"><span data-i18n="groupChats">群聊</span></div>
+  <div class="secTitle" id="secGroupsTitle"><span data-i18n="groupChats">群聊</span></div>
   <div id="groupList"></div>
   <button id="btnNewGroup" data-i18n="newGroup">+ 新建群聊</button>
   <div id="sideBtns" style="display:none">
@@ -209,13 +311,14 @@ mark.convHit{background:#f59e0b;color:#111827;border-radius:2px}
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.0</b></div>
+  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.3</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
   <div id="top"><b id="curTool">未选择</b><span class="acct" id="curAcct"></span>
     <button id="btnSearch">搜索工具、账号、群、话题… Ctrl+K</button>
     <button id="btnTheme" title="深浅主题切换">深色主题</button>
+    <button id="btnRightToggle" title="显示/隐藏右栏">右栏</button>
     <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
   </div>
 <div id="views"><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div></div>
@@ -1883,13 +1986,14 @@ $('group').classList.remove('open'); $('browser').classList.remove('open');
 $('pcAgent').classList.remove('open'); views.style.display='none';
 }
 function openHome(){
-hideMainViews(); $('home').classList.add('open');
+document.body.dataset.nav='home'; hideMainViews(); $('home').classList.add('open');
 $('curTool').textContent=T('home'); $('curAcct').textContent='';
 setScene('home'); renderHome(); renderGroupList(); renderTools();
 if(window.setContext) setContext('tool');
 }
 $('navHome').onclick=openHome;
-$('navTools').onclick=function(){ if(current&&toolById(current.tool)) openTool(toolById(current.tool),current.acct); else openHome(); $('tools').scrollIntoView({block:'nearest'});};
+$('navTools').onclick=function(){ var t=(current&&toolById(current.tool))||TOOLS.find(function(x){return x.type!=='client'&&!x.localOnly})||TOOLS[0]; if(t)openTool(t,(current&&current.tool===t.id)?current.acct:acctList(t)[0]);};
+$('btnRightToggle').onclick=function(){ document.body.classList.toggle('right-open');};
 $('navGroups').onclick=function(){ openGroup(curGroupId);};
 $('btnSettingsGear').onclick=function(){ $('btnSettings').click();};
 // ---------- 左栏工具/群（瘦身版渲染） ----------
@@ -2046,7 +2150,7 @@ empty.textContent=r.ok?('已启动 '+t.name+' 本机版，在它自己的窗口�
 return r;
 }
 function openTool(t,acct){
-hideMainViews();
+document.body.dataset.nav='tools'; hideMainViews();
 current={tool:t.id,acct:acct};
 $('curTool').textContent=t.name; $('curAcct').textContent='· '+acct;
 if(t.type==='cli'){
@@ -2080,7 +2184,7 @@ setScene('tool'); renderTools(); renderGroupList();
 if(window.setContext)setContext('tool');
 }
 var _openGroup=openGroup;
-openGroup=function(groupId){ hideMainViews(); _openGroup(groupId); setScene('group'); renderTools(); renderGroupList(); clearConvSearch();};
+openGroup=function(groupId){ document.body.dataset.nav='groups'; hideMainViews(); _openGroup(groupId); setScene('group'); renderTools(); renderGroupList(); clearConvSearch();};
 var _openBrowser=openBrowser;
 openBrowser=function(){ hideMainViews(); _openBrowser(); setScene('browser'); renderTools(); renderGroupList();};
 var _openPcAgent=openPcAgent;
