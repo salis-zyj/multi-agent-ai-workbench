@@ -1,7 +1,9 @@
-const { app, BrowserWindow, ipcMain, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, session, desktopCapturer, screen, clipboard } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const safety = require('./pc-agent-safety');
 
 // 本机已安装的智能体软件（Windows）。路径可在设置里覆盖，见 config.json。
 const DEFAULT_APPS = {
@@ -138,6 +140,46 @@ ipcMain.handle('open-file-preview', async () => {
   return { ok: true, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
 });
 
+// 项目群：选项目文件夹 / 列目录 / 读项目内文件（路径必须在项目目录内）
+ipcMain.handle('pick-directory', async () => {
+  const r = await dialog.showOpenDialog({ title: '选择项目文件夹', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return { ok: false };
+  return { ok: true, path: r.filePaths[0] };
+});
+ipcMain.handle('list-project-dir', (_e, dir) => {
+  try {
+    const full = path.resolve(String(dir || ''));
+    const entries = fs.readdirSync(full, { withFileTypes: true })
+      .filter((en) => en.name !== 'node_modules' && en.name !== '.git')
+      .slice(0, 300)
+      .map((en) => ({ name: en.name, type: en.isDirectory() ? 'dir' : 'file', path: path.join(full, en.name) }))
+      .sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === 'dir' ? -1 : 1));
+    return { ok: true, path: full, entries };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+ipcMain.handle('read-project-file', (_e, root, file) => {
+  try {
+    const rootFull = path.resolve(String(root || ''));
+    const fileFull = path.resolve(String(file || ''));
+    if (fileFull !== rootFull && !fileFull.startsWith(rootFull + path.sep)) {
+      return { ok: false, error: '文件不在项目文件夹内，已拒绝' };
+    }
+    const stat = fs.statSync(fileFull);
+    if (stat.isDirectory()) return { ok: false, error: '这是文件夹' };
+    if (stat.size > 512 * 1024) return { ok: false, error: '文件超过 512KB，暂不预览/不进上下文' };
+    if (/\.(xlsx|xls|docx|pptx|pdf|png|jpe?g|gif|webp|zip|exe|dll|mp4|mp3)$/i.test(fileFull)) {
+      return { ok: false, error: '这个格式暂不支持文本预览/进上下文' };
+    }
+    const buf = fs.readFileSync(fileFull);
+    if (buf.includes(0)) return { ok: false, error: '二进制文件，不读内容' };
+    return { ok: true, name: path.basename(fileFull), path: fileFull, content: buf.toString('utf8') };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+});
+
 // 附件进对话：选文本类文件，内容注入上下文（上限 200KB）
 ipcMain.handle('pick-attachment', async () => {
   const r = await dialog.showOpenDialog({
@@ -157,4 +199,310 @@ ipcMain.handle('save-text-file', async (_e, name, content) => {
   if (r.canceled || !r.filePath) return { ok: false };
   fs.writeFileSync(r.filePath, String(content || ''), 'utf8');
   return { ok: true, path: r.filePath };
+});
+
+// ---------- 电脑智能体（v0.5） ----------
+// 工具设计借鉴 Windows-MCP（Snapshot/Screenshot/Click/Type/App/PowerShell 分工）
+// 与 DesktopCommanderMCP（allowedDirectories + blockedCommands），
+// 鼠标键盘不用 nut.js 原生依赖，改 PowerShell 调 user32，避免打包原生模块。
+// 安全边界：允许目录与黑名单只存 config、只能用户在界面改，模型无改配置动作；
+// 破坏性/最终动作由渲染层弹确认后才调到这里，主进程再做路径与命令校验（双保险）。
+function allowedDirs() {
+  const cfg = loadConfig();
+  const dirs = (cfg.pcAgentAllowedDirs || []).filter((d) => typeof d === 'string' && d.trim());
+  return dirs.length ? dirs.map((d) => safety.expandPath(d)) : [os.homedir()];
+}
+function saveConfig(cfg) {
+  fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+  fs.writeFileSync(configPath(), JSON.stringify(cfg, null, 2));
+}
+
+function pcPerms() {
+  return safety.normalizePerms(loadConfig().pcAgentPerms);
+}
+
+ipcMain.handle('pc-agent-state', () => ({
+  allowedDirs: allowedDirs(),
+  perms: pcPerms(),
+  home: os.homedir(),
+  platform: process.platform
+}));
+ipcMain.handle('pc-agent-set-perms', (_e, perms) => {
+  const cfg = loadConfig();
+  cfg.pcAgentPerms = safety.normalizePerms(perms);
+  saveConfig(cfg);
+  return { ok: true, perms: cfg.pcAgentPerms };
+});
+ipcMain.handle('pc-agent-set-dirs', (_e, dirs) => {
+  const clean = [...new Set((dirs || []).map((d) => safety.expandPath(d)).filter(Boolean))];
+  for (const d of clean) {
+    try {
+      if (!fs.statSync(d).isDirectory()) return { ok: false, error: '不是目录：' + d };
+    } catch { return { ok: false, error: '目录不存在：' + d }; }
+  }
+  if (!clean.length) return { ok: false, error: '至少保留一个允许目录' };
+  const cfg = loadConfig();
+  cfg.pcAgentAllowedDirs = clean;
+  saveConfig(cfg);
+  return { ok: true, allowedDirs: clean };
+});
+ipcMain.handle('pc-agent-pick-dir', async () => {
+  const r = await dialog.showOpenDialog({ title: '添加允许目录', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return { ok: false };
+  const dirs = [...new Set([...allowedDirs(), r.filePaths[0]])];
+  const cfg = loadConfig();
+  cfg.pcAgentAllowedDirs = dirs;
+  saveConfig(cfg);
+  return { ok: true, allowedDirs: dirs };
+});
+
+let pcChild = null; // 正在跑的命令，停止按钮可杀
+ipcMain.handle('pc-agent-stop', () => {
+  if (pcChild) { try { pcChild.kill(); } catch { /* 已结束 */ } pcChild = null; }
+  return { ok: true };
+});
+
+function runPowerShell(script, timeoutMs) {
+  return new Promise((resolve) => {
+    const child = spawn('powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-Command', script],
+      { windowsHide: true });
+    let out = '', err = '';
+    const timer = setTimeout(() => { try { child.kill(); } catch { /* ignore */ } }, timeoutMs || 15000);
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, error: e.message }); });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ ok: code === 0, output: out, error: err || (code === 0 ? '' : '退出码 ' + code) });
+    });
+  });
+}
+
+const USER32_PREAMBLE = `
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public class WbInput {
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int X, int Y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+}
+"@ | Out-Null
+`;
+
+const COMMON_APPS = {
+  '记事本': 'notepad.exe', 'notepad': 'notepad.exe',
+  '计算器': 'calc.exe', 'calc': 'calc.exe',
+  '资源管理器': 'explorer.exe', 'explorer': 'explorer.exe',
+  '画图': 'mspaint.exe', 'mspaint': 'mspaint.exe',
+  'word': 'winword.exe', 'excel': 'excel.exe', 'powerpoint': 'powerpnt.exe', 'ppt': 'powerpnt.exe',
+  'chrome': 'chrome.exe', 'edge': 'msedge.exe',
+  'vscode': 'code.exe', 'vs code': 'code.exe'
+};
+
+ipcMain.handle('pc-agent-exec', async (_e, req) => {
+  const act = req || {};
+  const dirs = allowedDirs();
+  // 权限强制校验（主进程兜底）：禁止档直接拒绝；确认档必须带渲染层确认标记；
+  // 删除与破坏性命令即使用户设自动，effectivePerm 也降为确认（铁律底线）。
+  const perm = safety.effectivePerm(act.action, pcPerms(), act);
+  if (perm === 'deny') {
+    return { ok: false, denied: true, error: '权限设置为「禁止」，已拒绝执行：' + act.action };
+  }
+  if (perm === 'confirm' && act._confirmed !== true) {
+    return { ok: false, needConfirm: true, error: '该操作需要用户确认后才能执行：' + act.action };
+  }
+  const needPath = (p) => {
+    const full = safety.expandPath(p);
+    if (!full || !safety.isPathAllowed(full, dirs)) {
+      throw new Error('路径不在允许目录内：' + (p || '(空)') + '。允许目录：' + dirs.join('；'));
+    }
+    return full;
+  };
+  try {
+    switch (act.action) {
+      case 'list_dir': {
+        const full = needPath(act.path || dirs[0]);
+        const entries = fs.readdirSync(full, { withFileTypes: true }).slice(0, 200).map((en) => {
+          let size = null;
+          try { if (en.isFile()) size = fs.statSync(path.join(full, en.name)).size; } catch { /* ignore */ }
+          return { name: en.name, type: en.isDirectory() ? 'dir' : 'file', size };
+        });
+        return { ok: true, path: full, entries };
+      }
+      case 'stat': {
+        const full = needPath(act.path);
+        try {
+          const st = fs.statSync(full);
+          return { ok: true, path: full, exists: true, isDir: st.isDirectory(), size: st.size };
+        } catch { return { ok: true, path: full, exists: false }; }
+      }
+      case 'read_file': {
+        const full = needPath(act.path);
+        const st = fs.statSync(full);
+        if (st.isDirectory()) return { ok: false, error: '这是目录，用 list_dir 看' };
+        if (st.size > 200 * 1024) return { ok: false, error: '文件超过 200KB，不整读；可用 run_command 分段查看' };
+        const buf = fs.readFileSync(full);
+        if (buf.includes(0)) return { ok: false, error: '二进制文件，不读内容' };
+        return { ok: true, path: full, content: buf.toString('utf8') };
+      }
+      case 'write_file': {
+        const full = needPath(act.path);
+        const content = String(act.content ?? '');
+        if (content.length > 500 * 1024) return { ok: false, error: '内容超过 500KB，拒绝写入' };
+        const existed = fs.existsSync(full);
+        fs.mkdirSync(path.dirname(full), { recursive: true });
+        fs.writeFileSync(full, content, 'utf8');
+        return { ok: true, path: full, overwritten: existed, bytes: Buffer.byteLength(content) };
+      }
+      case 'move_file': {
+        const src = needPath(act.from), dest = needPath(act.to);
+        if (!fs.existsSync(src)) return { ok: false, error: '源不存在：' + src };
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.renameSync(src, dest);
+        return { ok: true, from: src, to: dest };
+      }
+      case 'delete_file': {
+        const full = needPath(act.path);
+        if (safety.isAllowedRoot(full, dirs)) return { ok: false, error: '不能删除允许目录本身' };
+        if (!fs.existsSync(full)) return { ok: false, error: '不存在：' + full };
+        fs.rmSync(full, { recursive: true, force: false });
+        return { ok: true, path: full };
+      }
+      case 'run_command': {
+        const cmd = String(act.command || '');
+        const check = safety.checkCommand(cmd);
+        if (!check.ok) return { ok: false, error: '命令被黑名单拦截（' + check.why + '）：' + cmd };
+        const cwd = act.cwd ? needPath(act.cwd) : dirs[0];
+        const timeoutMs = Math.min(Math.max(Number(act.timeoutSec) || 30, 1), 120) * 1000;
+        // 命令环境不带密钥类变量（借鉴 Open Interpreter 的环境隔离教训）
+        const env = { ...process.env };
+        for (const k of Object.keys(env)) {
+          if (/KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL/i.test(k)) delete env[k];
+        }
+        const result = await new Promise((resolve) => {
+          const child = spawn('powershell.exe',
+            ['-NoProfile', '-NonInteractive', '-Command', cmd],
+            { cwd, env, windowsHide: true });
+          pcChild = child;
+          let out = '', err = '', timedOut = false;
+          const timer = setTimeout(() => { timedOut = true; try { child.kill(); } catch { /* ignore */ } }, timeoutMs);
+          child.stdout.on('data', (d) => { out += d; if (out.length > 64000) out = out.slice(0, 64000); });
+          child.stderr.on('data', (d) => { err += d; if (err.length > 64000) err = err.slice(0, 64000); });
+          child.on('error', (e) => { clearTimeout(timer); pcChild = null; resolve({ ok: false, error: e.message }); });
+          child.on('close', (code) => {
+            clearTimeout(timer); pcChild = null;
+            resolve({
+              ok: code === 0 && !timedOut,
+              exitCode: code,
+              output: out.slice(0, 8000),
+              error: (timedOut ? '超时已终止（上限 ' + timeoutMs / 1000 + ' 秒）。' : '') + err.slice(0, 2000)
+            });
+          });
+        });
+        return result;
+      }
+      case 'launch_app': {
+        const target = String(act.target || '').trim();
+        if (!target) return { ok: false, error: '没给要启动的软件' };
+        const cfg = loadConfig();
+        const configured = { workbuddy: cfg.apps?.workbuddy, dsh: cfg.apps?.dsh, antigravity: cfg.apps?.antigravity };
+        let exe = configured[target.toLowerCase()] || COMMON_APPS[target.toLowerCase()];
+        if (!exe) {
+          const full = safety.expandPath(target);
+          if (!/\.(exe|lnk)$/i.test(full)) return { ok: false, error: '只启动 exe/lnk 或常用软件名：' + target };
+          if (!fs.existsSync(full)) return { ok: false, error: '软件不存在：' + full };
+          exe = full;
+        }
+        spawn(exe, [], { detached: true, stdio: 'ignore' }).unref();
+        return { ok: true, launched: exe };
+      }
+      case 'screenshot': {
+        const display = screen.getPrimaryDisplay();
+        const physW = Math.round(display.bounds.width * display.scaleFactor);
+        const physH = Math.round(display.bounds.height * display.scaleFactor);
+        const sources = await desktopCapturer.getSources({
+          types: ['screen'],
+          thumbnailSize: { width: physW, height: physH }
+        });
+        const src = sources.find((s) => String(s.display_id) === String(display.id)) || sources[0];
+        if (!src) return { ok: false, error: '截不到屏幕' };
+        let img = src.thumbnail;
+        if (img.getSize().width > 1280) img = img.resize({ width: 1280 });
+        const dir = path.join(app.getPath('userData'), 'pc-agent-screenshots');
+        fs.mkdirSync(dir, { recursive: true });
+        const file = path.join(dir, 'shot-' + Date.now() + '.png');
+        fs.writeFileSync(file, img.toPNG());
+        const size = img.getSize();
+        return {
+          ok: true, path: file, dataUrl: img.toDataURL(),
+          imageW: size.width, imageH: size.height,
+          screenW: physW, screenH: physH, scaleFactor: display.scaleFactor
+        };
+      }
+      case 'mouse_move':
+      case 'mouse_click': {
+        const display = screen.getPrimaryDisplay();
+        const maxW = Math.round(display.bounds.width * display.scaleFactor);
+        const maxH = Math.round(display.bounds.height * display.scaleFactor);
+        const x = Math.round(Number(act.x)), y = Math.round(Number(act.y));
+        if (!safety.validCoord(x, y, maxW, maxH)) return { ok: false, error: '坐标超出主屏范围：' + x + ',' + y };
+        let script = USER32_PREAMBLE + `[WbInput]::SetCursorPos(${x}, ${y}) | Out-Null\n`;
+        if (act.action === 'mouse_click') {
+          const btn = { left: [0x0002, 0x0004], right: [0x0008, 0x0010], middle: [0x0020, 0x0040] }[act.button] || [0x0002, 0x0004];
+          const times = act.double ? 2 : 1;
+          for (let i = 0; i < times; i++) {
+            script += `[WbInput]::mouse_event(${btn[0]},0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [WbInput]::mouse_event(${btn[1]},0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120\n`;
+          }
+        }
+        const r = await runPowerShell(script);
+        return r.ok ? { ok: true, x, y } : { ok: false, error: r.error || '鼠标操作失败' };
+      }
+      case 'scroll': {
+        const display = screen.getPrimaryDisplay();
+        const maxW = Math.round(display.bounds.width * display.scaleFactor);
+        const maxH = Math.round(display.bounds.height * display.scaleFactor);
+        const x = Math.round(Number(act.x)), y = Math.round(Number(act.y));
+        if (!safety.validCoord(x, y, maxW, maxH)) return { ok: false, error: '坐标超出主屏范围：' + x + ',' + y };
+        const amount = Math.min(Math.max(Math.abs(Number(act.amount) || 3), 1), 20);
+        const delta = (act.direction === 'up' ? 120 : -120) * amount;
+        const script = USER32_PREAMBLE +
+          `[WbInput]::SetCursorPos(${x}, ${y}) | Out-Null; [WbInput]::mouse_event(0x0800,0,0,${delta},[UIntPtr]::Zero)\n`;
+        const r = await runPowerShell(script);
+        return r.ok ? { ok: true, x, y, direction: act.direction || 'down', amount } : { ok: false, error: r.error || '滚动失败' };
+      }
+      case 'type_text': {
+        const text = String(act.text ?? '');
+        if (!text) return { ok: false, error: '没给要输入的文字' };
+        if (text.length > 2000) return { ok: false, error: '一次输入上限 2000 字' };
+        // SendKeys 打不了中文，统一剪贴板粘贴（借鉴 Windows-MCP Type 的兜底做法），粘完恢复原剪贴板文本
+        const prev = clipboard.readText();
+        clipboard.writeText(text);
+        const script = USER32_PREAMBLE +
+          `[WbInput]::keybd_event(0x11,0,0,[UIntPtr]::Zero); [WbInput]::keybd_event(0x56,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [WbInput]::keybd_event(0x56,0,2,[UIntPtr]::Zero); [WbInput]::keybd_event(0x11,0,2,[UIntPtr]::Zero)\n`;
+        const r = await runPowerShell(script);
+        setTimeout(() => { try { clipboard.writeText(prev); } catch { /* ignore */ } }, 500);
+        return r.ok ? { ok: true, chars: text.length } : { ok: false, error: r.error || '输入失败' };
+      }
+      case 'press_key': {
+        const codes = safety.parseKeyCombo(act.keys);
+        if (!codes) return { ok: false, error: '不支持的按键组合：' + act.keys + '（用 ctrl+c / enter / alt+tab 这类写法）' };
+        let script = USER32_PREAMBLE;
+        for (const c of codes) script += `[WbInput]::keybd_event(${c},0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 40\n`;
+        for (const c of [...codes].reverse()) script += `[WbInput]::keybd_event(${c},0,2,[UIntPtr]::Zero); Start-Sleep -Milliseconds 40\n`;
+        const r = await runPowerShell(script);
+        return r.ok ? { ok: true, keys: act.keys } : { ok: false, error: r.error || '按键失败' };
+      }
+      case 'wait': {
+        const sec = Math.min(Math.max(Number(act.seconds) || 2, 0), 30);
+        await new Promise((r) => setTimeout(r, sec * 1000));
+        return { ok: true, waited: sec };
+      }
+      default:
+        return { ok: false, error: '未知动作：' + act.action };
+    }
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
 });

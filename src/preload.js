@@ -10,5 +10,15 @@ contextBridge.exposeInMainWorld('workbench', {
   openExternal: (url) => ipcRenderer.invoke('open-external', url),
   openFilePreview: () => ipcRenderer.invoke('open-file-preview'),
   pickAttachment: () => ipcRenderer.invoke('pick-attachment'),
-  saveTextFile: (name, content) => ipcRenderer.invoke('save-text-file', name, content)
+  pickDirectory: () => ipcRenderer.invoke('pick-directory'),
+  listProjectDir: (dir) => ipcRenderer.invoke('list-project-dir', dir),
+  readProjectFile: (root, file) => ipcRenderer.invoke('read-project-file', root, file),
+  saveTextFile: (name, content) => ipcRenderer.invoke('save-text-file', name, content),
+  // 电脑智能体（v0.5）
+  pcAgentState: () => ipcRenderer.invoke('pc-agent-state'),
+  pcAgentSetDirs: (dirs) => ipcRenderer.invoke('pc-agent-set-dirs', dirs),
+  pcAgentPickDir: () => ipcRenderer.invoke('pc-agent-pick-dir'),
+  pcAgentSetPerms: (perms) => ipcRenderer.invoke('pc-agent-set-perms', perms),
+  pcAgentExec: (act) => ipcRenderer.invoke('pc-agent-exec', act),
+  pcAgentStop: () => ipcRenderer.invoke('pc-agent-stop')
 });
