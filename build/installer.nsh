@@ -45,3 +45,10 @@ FunctionEnd
   SetOutPath "$TEMP"
   RMDir /r "$INSTDIR"
 !macroend
+
+; electron-builder 模板引用 customUnInstallCheck 语言串，缺失会 warning 6020 转 error 中止打包
+!pragma warning disable 6020
+LangString customUnInstallCheck 1033 "Uninstall options"
+LangString customUnInstallCheckRunning 1033 "Uninstalling..."
+LangString customUnInstallCheck 2052 "卸载选项"
+LangString customUnInstallCheckRunning 2052 "正在卸载..."
