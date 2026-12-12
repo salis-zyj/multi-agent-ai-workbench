@@ -57,7 +57,7 @@ dialog input{width:100%;background:#0b1220;border:1px solid #374151;border-radiu
   <div id="views"><div id="empty">← 点左侧任意智能体<br>在工作台里直接登录、直接用</div></div>
   <div id="group">
     <div id="msgs"></div>
-    <div id="composer"><input id="groupInput" placeholder="发到群里，DeepSeek / Gemini 通过 API 回复（在设置里填密钥）"><button class="primary" id="btnSend">发送</button></div>
+    <div id="composer"><input id="groupInput" placeholder="发到群里，可 @DeepSeek 或 @Gemini 只叫一个，不 @ 两个都回（密钥在设置里填）"><button class="primary" id="btnSend">发送</button></div>
   </div>
 </section>
 <div class="split" id="splitRight"></div>
@@ -80,21 +80,27 @@ const TOOLS=[
  {id:'muse',name:'Muse',desc:'Meta 智能体，网页版内嵌',url:'https://muse.ai'},
  {id:'gemini',name:'Gemini',desc:'谷歌智能体，网页版内嵌',url:'https://gemini.google.com/app'},
  {id:'dsh',name:'DSH / DeepSeek',desc:'DeepSeek 网页版 + 本机版',url:'https://chat.deepseek.com',local:true},
- {id:'workbuddy',name:'WorkBuddy',desc:'腾讯智能体，本机版启动',url:'https://www.tencent.com',local:true},
- {id:'antigravity',name:'Antigravity',desc:'谷歌开发智能体，本机版启动',url:'https://antigravity.google',local:true},
+ {id:'workbuddy',name:'WorkBuddy',desc:'腾讯智能体，本机版启动',local:true,localOnly:true},
+ {id:'antigravity',name:'Antigravity',desc:'谷歌开发智能体，本机版启动',local:true,localOnly:true},
 ];
 let accounts=JSON.parse(localStorage.getItem('accounts')||'{}');
 let current=null; // {tool, acct}
 const views=document.getElementById('views');
 
 function saveAccounts(){localStorage.setItem('accounts',JSON.stringify(accounts))}
-function acctList(tool){ if(!accounts[tool]) accounts[tool]=['账号1']; return accounts[tool]; }
+function acctList(t){ if(t.localOnly) return ['本机版']; if(!accounts[t.id]) accounts[t.id]=['账号1']; return accounts[t.id]; }
+async function launchLocal(t){
+  const r=await window.workbench.launchApp(t.id);
+  const empty=document.getElementById('empty');
+  empty.style.display='flex';
+  empty.textContent=r.ok?('已启动 '+t.name+' 本机版，在它自己的窗口里用；工作台这边保持打开方便切换。'):('没找到 '+t.name+' 本机版，点卡片上的「选路径」指定 exe 后再点。');
+}
 
 function renderTools(){
   const box=document.getElementById('tools'); box.innerHTML='';
   TOOLS.forEach(t=>{
     const div=document.createElement('div'); div.className='tool'+(current&&current.tool===t.id?' active':'');
-    const accts=acctList(t.id);
+    const accts=acctList(t);
     div.innerHTML=`<b>${t.name}</b><span>${t.desc}</span>`;
     const row=document.createElement('div'); row.className='row';
     accts.forEach(a=>{
@@ -103,9 +109,11 @@ function renderTools(){
       b.onclick=e=>{e.stopPropagation();openTool(t,a)};
       row.appendChild(b);
     });
-    const add=document.createElement('button'); add.textContent='+账号';
-    add.onclick=e=>{e.stopPropagation();const n='账号'+(accts.length+1);accts.push(n);saveAccounts();renderTools();openTool(t,n)};
-    row.appendChild(add);
+    if(!t.localOnly){
+      const add=document.createElement('button'); add.textContent='+账号';
+      add.onclick=e=>{e.stopPropagation();const n='账号'+(accts.length+1);accts.push(n);saveAccounts();renderTools();openTool(t,n)};
+      row.appendChild(add);
+    }
     if(t.local){
       const launch=document.createElement('button'); launch.textContent='启动本机版';
       launch.onclick=async e=>{e.stopPropagation();const r=await window.workbench.launchApp(t.id);if(!r.ok)alert(r.error+'，点「选路径」指定 exe');};
@@ -126,6 +134,12 @@ function openTool(t,acct){
   current={tool:t.id,acct};
   document.getElementById('curTool').textContent=t.name;
   document.getElementById('curAcct').textContent='· '+acct;
+  if(t.localOnly){
+    views.querySelectorAll('webview').forEach(v=>v.classList.remove('active'));
+    renderTools();
+    launchLocal(t);
+    return;
+  }
   document.getElementById('empty').style.display='none';
   const key=t.id+'::'+acct;
   let wv=views.querySelector(`webview[data-key="${key}"]`);
@@ -135,6 +149,9 @@ function openTool(t,acct){
     wv.dataset.key=key;
     wv.setAttribute('partition','persist:'+key); // 每账号独立登录态
     wv.setAttribute('allowpopups','');
+    wv.setAttribute('useragent','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+    // 登录弹窗留在同一账号分区里打开，避免跳到系统浏览器丢登录态
+    wv.addEventListener('new-window',e=>{e.preventDefault(); if(e.url) wv.loadURL(e.url);});
     wv.src=t.url;
     views.appendChild(wv);
   }
@@ -163,19 +180,34 @@ document.getElementById('btnSend').onclick=async()=>{
   inp.value=''; addMsg('我',text,true);
   const cfg=await window.workbench.getConfig();
   const jobs=[];
-  if(cfg.apiKeys?.deepseek) jobs.push(['DeepSeek',fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKeys.deepseek},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:text}]})}).then(r=>r.json()).then(j=>j.choices?.[0]?.message?.content||JSON.stringify(j).slice(0,300))]);
-  if(cfg.apiKeys?.gemini) jobs.push(['Gemini',fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+cfg.apiKeys.gemini,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text}]}]})}).then(r=>r.json()).then(j=>j.candidates?.[0]?.content?.parts?.[0]?.text||JSON.stringify(j).slice(0,300))]);
+  const atDeepseek=/@\s*(deepseek|dsh)/i.test(text), atGemini=/@\s*gemini/i.test(text);
+  const wantDeepseek=atDeepseek||!atGemini, wantGemini=atGemini||!atDeepseek;
+  if(wantDeepseek&&cfg.apiKeys?.deepseek) jobs.push(['DeepSeek',fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKeys.deepseek},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:text}]})}).then(r=>r.json()).then(j=>j.choices?.[0]?.message?.content||JSON.stringify(j).slice(0,300))]);
+  if(wantGemini&&cfg.apiKeys?.gemini) jobs.push(['Gemini',fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+cfg.apiKeys.gemini,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text}]}]})}).then(r=>r.json()).then(j=>j.candidates?.[0]?.content?.parts?.[0]?.text||JSON.stringify(j).slice(0,300))]);
   if(!jobs.length){addMsg('系统','还没填 API 密钥：点左下「设置」填 DeepSeek / Gemini 密钥，群聊就能真回复。Muse 没有公开 API，在左侧点 Muse 直接用。');return;}
   for(const [name,p] of jobs){ try{addMsg(name,await p)}catch(e){addMsg(name,'调用失败：'+e.message)} }
 };
 document.getElementById('groupInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btnSend').click()});
 
-// 文件预览
+// 文件预览：Markdown 渲染（先转义再套格式，防文件内容注入），其余纯文本
+function renderMarkdown(src){
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return esc(src).split('\n').map(line=>{
+    line=line.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+    const h=line.match(/^(#{1,4})\s+(.*)/);
+    if(h) return `<div style="font-weight:700;font-size:${20-h[1].length*2}px;margin:10px 0 4px">${h[2]}</div>`;
+    if(/^\s*[-*]\s+\[[ x]\]\s+/i.test(line)) return '<div style="margin-left:14px">'+line.replace(/^\s*[-*]\s+/,'')+'</div>';
+    if(/^\s*[-*]\s+/.test(line)) return '<div style="margin-left:14px">• '+line.replace(/^\s*[-*]\s+/,'')+'</div>';
+    return line?`<div>${line}</div>`:'<div style="height:8px"></div>';
+  }).join('');
+}
 document.getElementById('btnFile').onclick=async()=>{
   const r=await window.workbench.openFilePreview(); if(!r.ok)return;
   document.getElementById('right').classList.add('open');
   document.getElementById('fileName').textContent=r.name;
-  document.getElementById('fileBody').textContent=r.content;
+  const body=document.getElementById('fileBody');
+  if(/\.(md|markdown)$/i.test(r.name)){ body.style.whiteSpace='normal'; body.innerHTML=renderMarkdown(r.content); }
+  else { body.style.whiteSpace='pre-wrap'; body.textContent=r.content; }
 };
 
 // 设置
