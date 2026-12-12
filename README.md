@@ -35,7 +35,10 @@
 - **DSH / DeepSeek**：内嵌 chat.deepseek.com，也可启动本机版
 - **WorkBuddy / Antigravity**：闭源本机软件，点「启动本机版」拉起（首次点「选路径」指定 exe）
 - **多账号**：每个工具可加多个账号，每个账号独立登录态、互不串号，顶部标明当前工具和账号
-- **群聊**：在设置里填 DeepSeek / Gemini API 密钥后，群里发一句，两个智能体真回复（密钥只存本机）
+- **群聊 / 一问多答（v0.3）**：设置里填 DeepSeek / Gemini 密钥（或添加 OpenAI 兼容自定义服务：地址+密钥+模型名），一句话同时问多个模型、回复并排对比；`@某模型` 只叫它回答，删除 `@某模型` 整段一起删
+- **话题与历史（v0.3）**：左侧话题列表新建/切换/删除，历史本地持久化；回复流式输出、Markdown+代码块渲染、一键复制、导出对话为 Markdown
+- **助手预设（v0.3）**：内置通用/程序员/写作/翻译/职场周报，可改提示词、可自定义助手
+- **附件进对话（v0.3）**：选文本/Markdown/CSV/JSON 等文件（≤200KB），内容随消息一起发给模型
 - **文件预览**：点「打开文件预览」，右侧直接看本地文件内容
 
 ## 两种用法
@@ -63,7 +66,8 @@ npm run dist       # 打包 Windows NSIS 安装包（需在 Windows 上运行）
 ## 目录结构
 
 ```
-demo/index.html              网页 Demo（自包含单文件，也是桌面版界面）
+app/index.html               桌面版界面（内嵌网页版多账号 + 原生对话区）
+demo/index.html              早期网页 Demo（演示数据）
 src/main.js                  Electron 主进程：窗口、本机软件启动、路径选择
 src/preload.js               桌面桥：window.workbench
 .github/workflows/           GitHub Actions：自动构建 Windows 安装包并发布 Release
@@ -78,3 +82,7 @@ src/preload.js               桌面桥：window.workbench
 ## 开源协议
 
 MIT，见 [LICENSE](LICENSE)。
+
+## 参考与致谢
+
+v0.3 的话题列表、助手预设、多模型并排对比、模型服务设置等功能思路，借鉴了 [Cherry Studio](https://github.com/CherryHQ/cherry-studio) 等成熟开源桌面 AI 工作台的产品设计；本项目未复制其代码，全部为独立实现。Cherry Studio 采用 AGPL 协议，本项目为 MIT 协议。

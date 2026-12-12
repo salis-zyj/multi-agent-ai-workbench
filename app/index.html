@@ -5,14 +5,24 @@
 <title>多智能体AI工作台</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:#111827;color:#e5e7eb;height:100vh;display:flex;overflow:hidden}
-#side{width:250px;min-width:190px;background:#0b1220;border-right:1px solid #1f2937;display:flex;flex-direction:column}
-#side h1{font-size:16px;margin:14px}
-.tool{margin:4px 10px;padding:10px;border:1px solid #1f2937;border-radius:10px;cursor:pointer;background:#111827}
+#side{width:260px;min-width:200px;background:#0b1220;border-right:1px solid #1f2937;display:flex;flex-direction:column;overflow:hidden}
+#side h1{font-size:16px;margin:14px 14px 8px}
+#tools{overflow-y:auto;max-height:46%}
+.tool{margin:4px 10px;padding:9px;border:1px solid #1f2937;border-radius:10px;cursor:pointer;background:#111827}
 .tool.active{border-color:#8b5cf6;background:#1e1b4b}
 .tool b{display:block;font-size:14px}.tool span{font-size:12px;color:#9ca3af}
-.tool .row{display:flex;gap:6px;margin-top:8px}
+.tool .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:12px}
 button:hover{background:#374151}button.primary{background:#7c3aed;border-color:#7c3aed}
+button:disabled{opacity:.5;cursor:default}
+#sideBtns{margin:8px 10px;display:flex;gap:6px;flex-wrap:wrap}
+#topicsWrap{flex:1;display:flex;flex-direction:column;border-top:1px solid #1f2937;min-height:120px}
+#topicsHead{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px;font-size:13px;color:#9ca3af}
+#topics{flex:1;overflow-y:auto;padding:4px 8px}
+.topic{display:flex;align-items:center;gap:6px;padding:8px;border-radius:8px;cursor:pointer;font-size:13px}
+.topic:hover{background:#1f2937}.topic.active{background:#1e1b4b}
+.topic .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topic .del{color:#6b7280;padding:0 4px}.topic .del:hover{color:#f87171}
 #main{flex:1;display:flex;flex-direction:column;min-width:0}
 #top{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #1f2937;background:#0b1220}
 #top b{font-size:14px}#top .acct{color:#c4b5fd;font-size:13px}
@@ -24,54 +34,97 @@ webview.active{display:flex}
 #right.open{display:flex}
 #right h2{font-size:14px;margin:12px}
 #fileBody{flex:1;overflow:auto;padding:0 14px 14px;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
-#group{flex:1;display:none;flex-direction:column;background:#111827}
+#group{flex:1;display:none;flex-direction:column;background:#111827;min-height:0}
 #group.open{display:flex}
+#groupBar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #1f2937;font-size:13px;flex-wrap:wrap}
+select{background:#0b1220;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px}
 #msgs{flex:1;overflow:auto;padding:16px}
-.msg{margin:10px 0;padding:10px 12px;border-radius:12px;background:#1f2937;max-width:85%}
+.msg{margin:10px 0;padding:10px 12px;border-radius:12px;background:#1f2937;max-width:88%}
 .msg.me{margin-left:auto;background:#4c1d95}
-.msg .who{font-size:12px;color:#c4b5fd;margin-bottom:4px}
-#composer{display:flex;gap:8px;padding:12px;border-top:1px solid #1f2937}
-#composer input{flex:1;background:#0b1220;border:1px solid #374151;border-radius:10px;color:#fff;padding:10px}
-dialog{background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:14px;width:520px;max-width:92vw}
+.msg .who{font-size:12px;color:#c4b5fd;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.msg .body{font-size:14px;line-height:1.75;word-break:break-word}
+.msg .body pre{background:#0b1220;border:1px solid #374151;border-radius:8px;padding:10px;overflow:auto;font-size:13px}
+.msg .body code{background:#0b1220;border-radius:4px;padding:1px 5px;font-size:13px}
+.msg .body pre code{background:none;padding:0}
+.msg .body table{border-collapse:collapse;margin:8px 0}.msg .body td,.msg .body th{border:1px solid #374151;padding:4px 8px;font-size:13px}
+.compare{display:grid;gap:10px;margin:10px 0}
+.compare .msg{margin:0;max-width:none}
+#banner{display:none;margin:12px 16px 0;padding:12px;border:1px dashed #7c3aed;border-radius:12px;color:#c4b5fd;font-size:13px;line-height:1.8}
+#attachChip{display:none;margin:0 12px;padding:6px 10px;background:#1e1b4b;border-radius:8px;font-size:12px}
+#composer{display:flex;gap:8px;padding:12px;border-top:1px solid #1f2937;align-items:flex-end}
+#groupInput{flex:1;background:#0b1220;border:1px solid #374151;border-radius:10px;color:#fff;padding:10px;font-family:inherit;font-size:14px;resize:none;max-height:140px}
+#mentionRow{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap}
+dialog{background:#111827;color:#e5e7eb;border:1px solid #374151;border-radius:14px;width:560px;max-width:94vw;max-height:90vh;overflow:auto}
 dialog label{display:block;font-size:13px;margin:12px 0 4px;color:#9ca3af}
-dialog input{width:100%;background:#0b1220;border:1px solid #374151;border-radius:8px;color:#fff;padding:9px}
-.split{width:5px;cursor:col-resize;background:transparent}.split:hover{background:#7c3aed}
+dialog input,dialog textarea{width:100%;background:#0b1220;border:1px solid #374151;border-radius:8px;color:#fff;padding:9px;font-family:inherit}
+.svc{border:1px solid #374151;border-radius:10px;padding:10px;margin:10px 0}
+.split{width:5px;cursor:col-resize;background:transparent;flex:none}.split:hover{background:#7c3aed}
 </style>
 </head>
 <body>
 <aside id="side">
   <h1>多智能体AI工作台</h1>
   <div id="tools"></div>
-  <div style="margin:10px;display:flex;gap:6px;flex-wrap:wrap">
-    <button id="btnGroup">群聊</button>
-    <button id="btnFile">打开文件预览</button>
+  <div id="sideBtns">
+    <button id="btnGroup">群聊 / 一问多答</button>
+    <button id="btnFile">文件预览</button>
     <button id="btnSettings">设置</button>
   </div>
-  <div style="margin:auto 12px 12px;font-size:12px;color:#6b7280;line-height:1.7">点工具在右侧直接登录使用，每个账号独立隔离。本地软件点「启动本机版」。</div>
+  <div id="topicsWrap">
+    <div id="topicsHead"><span>话题</span><button id="btnNewTopic">+ 新话题</button></div>
+    <div id="topics"></div>
+  </div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
   <div id="top"><b id="curTool">未选择</b><span class="acct" id="curAcct"></span><span style="flex:1"></span>
     <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
   </div>
-  <div id="views"><div id="empty">← 点左侧任意智能体<br>在工作台里直接登录、直接用</div></div>
+  <div id="views"><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或点「群聊 / 一问多答」用 API 同时问多个模型</div></div>
   <div id="group">
+    <div id="groupBar">
+      <span>助手</span><select id="assistantSel"></select>
+      <button id="btnEditAssistant">编辑提示词</button>
+      <button id="btnNewAssistant">+ 自定义助手</button>
+      <span style="flex:1"></span>
+      <button id="btnExport">导出对话 .md</button>
+    </div>
+    <div id="banner"></div>
     <div id="msgs"></div>
-    <div id="composer"><input id="groupInput" placeholder="发到群里，可 @DeepSeek 或 @Gemini 只叫一个，不 @ 两个都回（密钥在设置里填）"><button class="primary" id="btnSend">发送</button></div>
+    <div id="mentionRow"></div>
+    <div id="attachChip"></div>
+    <div id="composer">
+      <button id="btnAttach" title="附件：文本/md/csv/json，内容随消息一起发">📎 附件</button>
+      <textarea id="groupInput" rows="2" placeholder="输入消息，Enter 发送，Shift+Enter 换行。可 @DeepSeek / @Gemini 只叫一个，不 @ 全部并排回答"></textarea>
+      <button id="btnStop" style="display:none">停止</button>
+      <button class="primary" id="btnSend">发送</button>
+    </div>
   </div>
 </section>
 <div class="split" id="splitRight"></div>
 <aside id="right"><h2 id="fileName">文件预览</h2><div id="fileBody"></div></aside>
 
 <dialog id="settings">
-  <h3>设置</h3>
-  <label>DeepSeek API 密钥（群聊用）</label><input id="cfgDeepseek" type="password">
-  <label>Gemini API 密钥（群聊用）</label><input id="cfgGemini" type="password">
-  <label>WorkBuddy 本机版路径（exe）</label><input id="cfgWorkbuddy" placeholder="点工具卡上的「选路径」也可">
+  <h3>设置（密钥只存本机）</h3>
+  <label>DeepSeek API 密钥</label><input id="cfgDeepseek" type="password">
+  <label>Gemini API 密钥</label><input id="cfgGemini" type="password">
+  <h4 style="margin:18px 0 0">OpenAI 兼容自定义服务</h4>
+  <div id="svcList"></div>
+  <button id="btnAddSvc">+ 添加自定义服务</button>
+  <label>WorkBuddy 本机版路径（exe）</label><input id="cfgWorkbuddy">
   <label>DSH 本机版路径（exe）</label><input id="cfgDsh">
   <label>Antigravity 本机版路径（exe）</label><input id="cfgAntigravity">
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
     <button id="cfgCancel">取消</button><button class="primary" id="cfgSave">保存</button>
+  </div>
+</dialog>
+
+<dialog id="assistantDlg">
+  <h3 id="assistantDlgTitle">助手提示词</h3>
+  <label>名称</label><input id="asstName">
+  <label>系统提示词</label><textarea id="asstPrompt" rows="6"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button id="asstCancel">取消</button><button class="primary" id="asstSave">保存</button>
   </div>
 </dialog>
 
@@ -84,20 +137,18 @@ const TOOLS=[
  {id:'antigravity',name:'Antigravity',desc:'谷歌开发智能体，本机版启动',local:true,localOnly:true},
 ];
 let accounts=JSON.parse(localStorage.getItem('accounts')||'{}');
-let current=null; // {tool, acct}
+let current=null;
 const views=document.getElementById('views');
-
+const $=id=>document.getElementById(id);
 function saveAccounts(){localStorage.setItem('accounts',JSON.stringify(accounts))}
 function acctList(t){ if(t.localOnly) return ['本机版']; if(!accounts[t.id]) accounts[t.id]=['账号1']; return accounts[t.id]; }
 async function launchLocal(t){
   const r=await window.workbench.launchApp(t.id);
-  const empty=document.getElementById('empty');
-  empty.style.display='flex';
+  const empty=$('empty'); empty.style.display='flex';
   empty.textContent=r.ok?('已启动 '+t.name+' 本机版，在它自己的窗口里用；工作台这边保持打开方便切换。'):('没找到 '+t.name+' 本机版，点卡片上的「选路径」指定 exe 后再点。');
 }
-
 function renderTools(){
-  const box=document.getElementById('tools'); box.innerHTML='';
+  const box=$('tools'); box.innerHTML='';
   TOOLS.forEach(t=>{
     const div=document.createElement('div'); div.className='tool'+(current&&current.tool===t.id?' active':'');
     const accts=acctList(t);
@@ -106,8 +157,7 @@ function renderTools(){
     accts.forEach(a=>{
       const b=document.createElement('button'); b.textContent=a;
       if(current&&current.tool===t.id&&current.acct===a) b.className='primary';
-      b.onclick=e=>{e.stopPropagation();openTool(t,a)};
-      row.appendChild(b);
+      b.onclick=e=>{e.stopPropagation();openTool(t,a)}; row.appendChild(b);
     });
     if(!t.localOnly){
       const add=document.createElement('button'); add.textContent='+账号';
@@ -122,112 +172,383 @@ function renderTools(){
       pick.onclick=async e=>{e.stopPropagation();await window.workbench.pickAppPath(t.id);};
       row.appendChild(pick);
     }
-    div.appendChild(row);
-    div.onclick=()=>openTool(t,accts[0]);
-    box.appendChild(div);
+    div.appendChild(row); div.onclick=()=>openTool(t,accts[0]); box.appendChild(div);
   });
 }
-
 function openTool(t,acct){
-  document.getElementById('group').classList.remove('open');
-  views.style.display='block';
+  $('group').classList.remove('open'); views.style.display='block';
   current={tool:t.id,acct};
-  document.getElementById('curTool').textContent=t.name;
-  document.getElementById('curAcct').textContent='· '+acct;
-  if(t.localOnly){
-    views.querySelectorAll('webview').forEach(v=>v.classList.remove('active'));
-    renderTools();
-    launchLocal(t);
-    return;
-  }
-  document.getElementById('empty').style.display='none';
+  $('curTool').textContent=t.name; $('curAcct').textContent='· '+acct;
+  if(t.localOnly){ views.querySelectorAll('webview').forEach(v=>v.classList.remove('active')); renderTools(); launchLocal(t); return; }
+  $('empty').style.display='none';
   const key=t.id+'::'+acct;
   let wv=views.querySelector(`webview[data-key="${key}"]`);
   views.querySelectorAll('webview').forEach(v=>v.classList.remove('active'));
   if(!wv){
-    wv=document.createElement('webview');
-    wv.dataset.key=key;
-    wv.setAttribute('partition','persist:'+key); // 每账号独立登录态
+    wv=document.createElement('webview'); wv.dataset.key=key;
+    wv.setAttribute('partition','persist:'+key);
     wv.setAttribute('allowpopups','');
     wv.setAttribute('useragent','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
-    // 登录弹窗留在同一账号分区：由主进程 did-attach-webview 处理
-    // （<webview> 的 new-window 事件已在 Electron 22 移除，这里挂了也不触发）
-    wv.src=t.url;
-    views.appendChild(wv);
+    wv.src=t.url; views.appendChild(wv);
   }
-  wv.classList.add('active');
-  renderTools();
+  wv.classList.add('active'); renderTools();
 }
 function activeView(){return views.querySelector('webview.active')}
-document.getElementById('btnReload').onclick=()=>activeView()?.reload();
-document.getElementById('btnBack').onclick=()=>activeView()?.goBack();
-document.getElementById('btnExt').onclick=()=>{const v=activeView(); if(v) window.workbench.openExternal(v.getURL());};
-
-// 群聊：API 型智能体真回复
-document.getElementById('btnGroup').onclick=()=>{
-  views.style.display='none';
-  document.getElementById('group').classList.add('open');
-  document.getElementById('curTool').textContent='智能体群聊';
-  document.getElementById('curAcct').textContent='· DeepSeek + Gemini（API）';
-};
-function addMsg(who,text,me){
-  const d=document.createElement('div'); d.className='msg'+(me?' me':'');
-  d.innerHTML=`<div class="who">${who}</div>`; d.appendChild(document.createTextNode(text));
-  const box=document.getElementById('msgs'); box.appendChild(d); box.scrollTop=box.scrollHeight;
-}
-document.getElementById('btnSend').onclick=async()=>{
-  const inp=document.getElementById('groupInput'); const text=inp.value.trim(); if(!text)return;
-  inp.value=''; addMsg('我',text,true);
-  const cfg=await window.workbench.getConfig();
-  const jobs=[];
-  const atDeepseek=/@\s*(deepseek|dsh)/i.test(text), atGemini=/@\s*gemini/i.test(text);
-  const wantDeepseek=atDeepseek||!atGemini, wantGemini=atGemini||!atDeepseek;
-  if(wantDeepseek&&cfg.apiKeys?.deepseek) jobs.push(['DeepSeek',fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.apiKeys.deepseek},body:JSON.stringify({model:'deepseek-chat',messages:[{role:'user',content:text}]})}).then(r=>r.json()).then(j=>j.choices?.[0]?.message?.content||JSON.stringify(j).slice(0,300))]);
-  if(wantGemini&&cfg.apiKeys?.gemini) jobs.push(['Gemini',fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+cfg.apiKeys.gemini,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text}]}]})}).then(r=>r.json()).then(j=>j.candidates?.[0]?.content?.parts?.[0]?.text||JSON.stringify(j).slice(0,300))]);
-  if(!jobs.length){addMsg('系统','还没填 API 密钥：点左下「设置」填 DeepSeek / Gemini 密钥，群聊就能真回复。Muse 没有公开 API，在左侧点 Muse 直接用。');return;}
-  for(const [name,p] of jobs){ try{addMsg(name,await p)}catch(e){addMsg(name,'调用失败：'+e.message)} }
-};
-document.getElementById('groupInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('btnSend').click()});
-
-// 文件预览：Markdown 渲染（先转义再套格式，防文件内容注入），其余纯文本
+$('btnReload').onclick=()=>activeView()?.reload();
+$('btnBack').onclick=()=>activeView()?.goBack();
+$('btnExt').onclick=()=>{const v=activeView(); if(v) window.workbench.openExternal(v.getURL());};
+</script>
+<script>
+// ---------- Markdown 渲染（先转义防注入，支持代码块/表格/列表/标题） ----------
+function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderMarkdown(src){
-  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  return esc(src).split('\n').map(line=>{
-    line=line.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const blocks=[];
+  src=String(src).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,lang,code)=>{blocks.push('<pre><code>'+escHtml(code.replace(/\n$/,''))+'</code></pre>');return '\u0001'+(blocks.length-1)+'\u0001'});
+  const lines=escHtml(src).split('\n'); let html='',inTable=false;
+  const inline=s=>s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" style="color:#93c5fd">$1</a>');
+  for(const raw of lines){
+    const ph=raw.match(/^\u0001(\d+)\u0001$/);
+    if(ph){ if(inTable){html+='</table>';inTable=false} html+=blocks[+ph[1]]; continue; }
+    if(/^\|.*\|$/.test(raw.trim())){
+      if(/^\|[\s:|-]+\|$/.test(raw.trim())) continue;
+      const cells=raw.trim().slice(1,-1).split('|').map(c=>inline(c.trim()));
+      if(!inTable){html+='<table>';inTable=true}
+      html+='<tr>'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>'; continue;
+    }
+    if(inTable){html+='</table>';inTable=false}
+    const line=inline(raw);
     const h=line.match(/^(#{1,4})\s+(.*)/);
-    if(h) return `<div style="font-weight:700;font-size:${20-h[1].length*2}px;margin:10px 0 4px">${h[2]}</div>`;
-    if(/^\s*[-*]\s+\[[ x]\]\s+/i.test(line)) return '<div style="margin-left:14px">'+line.replace(/^\s*[-*]\s+/,'')+'</div>';
-    if(/^\s*[-*]\s+/.test(line)) return '<div style="margin-left:14px">• '+line.replace(/^\s*[-*]\s+/,'')+'</div>';
-    return line?`<div>${line}</div>`:'<div style="height:8px"></div>';
-  }).join('');
+    if(h){html+=`<div style="font-weight:700;font-size:${20-h[1].length*2}px;margin:10px 0 4px">${h[2]}</div>`;continue}
+    if(/^\s*[-*]\s+/.test(line)){html+='<div style="margin-left:14px">• '+line.replace(/^\s*[-*]\s+/,'')+'</div>';continue}
+    if(/^\s*\d+\.\s+/.test(line)){html+='<div style="margin-left:14px">'+line+'</div>';continue}
+    html+=line?`<div>${line}</div>`:'<div style="height:8px"></div>';
+  }
+  if(inTable)html+='</table>';
+  return html;
 }
-document.getElementById('btnFile').onclick=async()=>{
+
+// ---------- 助手预设 ----------
+const BUILTIN_ASSISTANTS=[
+ {id:'general',name:'通用助手',prompt:'你是一个乐于助人的中文助手，回答简洁准确。'},
+ {id:'coder',name:'程序员',prompt:'你是资深程序员，回答给出可运行代码和关键说明，指出坑和边界情况。'},
+ {id:'writer',name:'写作助手',prompt:'你是中文写作助手，帮用户改写、润色、扩写，保留原意，语言自然。'},
+ {id:'translator',name:'翻译',prompt:'你是翻译，只输出译文：中文译英文、英文译中文，专业术语准确。'},
+ {id:'weekly',name:'职场周报',prompt:'你是职场助手，把流水账整理成领导爱看的周报：本周成果（带数据）、下周计划、风险与需要的支持。'},
+];
+let customAssistants=JSON.parse(localStorage.getItem('customAssistants')||'[]');
+function allAssistants(){return BUILTIN_ASSISTANTS.concat(customAssistants)}
+function currentAssistant(){return allAssistants().find(a=>a.id===$('assistantSel').value)||BUILTIN_ASSISTANTS[0]}
+function renderAssistants(selId){
+  const sel=$('assistantSel'); sel.innerHTML='';
+  allAssistants().forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.name;sel.appendChild(o)});
+  if(selId) sel.value=selId;
+}
+let editingAssistantId=null;
+$('btnEditAssistant').onclick=()=>{
+  const a=currentAssistant(); editingAssistantId=a.id;
+  $('assistantDlgTitle').textContent='编辑助手：'+a.name;
+  $('asstName').value=a.name; $('asstPrompt').value=a.prompt; $('assistantDlg').showModal();
+};
+$('btnNewAssistant').onclick=()=>{
+  editingAssistantId=null; $('assistantDlgTitle').textContent='新建自定义助手';
+  $('asstName').value=''; $('asstPrompt').value=''; $('assistantDlg').showModal();
+};
+$('asstCancel').onclick=()=>$('assistantDlg').close();
+$('asstSave').onclick=()=>{
+  const name=$('asstName').value.trim()||'自定义助手', prompt=$('asstPrompt').value;
+  const builtin=BUILTIN_ASSISTANTS.find(a=>a.id===editingAssistantId);
+  if(builtin){ builtin.name=name; builtin.prompt=prompt; renderAssistants(builtin.id); }
+  else{
+    let a=customAssistants.find(x=>x.id===editingAssistantId);
+    if(!a){a={id:'custom-'+Date.now()};customAssistants.push(a)}
+    a.name=name; a.prompt=prompt;
+    localStorage.setItem('customAssistants',JSON.stringify(customAssistants));
+    renderAssistants(a.id);
+  }
+  $('assistantDlg').close();
+};
+
+// ---------- 话题（localStorage 持久化） ----------
+let topics=JSON.parse(localStorage.getItem('topics')||'[]');
+let curTopicId=localStorage.getItem('curTopicId')||'';
+function saveTopics(){localStorage.setItem('topics',JSON.stringify(topics));localStorage.setItem('curTopicId',curTopicId)}
+function curTopic(){return topics.find(t=>t.id===curTopicId)}
+function newTopic(){
+  const t={id:'t'+Date.now(),title:'新话题',assistantId:$('assistantSel').value||'general',messages:[]};
+  topics.unshift(t); curTopicId=t.id; saveTopics(); renderTopics(); renderMsgs(); return t;
+}
+function renderTopics(){
+  const box=$('topics'); box.innerHTML='';
+  topics.forEach(t=>{
+    const d=document.createElement('div'); d.className='topic'+(t.id===curTopicId?' active':'');
+    d.innerHTML='<span class="t"></span><span class="del" title="删除话题">✕</span>';
+    d.querySelector('.t').textContent=t.title;
+    d.onclick=()=>{curTopicId=t.id;saveTopics();renderTopics();openGroup();renderMsgs()};
+    d.querySelector('.del').onclick=e=>{
+      e.stopPropagation();
+      if(!confirm('删除话题「'+t.title+'」？'))return;
+      topics=topics.filter(x=>x.id!==t.id);
+      if(curTopicId===t.id) curTopicId=topics[0]?.id||'';
+      saveTopics(); renderTopics(); renderMsgs();
+    };
+    box.appendChild(d);
+  });
+}
+$('btnNewTopic').onclick=()=>{newTopic();openGroup()};
+
+// ---------- 消息渲染：一问多答并排 ----------
+function msgEl(m){
+  const d=document.createElement('div'); d.className='msg'+(m.role==='user'?' me':'');
+  const who=document.createElement('div'); who.className='who';
+  const name=document.createElement('span'); name.textContent=m.who||(m.role==='user'?'我':'助手'); who.appendChild(name);
+  if(m.role!=='user'){
+    const cp=document.createElement('button'); cp.textContent='复制';
+    cp.onclick=()=>{navigator.clipboard.writeText(m.text);cp.textContent='已复制';setTimeout(()=>cp.textContent='复制',1200)};
+    who.appendChild(cp);
+  }
+  const body=document.createElement('div'); body.className='body';
+  body.innerHTML=m.role==='user'?escHtml(m.text).replace(/\n/g,'<br>'):renderMarkdown(m.text||'生成中…');
+  d.appendChild(who); d.appendChild(body); d._body=body; d._msg=m;
+  return d;
+}
+function renderMsgs(){
+  const box=$('msgs'); box.innerHTML='';
+  const t=curTopic();
+  if(!t||!t.messages.length){
+    box.innerHTML='<div style="color:#6b7280;text-align:center;margin-top:40px;line-height:2">新话题：在下面输入，一句话同时问 DeepSeek、Gemini 和自定义模型<br>@某一个就只叫它回答</div>';
+    return;
+  }
+  let i=0;
+  while(i<t.messages.length){
+    const m=t.messages[i];
+    if(m.group){
+      const row=document.createElement('div'); row.className='compare';
+      const group=t.messages.filter(x=>x.group===m.group);
+      row.style.gridTemplateColumns='repeat('+Math.min(group.length,3)+',1fr)';
+      group.forEach(g=>row.appendChild(msgEl(g)));
+      box.appendChild(row); i+=group.length;
+    }else{ box.appendChild(msgEl(m)); i++; }
+  }
+  box.scrollTop=box.scrollHeight;
+}
+function scrollMsgs(){$('msgs').scrollTop=$('msgs').scrollHeight}
+
+// ---------- 模型服务 ----------
+async function providers(){
+  const cfg=await window.workbench.getConfig();
+  const list=[];
+  if(cfg.apiKeys?.deepseek) list.push({id:'deepseek',name:'DeepSeek',kind:'openai',base:'https://api.deepseek.com',key:cfg.apiKeys.deepseek,model:'deepseek-chat'});
+  if(cfg.apiKeys?.gemini) list.push({id:'gemini',name:'Gemini',kind:'gemini',key:cfg.apiKeys.gemini,model:'gemini-2.0-flash'});
+  (cfg.customServices||[]).forEach((s,idx)=>{
+    if(s.baseUrl&&s.apiKey&&s.model) list.push({id:'custom'+idx,name:s.name||('自定义'+(idx+1)),kind:'openai',base:s.baseUrl.replace(/\/$/,''),key:s.apiKey,model:s.model});
+  });
+  return {cfg,list};
+}
+async function refreshBannerAndMentions(){
+  const {list}=await providers();
+  const banner=$('banner');
+  if(!list.length){
+    banner.style.display='block';
+    banner.innerHTML='还没填任何 API 密钥，群聊暂时不能回复。点左下「设置」，填 DeepSeek 或 Gemini 密钥（或添加 OpenAI 兼容自定义服务），保存后回来就能一问多答。Muse 没有公开 API，在左侧点 Muse 内嵌网页直接用。';
+  }else banner.style.display='none';
+  const row=$('mentionRow'); row.innerHTML='<span style="font-size:12px;color:#6b7280">@ 指定：</span>';
+  list.forEach(p=>{
+    const b=document.createElement('button'); b.textContent='@'+p.name;
+    b.onclick=()=>insertMention(p.name); row.appendChild(b);
+  });
+}
+function insertMention(name){
+  const inp=$('groupInput'); const at='@'+name+' ';
+  const s=inp.selectionStart??inp.value.length;
+  inp.value=inp.value.slice(0,s)+at+inp.value.slice(inp.selectionEnd??s);
+  inp.focus(); inp.selectionStart=inp.selectionEnd=s+at.length;
+}
+$('groupInput').addEventListener('keydown',e=>{
+  const inp=$('groupInput');
+  if(e.key==='Backspace'&&inp.selectionStart===inp.selectionEnd){
+    const before=inp.value.slice(0,inp.selectionStart);
+    const m=before.match(/@[^\s@]+\s?$/);
+    if(m){ e.preventDefault();
+      inp.value=before.slice(0,before.length-m[0].length)+inp.value.slice(inp.selectionStart);
+      inp.selectionStart=inp.selectionEnd=before.length-m[0].length;
+    }
+  }
+  if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendGroup(); }
+});
+
+// ---------- 流式调用 ----------
+let abortCtl=null;
+async function callOpenAI(p,messages,onDelta,signal){
+  const r=await fetch(p.base+'/chat/completions',{method:'POST',signal,
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
+    body:JSON.stringify({model:p.model,messages,stream:true})});
+  if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()).slice(0,200));
+  const reader=r.body.getReader(), dec=new TextDecoder(); let buf='',full='';
+  while(true){
+    const {done,value}=await reader.read(); if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    const lines=buf.split('\n'); buf=lines.pop();
+    for(const line of lines){
+      const s=line.trim(); if(!s.startsWith('data:'))continue;
+      const data=s.slice(5).trim(); if(data==='[DONE]')continue;
+      try{const j=JSON.parse(data);const d=j.choices?.[0]?.delta?.content||'';if(d){full+=d;onDelta(full)}}catch(_){}
+    }
+  }
+  return full;
+}
+async function callGemini(p,messages,onDelta,signal){
+  const sys=messages.find(m=>m.role==='system');
+  const contents=messages.filter(m=>m.role!=='system').map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]}));
+  const body={contents}; if(sys) body.systemInstruction={parts:[{text:sys.content}]};
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+p.model+':generateContent?key='+encodeURIComponent(p.key),
+    {method:'POST',signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok) throw new Error('HTTP '+r.status+' '+JSON.stringify(j).slice(0,200));
+  const text=j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'（无回复）';
+  onDelta(text); return text;
+}
+
+// ---------- 附件 ----------
+let attachment=null;
+$('btnAttach').onclick=async()=>{
+  const r=await window.workbench.pickAttachment();
+  if(!r.ok){ if(r.error)alert(r.error); return; }
+  attachment=r;
+  const chip=$('attachChip'); chip.style.display='block'; chip.innerHTML='';
+  chip.appendChild(document.createTextNode('附件：'+r.name+'（'+Math.round(r.content.length/102.4)/10+'KB，随下一条消息一起发） '));
+  const x=document.createElement('button'); x.textContent='移除';
+  x.onclick=()=>{attachment=null;chip.style.display='none'};
+  chip.appendChild(x);
+};
+
+// ---------- 发送 ----------
+async function sendGroup(){
+  const inp=$('groupInput'); const raw=inp.value.trim(); if(!raw&&!attachment)return;
+  const {list}=await providers();
+  if(!list.length){ await refreshBannerAndMentions(); alert('还没填 API 密钥：点左下「设置」填 DeepSeek / Gemini 密钥或添加自定义服务。'); return; }
+  let t=curTopic(); if(!t) t=newTopic();
+  t.assistantId=$('assistantSel').value;
+  const mentioned=list.filter(p=>new RegExp('@\\s*'+p.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(raw));
+  const targets=mentioned.length?mentioned:list;
+  const userText=raw+(attachment?('\n\n[附件 '+attachment.name+']\n'+attachment.content):'');
+  inp.value='';
+  t.messages.push({role:'user',who:'我',text:raw+(attachment?'（附件：'+attachment.name+'）':'')});
+  if(t.title==='新话题') t.title=(raw||attachment.name).slice(0,24);
+  attachment=null; $('attachChip').style.display='none';
+  saveTopics(); renderTopics(); renderMsgs();
+  const history=[{role:'system',content:currentAssistant().prompt}];
+  const seenGroups=new Set();
+  t.messages.slice(0,-1).slice(-20).forEach(m=>{
+    if(m.group){ if(seenGroups.has(m.group))return; seenGroups.add(m.group); }
+    history.push({role:m.role==='user'?'user':'assistant',content:m.text});
+  });
+  history.push({role:'user',content:userText});
+  const groupId='g'+Date.now();
+  const placeholders=targets.map(p=>{
+    const m={role:'assistant',who:p.name,text:'',group:targets.length>1?groupId:undefined};
+    t.messages.push(m); return {p,m};
+  });
+  saveTopics(); renderMsgs();
+  const els=[...$('msgs').querySelectorAll('.msg')].slice(-targets.length);
+  abortCtl=new AbortController();
+  $('btnSend').disabled=true; $('btnStop').style.display=''; $('btnSend').textContent='生成中…';
+  await Promise.all(placeholders.map(async({p,m},idx)=>{
+    const el=els[idx];
+    try{
+      const full=p.kind==='gemini'
+        ? await callGemini(p,history,txt=>{m.text=txt;if(el)el._body.innerHTML=renderMarkdown(txt);scrollMsgs()},abortCtl.signal)
+        : await callOpenAI(p,history,txt=>{m.text=txt;if(el)el._body.innerHTML=renderMarkdown(txt);scrollMsgs()},abortCtl.signal);
+      m.text=full||'（无回复）';
+    }catch(e){
+      m.text=e.name==='AbortError'?(m.text||'（已停止）'):'调用失败：'+e.message+'。检查设置里的密钥、地址和模型名，或稍后重试。';
+    }
+    if(el) el._body.innerHTML=renderMarkdown(m.text);
+    saveTopics();
+  }));
+  abortCtl=null;
+  $('btnSend').disabled=false; $('btnStop').style.display='none'; $('btnSend').textContent='发送';
+  saveTopics(); renderMsgs();
+}
+$('btnSend').onclick=sendGroup;
+$('btnStop').onclick=()=>{ if(abortCtl)abortCtl.abort(); };
+
+// ---------- 导出 ----------
+$('btnExport').onclick=async()=>{
+  const t=curTopic(); if(!t||!t.messages.length){alert('当前话题还没有对话');return}
+  const md='# '+t.title+'\n\n'+t.messages.map(m=>'## '+(m.who||m.role)+'\n\n'+m.text).join('\n\n')+'\n';
+  const r=await window.workbench.saveTextFile(t.title.replace(/[\\/:*?"<>|]/g,'_')+'.md',md);
+  if(r.ok) alert('已导出到 '+r.path);
+};
+
+// ---------- 打开群聊 ----------
+function openGroup(){
+  views.style.display='none';
+  $('group').classList.add('open');
+  $('curTool').textContent='智能体群聊 / 一问多答';
+  $('curAcct').textContent='· API 模型';
+  if(!curTopic()) newTopic();
+  const t=curTopic(); if(t&&t.assistantId) $('assistantSel').value=t.assistantId;
+  renderTopics(); renderMsgs(); refreshBannerAndMentions();
+}
+$('btnGroup').onclick=openGroup;
+$('assistantSel').onchange=()=>{const t=curTopic();if(t){t.assistantId=$('assistantSel').value;saveTopics()}};
+
+// ---------- 文件预览 ----------
+$('btnFile').onclick=async()=>{
   const r=await window.workbench.openFilePreview(); if(!r.ok)return;
-  document.getElementById('right').classList.add('open');
-  document.getElementById('fileName').textContent=r.name;
-  const body=document.getElementById('fileBody');
+  $('right').classList.add('open');
+  $('fileName').textContent=r.name;
+  const body=$('fileBody');
   if(/\.(md|markdown)$/i.test(r.name)){ body.style.whiteSpace='normal'; body.innerHTML=renderMarkdown(r.content); }
   else { body.style.whiteSpace='pre-wrap'; body.textContent=r.content; }
 };
 
-// 设置
-const dlg=document.getElementById('settings');
-document.getElementById('btnSettings').onclick=async()=>{
+// ---------- 设置：含自定义服务 ----------
+const dlg=$('settings');
+function svcRow(s){
+  s=s||{};
+  const d=document.createElement('div'); d.className='svc';
+  d.innerHTML='<label>名称</label><input class="svcName"><label>接口地址（OpenAI 兼容，如 https://api.example.com/v1）</label><input class="svcBase"><label>密钥</label><input class="svcKey" type="password"><label>模型名</label><input class="svcModel">';
+  d.querySelector('.svcName').value=s.name||'';
+  d.querySelector('.svcBase').value=s.baseUrl||'';
+  d.querySelector('.svcKey').value=s.apiKey||'';
+  d.querySelector('.svcModel').value=s.model||'';
+  const del=document.createElement('button'); del.textContent='删除此服务'; del.style.marginTop='8px';
+  del.onclick=()=>d.remove(); d.appendChild(del);
+  return d;
+}
+$('btnAddSvc').onclick=()=>$('svcList').appendChild(svcRow());
+$('btnSettings').onclick=async()=>{
   const cfg=await window.workbench.getConfig();
-  cfgDeepseek.value=cfg.apiKeys?.deepseek||''; cfgGemini.value=cfg.apiKeys?.gemini||'';
-  cfgWorkbuddy.value=cfg.apps?.workbuddy||''; cfgDsh.value=cfg.apps?.dsh||''; cfgAntigravity.value=cfg.apps?.antigravity||'';
+  $('cfgDeepseek').value=(cfg.apiKeys&&cfg.apiKeys.deepseek)||'';
+  $('cfgGemini').value=(cfg.apiKeys&&cfg.apiKeys.gemini)||'';
+  $('cfgWorkbuddy').value=(cfg.apps&&cfg.apps.workbuddy)||'';
+  $('cfgDsh').value=(cfg.apps&&cfg.apps.dsh)||'';
+  $('cfgAntigravity').value=(cfg.apps&&cfg.apps.antigravity)||'';
+  const list=$('svcList'); list.innerHTML='';
+  (cfg.customServices||[]).forEach(s=>list.appendChild(svcRow(s)));
   dlg.showModal();
 };
-document.getElementById('cfgCancel').onclick=()=>dlg.close();
-document.getElementById('cfgSave').onclick=async()=>{
-  await window.workbench.setConfig({apiKeys:{deepseek:cfgDeepseek.value.trim(),gemini:cfgGemini.value.trim()},
-    apps:{workbuddy:cfgWorkbuddy.value.trim(),dsh:cfgDsh.value.trim(),antigravity:cfgAntigravity.value.trim()}});
-  dlg.close(); alert('已保存（只存在本机）');
+$('cfgCancel').onclick=()=>dlg.close();
+$('cfgSave').onclick=async()=>{
+  const customServices=[...document.querySelectorAll('#svcList .svc')].map(d=>({
+    name:d.querySelector('.svcName').value.trim(),
+    baseUrl:d.querySelector('.svcBase').value.trim(),
+    apiKey:d.querySelector('.svcKey').value.trim(),
+    model:d.querySelector('.svcModel').value.trim()
+  })).filter(s=>s.baseUrl||s.apiKey||s.model);
+  await window.workbench.setConfig({
+    apiKeys:{deepseek:$('cfgDeepseek').value.trim(),gemini:$('cfgGemini').value.trim()},
+    customServices:customServices,
+    apps:{workbuddy:$('cfgWorkbuddy').value.trim(),dsh:$('cfgDsh').value.trim(),antigravity:$('cfgAntigravity').value.trim()}
+  });
+  dlg.close(); alert('已保存（只存在本机）'); refreshBannerAndMentions();
 };
 
-// 分栏拖动
+// ---------- 分栏拖动 ----------
 function drag(splitId,targetId,min,max,fromRight){
-  const sp=document.getElementById(splitId),el=document.getElementById(targetId);
+  const sp=$(splitId),el=$(targetId);
   sp.addEventListener('mousedown',e=>{
     const startX=e.clientX,startW=el.offsetWidth;
     const move=ev=>{let w=startW+(fromRight?startX-ev.clientX:ev.clientX-startX);el.style.width=Math.max(min,Math.min(max,w))+'px'};
@@ -235,10 +556,12 @@ function drag(splitId,targetId,min,max,fromRight){
     addEventListener('mousemove',move);addEventListener('mouseup',up);
   });
 }
-drag('splitSide','side',170,420,false);
+drag('splitSide','side',180,440,false);
 drag('splitRight','right',240,700,true);
 
 renderTools();
+renderAssistants();
+if(!topics.length) newTopic(); else renderTopics();
 </script>
 </body>
 </html>
