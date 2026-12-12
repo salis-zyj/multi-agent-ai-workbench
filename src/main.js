@@ -43,6 +43,16 @@ function createWindow() {
     shell.openExternal(url);
     return { action: 'deny' };
   });
+  // 内嵌页（每个账号一个分区）的弹窗必须留在同一分区里打开，
+  // 否则登录弹窗会落到默认会话，多账号登录态就串了。
+  // 注意：<webview> 的 new-window 事件已在 Electron 22 移除，
+  // 只能在主进程用 did-attach-webview 给 guest 挂 setWindowOpenHandler。
+  win.webContents.on('did-attach-webview', (_event, guest) => {
+    guest.setWindowOpenHandler(({ url }) => {
+      if (/^https:\/\//i.test(url)) guest.loadURL(url);
+      return { action: 'deny' };
+    });
+  });
   return win;
 }
 
