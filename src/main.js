@@ -1,0 +1,97 @@
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+
+// 本机已安装的智能体软件（Windows）。路径可在设置里覆盖，见 config.json。
+const DEFAULT_APPS = {
+  workbuddy: ['WorkBuddy.exe'],
+  dsh: ['DeepSeek Harness.exe', 'dsh.exe'],
+  gemini: ['Gemini.exe'],
+  antigravity: ['Antigravity.exe']
+};
+
+function configPath() {
+  return path.join(app.getPath('userData'), 'config.json');
+}
+
+function loadConfig() {
+  try {
+    return JSON.parse(fs.readFileSync(configPath(), 'utf8'));
+  } catch {
+    return { apps: {} };
+  }
+}
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 1024,
+    minHeight: 640,
+    title: '多智能体AI工作台',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+  win.loadFile(path.join(__dirname, '..', 'demo', 'index.html'));
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  return win;
+}
+
+// 启动本机软件：优先用用户配置的完整路径，否则按常见安装目录查找。
+ipcMain.handle('launch-app', async (_event, appId) => {
+  const config = loadConfig();
+  const configured = config.apps && config.apps[appId];
+  const candidates = [];
+  if (configured) candidates.push(configured);
+  const roots = [
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'),
+    process.env.ProgramFiles,
+    process.env['ProgramFiles(x86)']
+  ].filter(Boolean);
+  for (const exe of DEFAULT_APPS[appId] || []) {
+    for (const root of roots) candidates.push(path.join(root, exe));
+  }
+  const target = candidates.find((p) => {
+    try { return fs.existsSync(p); } catch { return false; }
+  });
+  if (!target) {
+    return { ok: false, error: '未找到本机软件，请在设置中指定安装路径' };
+  }
+  spawn(target, [], { detached: true, stdio: 'ignore' }).unref();
+  return { ok: true, path: target };
+});
+
+// 让用户选择某个软件的 exe 路径并保存。
+ipcMain.handle('pick-app-path', async (_event, appId) => {
+  const result = await dialog.showOpenDialog({
+    title: '选择软件安装路径',
+    filters: [{ name: '程序', extensions: ['exe'] }],
+    properties: ['openFile']
+  });
+  if (result.canceled || !result.filePaths[0]) return { ok: false };
+  const config = loadConfig();
+  config.apps = config.apps || {};
+  config.apps[appId] = result.filePaths[0];
+  fs.mkdirSync(path.dirname(configPath()), { recursive: true });
+  fs.writeFileSync(configPath(), JSON.stringify(config, null, 2));
+  return { ok: true, path: result.filePaths[0] };
+});
+
+app.whenReady().then(() => {
+  createWindow();
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
