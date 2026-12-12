@@ -38,5 +38,5 @@
     "start": "electron .",
     "test": "node tests/v060.test.js"
   },
-  "version": "0.6.0"
+  "version": "0.6.1"
 }

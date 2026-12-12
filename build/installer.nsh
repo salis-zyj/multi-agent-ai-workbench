@@ -12,10 +12,10 @@ Var WbDeleteAppData
 Var WbDeleteCheckbox
 
 !macro customUnInstallPage
-  UninstPage custom wbUninstallOptionsPage wbUninstallOptionsLeave
+  UninstPage custom un.wbUninstallOptionsPage un.wbUninstallOptionsLeave
 !macroend
 
-Function wbUninstallOptionsPage
+Function un.wbUninstallOptionsPage
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
@@ -29,7 +29,7 @@ Function wbUninstallOptionsPage
   nsDialogs::Show
 FunctionEnd
 
-Function wbUninstallOptionsLeave
+Function un.wbUninstallOptionsLeave
   ${NSD_GetState} $WbDeleteCheckbox $WbDeleteAppData
 FunctionEnd
 
