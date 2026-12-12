@@ -13,7 +13,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "oneClick": false,
-      "shortcutName": "多智能体AI工作台"
+      "shortcutName": "多智能体AI工作台",
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
     },
     "productName": "多智能体AI工作台",
     "win": {
@@ -33,7 +35,8 @@
     "demo": "npx --yes serve demo",
     "dist": "electron-builder --win nsis --publish never",
     "dist:dir": "electron-builder --win dir",
-    "start": "electron ."
+    "start": "electron .",
+    "test": "node tests/v060.test.js"
   },
-  "version": "0.5.0"
+  "version": "0.6.0"
 }
