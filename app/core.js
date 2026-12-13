@@ -2,22 +2,30 @@
 (function (root) {
   'use strict';
   var TOOL_CATALOG = [
-    // 国内
-    { id:'deepseek-web', region:'cn', name:'DeepSeek', desc:'深度求索，网页版内嵌', type:'web', url:'https://chat.deepseek.com', providerId:'deepseek' },
-    { id:'kimi', region:'cn', name:'Kimi', desc:'月之暗面长文本，网页版内嵌', type:'web', url:'https://www.kimi.com' },
-    { id:'qwen', region:'cn', name:'通义千问', desc:'阿里云智能体，网页版内嵌', type:'web', url:'https://www.qianwen.com' },
-    { id:'doubao', region:'cn', name:'豆包', desc:'字节跳动智能体，网页版内嵌', type:'web', url:'https://www.doubao.com/chat' },
-    { id:'zhipu', region:'cn', name:'智谱清言', desc:'智谱 AI，网页版内嵌', type:'web', url:'https://chatglm.cn' },
-    { id:'workbuddy-cat', region:'cn', name:'WorkBuddy', desc:'腾讯智能体，客户端启动', type:'client', exeNames:['WorkBuddy.exe'] },
-    { id:'dsh-cat', region:'cn', name:'DSH', desc:'DeepSeek Harness，客户端启动', type:'client', exeNames:['DeepSeek Harness.exe','dsh.exe'] },
+    // 国内：同一工具分 API / 网页 / 客户端形态，默认优先 API/CLI，网页版添加时选
+    { id:'deepseek-api', region:'cn', name:'DeepSeek API', desc:'填 API 密钥即可用，单聊/群聊自动回复', type:'api', providerId:'deepseek', kind:'openai', base:'https://api.deepseek.com', model:'deepseek-chat' },
+    { id:'deepseek-web', region:'cn', name:'DeepSeek 网页版', desc:'深度求索，网页版内嵌', type:'web', url:'https://chat.deepseek.com', providerId:'deepseek' },
+    { id:'kimi-api', region:'cn', name:'Kimi API', desc:'月之暗面 API，填密钥进单聊/群聊', type:'api', providerId:'kimi', kind:'openai', base:'https://api.moonshot.cn/v1', model:'moonshot-v1-8k' },
+    { id:'kimi', region:'cn', name:'Kimi 网页版', desc:'月之暗面长文本，网页版内嵌', type:'web', url:'https://www.kimi.com' },
+    { id:'qwen-api', region:'cn', name:'通义千问 API', desc:'阿里云百炼 API，填密钥进单聊/群聊', type:'api', providerId:'qwen', kind:'openai', base:'https://dashscope.aliyuncs.com/compatible-mode/v1', model:'qwen-plus' },
+    { id:'qwen', region:'cn', name:'通义千问 网页版', desc:'阿里云智能体，网页版内嵌', type:'web', url:'https://www.qianwen.com' },
+    { id:'doubao', region:'cn', name:'豆包 网页版', desc:'字节跳动智能体，网页版内嵌', type:'web', url:'https://www.doubao.com/chat' },
+    { id:'zhipu-api', region:'cn', name:'智谱清言 API', desc:'智谱 API，填密钥进单聊/群聊', type:'api', providerId:'zhipu', kind:'openai', base:'https://open.bigmodel.cn/api/paas/v4', model:'glm-4-flash' },
+    { id:'zhipu', region:'cn', name:'智谱清言 网页版', desc:'智谱 AI，网页版内嵌', type:'web', url:'https://chatglm.cn' },
+    { id:'workbuddy-cat', region:'cn', name:'WorkBuddy 客户端', desc:'腾讯智能体，客户端启动', type:'client', exeNames:['WorkBuddy.exe'] },
+    { id:'dsh-cat', region:'cn', name:'DSH 客户端', desc:'DeepSeek Harness，客户端启动', type:'client', exeNames:['DeepSeek Harness.exe','dsh.exe'] },
     // 国外
-    { id:'muse-cat', region:'global', name:'Muse', desc:'Meta 智能体，网页版内嵌', type:'web', url:'https://muse.ai' },
-    { id:'gemini-cat', region:'global', name:'Gemini', desc:'谷歌智能体，网页版内嵌', type:'web', url:'https://gemini.google.com/app', providerId:'gemini' },
-    { id:'chatgpt', region:'global', name:'ChatGPT', desc:'OpenAI，网页版内嵌', type:'web', url:'https://chatgpt.com' },
-    { id:'claude', region:'global', name:'Claude', desc:'Anthropic，网页版内嵌', type:'web', url:'https://claude.ai' },
-    { id:'grok', region:'global', name:'Grok', desc:'xAI，网页版内嵌', type:'web', url:'https://grok.com' },
-    { id:'antigravity-cat', region:'global', name:'Antigravity', desc:'谷歌开发智能体，客户端启动', type:'client', exeNames:['Antigravity.exe'] },
-    { id:'gemini-cli', region:'global', name:'Gemini CLI', desc:'谷歌命令行智能体，进聊天/群聊', type:'cli', cliCommand:'gemini' }
+    { id:'gemini-api', region:'global', name:'Gemini API', desc:'谷歌 API，填密钥进单聊/群聊自动回复', type:'api', providerId:'gemini', kind:'gemini', model:'gemini-2.0-flash' },
+    { id:'gemini-cli', region:'global', name:'Gemini CLI', desc:'谷歌命令行智能体，进聊天/群聊', type:'cli', cliCommand:'gemini' },
+    { id:'gemini-cat', region:'global', name:'Gemini 网页版', desc:'谷歌智能体，网页版内嵌', type:'web', url:'https://gemini.google.com/app', providerId:'gemini' },
+    { id:'chatgpt-api', region:'global', name:'ChatGPT API', desc:'OpenAI API，填密钥进单聊/群聊', type:'api', providerId:'chatgpt', kind:'openai', base:'https://api.openai.com/v1', model:'gpt-4o-mini' },
+    { id:'chatgpt', region:'global', name:'ChatGPT 网页版', desc:'OpenAI，网页版内嵌', type:'web', url:'https://chatgpt.com' },
+    { id:'claude-api', region:'global', name:'Claude API', desc:'Anthropic API，填密钥进单聊/群聊', type:'api', providerId:'claude', kind:'openai', base:'https://api.anthropic.com/v1', model:'claude-sonnet-4-5' },
+    { id:'claude', region:'global', name:'Claude 网页版', desc:'Anthropic，网页版内嵌', type:'web', url:'https://claude.ai' },
+    { id:'grok-api', region:'global', name:'Grok API', desc:'xAI API，填密钥进单聊/群聊', type:'api', providerId:'grok', kind:'openai', base:'https://api.x.ai/v1', model:'grok-3-mini' },
+    { id:'grok', region:'global', name:'Grok 网页版', desc:'xAI，网页版内嵌', type:'web', url:'https://grok.com' },
+    { id:'muse-cat', region:'global', name:'Muse 网页版', desc:'Meta 智能体，网页版内嵌（无公开 API）', type:'web', url:'https://muse.ai' },
+    { id:'antigravity-cat', region:'global', name:'Antigravity 客户端', desc:'谷歌开发智能体，客户端启动', type:'client', exeNames:['Antigravity.exe'] }
   ];
   function filterCatalog(catalog, query, region, addedIds) {
     var q = String(query || '').trim().toLowerCase();
@@ -35,20 +43,24 @@
     raw = raw || {};
     var name = String(raw.name || '').trim();
     if (!name) return null;
-    var type = ['web','cli','client'].indexOf(raw.type) >= 0 ? raw.type : 'web';
+    var type = ['web','cli','client','api'].indexOf(raw.type) >= 0 ? raw.type : 'web';
     var id = String(raw.id || ('custom-tool-' + name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]+/g,'-'))).replace(/^-+|-+$/g,'');
     var url = String(raw.url || '').trim();
     if (type === 'web' && url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
     return {
       id: id || ('custom-tool-' + Date.now()), name: name,
-      desc: String(raw.desc || (type === 'web' ? '自定义网页工具' : type === 'cli' ? '自定义 CLI 工具' : '自定义客户端工具')),
+      desc: String(raw.desc || (type === 'web' ? '自定义网页工具' : type === 'cli' ? '自定义 CLI 工具' : type === 'api' ? 'API 工具，填密钥进单聊/群聊' : '自定义客户端工具')),
       type: type, url: type === 'web' ? url : '',
       cliCommand: type === 'cli' ? String(raw.cliCommand || raw.path || '').trim() : '',
       path: type === 'client' ? String(raw.path || '').trim() : '',
       exeNames: Array.isArray(raw.exeNames) ? raw.exeNames : (raw.path ? [String(raw.path).split(/[\\/]/).pop()] : []),
       icon: String(raw.icon || name.slice(0,1)).slice(0,2),
       color: /^#[0-9a-f]{6}$/i.test(raw.color || '') ? raw.color : '#0369a1',
-      custom: true, local: type !== 'web', localOnly: type === 'client'
+      providerId: raw.providerId || (type === 'api' ? id : null),
+      kind: raw.kind || (type === 'api' ? 'openai' : undefined),
+      base: type === 'api' ? String(raw.base || '').replace(/\/$/, '') : '',
+      model: type === 'api' ? String(raw.model || '') : '',
+      custom: true, local: type === 'cli' || type === 'client', localOnly: type === 'client'
     };
   }
   function memberKey(m) { return (m.tool || '') + '::' + (m.account || ''); }
@@ -123,11 +135,21 @@
   // 工具级状态聚合：加载中 > 待登录 > 页面已打开 > 加载失败 > 未打开
   function aggregateWebState(states) {
     var list = (states || []).filter(Boolean);
-    var order = ['loading', 'login', 'open', 'error'];
+    var order = ['loading', 'blocked', 'login', 'open', 'error'];
     for (var i = 0; i < order.length; i++) {
       if (list.indexOf(order[i]) >= 0) return order[i];
     }
     return 'idle';
+  }
+  // Gemini/Google 内嵌拦截页识别：页面能加载但明确说浏览器/App 不受支持或登录不安全
+  function detectEmbeddedBlocked(url, title, text) {
+    var hay = (String(url || '') + '\n' + String(title || '') + '\n' + String(text || '')).toLowerCase();
+    if (!/(google\.com|gemini\.google\.com)/.test(hay)) return false;
+    return /(browser|app).{0,40}(not supported|isn't supported|isnt supported|unsupported)/.test(hay) ||
+      /this browser or app may not be secure/.test(hay) ||
+      /couldn'?t sign you in/.test(hay) ||
+      /(浏览器|应用).{0,20}(不受支持|不支持|不安全)/.test(hay) ||
+      /无法登录|登录不安全/.test(hay);
   }
   // ---- v0.6.4 联网搜索工具：解析公开搜索源 HTML（纯逻辑，只取 https） ----
   function decodeEntities(s) {
@@ -209,6 +231,47 @@
     return out.sort(function (a, b) { return b.score - a.score; }).slice(0, 8)
       .map(function (r) { return { name: r.name, url: r.url, host: r.host, desc: r.desc }; });
   }
+
+  // ---- v0.7.4 技能库：全部共享或指定智能体，调用时注入系统提示 ----
+  var BUILTIN_SKILLS = [
+    { id:'skill-weekly', name:'周报写作', desc:'把流水账整理成领导爱看的周报', scope:'all', agents:[], builtin:true,
+      prompt:'写周报时按「本周成果（带数据）/ 下周计划 / 风险与需要的支持」三段输出，成果写结果不写过程，数字优先，没有数据就标注待补充，不要编造。' },
+    { id:'skill-code-review', name:'代码审查', desc:'先找 bug 与边界，再谈风格', scope:'all', agents:[], builtin:true,
+      prompt:'审查代码时先列正确性问题（bug、边界、并发、异常处理），再列安全与性能问题，最后才是风格建议；每条给出文件位置、影响和改法，没有把握的标注不确定。' },
+    { id:'skill-brainstorm', name:'头脑风暴', desc:'先发散后收敛，给方案对比', scope:'all', agents:[], builtin:true,
+      prompt:'头脑风暴时先问清目标与约束，再给 2-3 个方案对比（做法、成本、风险、适用场景），最后给推荐和下一步；不要一上来就写代码或拍板。' },
+    { id:'skill-file-organize', name:'文件整理', desc:'分类、命名、去重有章法', scope:'all', agents:[], builtin:true,
+      prompt:'整理文件时先按类型/项目/日期分类，命名用「日期-主题-版本」，重复文件先列清单确认再删，重要文件不直接删除、先移回收站或备份。' }
+  ];
+  function normalizeSkill(raw) {
+    raw = raw || {};
+    var name = String(raw.name || '').trim();
+    if (!name) return null;
+    var agents = Array.isArray(raw.agents) ? raw.agents.map(String).filter(Boolean) : [];
+    return {
+      id: String(raw.id || ('skill-' + Date.now())),
+      name: name,
+      desc: String(raw.desc || '').trim(),
+      prompt: String(raw.prompt || '').trim(),
+      scope: raw.scope === 'agents' ? 'agents' : 'all',
+      agents: agents,
+      builtin: !!raw.builtin
+    };
+  }
+  // agentKeys: 该智能体的标识集合（工具 id / providerId / 工具::账号），任一命中即算指定
+  function skillsForAgent(skills, agentKeys) {
+    var keys = (Array.isArray(agentKeys) ? agentKeys : [agentKeys]).filter(Boolean).map(String);
+    return (skills || []).map(normalizeSkill).filter(Boolean).filter(function (sk) {
+      if (sk.scope === 'all') return true;
+      return sk.agents.some(function (a) { return keys.indexOf(String(a)) >= 0; });
+    });
+  }
+  function buildSkillPrompt(skills) {
+    var list = (skills || []).map(normalizeSkill).filter(function (sk) { return sk && sk.prompt; });
+    if (!list.length) return '';
+    return '\n\n【已挂载技能】回答时遵循下面技能的要求：\n' +
+      list.map(function (sk) { return '## ' + sk.name + '\n' + sk.prompt; }).join('\n\n');
+  }
   var I18N = {
     zh: { home:'首页', homeSub:'总览 · 点卡直达', tools:'工具 · 单干', toolsSub:'智能体与账号', groups:'群聊 · 协作', groupsSub:'多智能体协作',
       addTool:'+ 添加工具', newGroup:'+ 新建群聊', settings:'设置', search:'搜索工具、账号、群、话题… Ctrl+K',
@@ -232,8 +295,9 @@
   var api = { TOOL_CATALOG:TOOL_CATALOG, filterCatalog:filterCatalog, normalizeCustomTool:normalizeCustomTool,
     normalizeMember:normalizeMember, memberKey:memberKey, memberDisplayName:memberDisplayName,
     memberOriginLabel:memberOriginLabel, pickMainMember:pickMainMember, orderTargets:orderTargets,
-    findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, aggregateWebState:aggregateWebState,
+    findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, detectEmbeddedBlocked:detectEmbeddedBlocked, aggregateWebState:aggregateWebState,
     parseSearchResults:parseSearchResults, cleanSearchUrl:cleanSearchUrl,
+    BUILTIN_SKILLS:BUILTIN_SKILLS, normalizeSkill:normalizeSkill, skillsForAgent:skillsForAgent, buildSkillPrompt:buildSkillPrompt,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
