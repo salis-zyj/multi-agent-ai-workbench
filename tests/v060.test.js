@@ -5,7 +5,7 @@ const core = require('../app/core.js');
 // 工具目录：国内/国外过滤 + 搜索 + 已添加标注
 assert.ok(core.filterCatalog(core.TOOL_CATALOG, '', 'cn', []).every(t => t.region === 'cn'));
 assert.ok(core.filterCatalog(core.TOOL_CATALOG, '', 'global', []).every(t => t.region === 'global'));
-assert.strictEqual(core.filterCatalog(core.TOOL_CATALOG, 'kimi', 'all', [])[0].name, 'Kimi');
+assert.strictEqual(core.filterCatalog(core.TOOL_CATALOG, 'kimi', 'all', [])[0].name, 'Kimi API');
 assert.strictEqual(core.filterCatalog(core.TOOL_CATALOG, '', 'all', ['kimi']).find(t => t.id === 'kimi').added, true);
 assert.strictEqual(core.filterCatalog(core.TOOL_CATALOG, '不存在的工具xyz', 'all', []).length, 0);
 
@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.7.3');
+assert.strictEqual(pkg.version, '0.7.4');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.7.3'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.7.4'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -173,5 +173,42 @@ assert.ok(html.includes('body.modal-open webview') && html.includes('pointer-eve
 assert.ok(html.includes("document.body.classList.add('modal-open')"), '弹窗未进入 modal-open 状态');
 assert.ok(html.includes("target.focus();target.select();"), '设置打开后未聚焦密钥输入框');
 assert.ok(html.includes('id="vlSettings"'), 'Gemini 拦截后缺填 API 密钥兜底');
+
+
+// v0.7.4 目录形态：同一工具分 API/网页/CLI/客户端，API 工具规范化保留 provider/base/model
+const geminiForms = core.TOOL_CATALOG.filter(t => /^Gemini/.test(t.name)).map(t => t.type).sort();
+assert.deepStrictEqual(geminiForms, ['api', 'cli', 'web'], 'Gemini 应有 API/CLI/网页三形态');
+assert.ok(core.TOOL_CATALOG.some(t => t.id === 'deepseek-api' && t.type === 'api' && t.providerId === 'deepseek'));
+assert.ok(core.TOOL_CATALOG.some(t => t.id === 'deepseek-web' && t.type === 'web'));
+const apiTool = core.normalizeCustomTool({ name: 'My API', type: 'api', base: 'https://api.example.com/v1/', model: 'm1' });
+assert.strictEqual(apiTool.type, 'api');
+assert.strictEqual(apiTool.base, 'https://api.example.com/v1');
+assert.strictEqual(apiTool.model, 'm1');
+assert.strictEqual(apiTool.providerId, 'custom-tool-my-api');
+// v0.7.4 技能库：共享/指定过滤 + 注入提示拼接
+assert.ok(core.BUILTIN_SKILLS.length >= 4, '内置技能不足');
+assert.ok(core.BUILTIN_SKILLS.some(sk => sk.name === '周报写作'));
+const skillList = [
+  { id: 's1', name: '共享技能', prompt: '共享要求', scope: 'all', agents: [] },
+  { id: 's2', name: '专用技能', prompt: '专用要求', scope: 'agents', agents: ['deepseek-api'] },
+  { id: 's3', name: '账号技能', prompt: '账号要求', scope: 'agents', agents: ['gemini::账号1'] },
+  { name: ' ' }
+];
+assert.deepStrictEqual(core.skillsForAgent(skillList, ['deepseek-api', 'deepseek']).map(sk => sk.name), ['共享技能', '专用技能']);
+assert.deepStrictEqual(core.skillsForAgent(skillList, ['gemini', 'gemini::账号1']).map(sk => sk.name), ['共享技能', '账号技能']);
+assert.deepStrictEqual(core.skillsForAgent(skillList, ['muse']).map(sk => sk.name), ['共享技能']);
+const skillPrompt = core.buildSkillPrompt(core.skillsForAgent(skillList, ['deepseek-api']));
+assert.ok(skillPrompt.includes('【已挂载技能】') && skillPrompt.includes('共享要求') && skillPrompt.includes('专用要求'));
+assert.strictEqual(core.buildSkillPrompt([]), '');
+assert.strictEqual(core.normalizeSkill({ name: 'x', scope: 'weird' }).scope, 'all');
+// v0.7.4 界面：账号一行、总览、技能模块、API 默认与老用户保留
+for (const needle of ['acctRow', 'acctList', 'openOverview', 'toolsOverview', 'groupsOverview',
+  'skillDlg', 'skillBar', 'renderSkillsSection', 'skillsForTool', 'apiKeyList', 'btnSoloSettings',
+  '__wbExistingInstall', 'LEGACY_WEB_TOOLS', "id:'deepseek-api'", "id:'gemini-cli'"]) {
+  assert.ok(html.includes(needle), '缺 v0.7.4 界面逻辑: ' + needle);
+}
+assert.ok(html.includes("$('navTools').onclick=function(){revealSideSection('tools');openOverview('tools');};"), '工具归集未进总览');
+assert.ok(html.includes("$('navGroups').onclick=function(){revealSideSection('groups');openOverview('groups');};"), '群聊归集未进总览');
+assert.ok(!html.includes("{id:'muse',name:'Muse',desc:'Meta 智能体，网页版内嵌',url:'https://muse.ai'}"), '默认工具仍是网页内嵌版');
 
 console.log('v0.6 单元验证全部通过');
