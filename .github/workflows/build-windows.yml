@@ -23,11 +23,17 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MultiAgentAIWorkbench-Setup
-          path: dist/*.exe
+          name: AgentParlor-Setup
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
       - name: Publish release (tags only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.exe
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
           generate_release_notes: true
