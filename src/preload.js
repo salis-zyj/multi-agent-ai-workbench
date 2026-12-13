@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('workbench', {
   readProjectFile: (root, file) => ipcRenderer.invoke('read-project-file', root, file),
   findApp: (appId, exeNames) => ipcRenderer.invoke('find-app', appId, exeNames),
   launchPath: (target) => ipcRenderer.invoke('launch-path', target),
+  searchToolsWeb: (query) => ipcRenderer.invoke('search-tools-web', query),
   runCli: (command, prompt) => ipcRenderer.invoke('run-cli', command, prompt),
   saveTextFile: (name, content) => ipcRenderer.invoke('save-text-file', name, content),
   // 电脑智能体（v0.5）

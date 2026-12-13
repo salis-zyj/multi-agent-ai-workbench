@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const safety = require('./pc-agent-safety');
+const core = require('../app/core.js');
 
 // 本机已安装的智能体软件（Windows）。路径可在设置里覆盖，见 config.json。
 const DEFAULT_APPS = {
@@ -25,20 +26,65 @@ function loadConfig() {
   }
 }
 
+// 窗口状态记忆：首次/默认最大化（保留标题栏可还原，非无边框全屏）；之后恢复上次状态
+function windowStatePath() {
+  return path.join(app.getPath('userData'), 'window-state.json');
+}
+function loadWindowState() {
+  try {
+    const st = JSON.parse(fs.readFileSync(windowStatePath(), 'utf8'));
+    if (st && typeof st === 'object') return st;
+  } catch { /* 首次启动无记录 */ }
+  return null;
+}
 function createWindow() {
+  const saved = loadWindowState();
+  const bounds = saved && saved.bounds &&
+    [saved.bounds.x, saved.bounds.y, saved.bounds.width, saved.bounds.height].every(Number.isFinite) &&
+    saved.bounds.width >= 800 && saved.bounds.height >= 500 ? saved.bounds : null;
   const win = new BrowserWindow({
-    width: 1440,
-    height: 900,
+    ...(bounds || { width: 1440, height: 900 }),
     minWidth: 1024,
     minHeight: 640,
     title: '多智能体AI工作台',
     autoHideMenuBar: true,
+    show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       webviewTag: true
     }
+  });
+  // 无记录（首次）或上次是最大化 -> 最大化打开；上次手动还原过则按上次尺寸
+  if (!saved || saved.maximized) win.maximize();
+  win.once('ready-to-show', () => win.show());
+  let saveTimer = null;
+  const saveWindowState = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        fs.mkdirSync(path.dirname(windowStatePath()), { recursive: true });
+        fs.writeFileSync(windowStatePath(), JSON.stringify({
+          maximized: win.isMaximized(),
+          bounds: win.getNormalBounds()
+        }));
+      } catch { /* 状态保存失败不影响使用 */ }
+    }, 300);
+  };
+  win.on('resize', saveWindowState);
+  win.on('move', saveWindowState);
+  win.on('maximize', saveWindowState);
+  win.on('unmaximize', saveWindowState);
+  win.on('close', () => {
+    clearTimeout(saveTimer);
+    try {
+      fs.mkdirSync(path.dirname(windowStatePath()), { recursive: true });
+      fs.writeFileSync(windowStatePath(), JSON.stringify({
+        maximized: win.isMaximized(),
+        bounds: win.getNormalBounds()
+      }));
+    } catch { /* 同上 */ }
   });
   win.loadFile(path.join(__dirname, '..', 'app', 'index.html'));
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -192,6 +238,38 @@ ipcMain.handle('pick-attachment', async () => {
   const stat = fs.statSync(p);
   if (stat.size > 200 * 1024) return { ok: false, error: '附件超过 200KB，请选小一点的文件或截取片段' };
   return { ok: true, name: path.basename(p), content: fs.readFileSync(p, 'utf8') };
+});
+// 联网搜索 AI 工具官网：公开搜索源 HTML 解析（只取 https 结果，不执行远程代码）
+ipcMain.handle('search-tools-web', async (_e, query) => {
+  const q = String(query || '').trim().slice(0, 80);
+  if (!q) return { ok: false, error: '先输入工具名字' };
+  const term = q + ' AI 工具 官网';
+  const sources = [
+    { name: 'duckduckgo', url: 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(term) },
+    { name: 'bing', url: 'https://www.bing.com/search?q=' + encodeURIComponent(term) }
+  ];
+  let lastError = '';
+  for (const src of sources) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      let resp;
+      try {
+        resp = await fetch(src.url, {
+          signal: ctrl.signal,
+          headers: { 'User-Agent': CHROME_UA, 'Accept-Language': 'zh-CN,zh;q=0.9' }
+        });
+      } finally { clearTimeout(timer); }
+      if (!resp.ok) { lastError = src.name + ' 返回 HTTP ' + resp.status; continue; }
+      const html = (await resp.text()).slice(0, 1024 * 1024);
+      const results = core.parseSearchResults(html, src.name, q);
+      if (results.length) return { ok: true, source: src.name, results };
+      lastError = src.name + ' 没搜到相关官网';
+    } catch (e) {
+      lastError = src.name + (e && e.name === 'AbortError' ? ' 请求超时' : ' 请求失败：' + (e && e.message || e));
+    }
+  }
+  return { ok: false, error: lastError || '联网搜索失败' };
 });
 // 导出对话为 Markdown
 ipcMain.handle('save-text-file', async (_e, name, content) => {

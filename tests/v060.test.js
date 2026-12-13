@@ -51,4 +51,33 @@ assert.strictEqual(core.normalizeLang('', 'en-US'), 'en');
 assert.strictEqual(core.t('en', 'home'), 'Home');
 assert.strictEqual(core.t('zh', 'tools'), '工具 · 单干');
 
+// v0.6.4 登录页判断 + 状态聚合（判断不了不冒充已登录）
+assert.strictEqual(core.detectLoginPage('https://accounts.google.com/signin/v2',''), true);
+assert.strictEqual(core.detectLoginPage('https://muse.ai/login',''), true);
+assert.strictEqual(core.detectLoginPage('https://gemini.google.com/app','Gemini'), false);
+assert.strictEqual(core.detectLoginPage('https://chat.deepseek.com/','DeepSeek'), false);
+assert.strictEqual(core.detectLoginPage('about:blank',''), false);
+assert.strictEqual(core.aggregateWebState(['open','loading']), 'loading');
+assert.strictEqual(core.aggregateWebState(['idle','login','open']), 'login');
+assert.strictEqual(core.aggregateWebState(['error','idle']), 'error');
+assert.strictEqual(core.aggregateWebState([]), 'idle');
+
+// v0.6.4 联网搜索解析：只取 https、去重域名、过滤无关/搜索站/内网
+const ddgHtml = '<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.kimi.com%2F&rut=x">Kimi AI 助手</a>'
+  + '<a class="result__snippet">月之暗面 Kimi 智能助手官网</a>'
+  + '<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.kimi.com%2Fchat">Kimi 重复域名</a>'
+  + '<a class="result__a" href="http://insecure.example.com">Kimi http 不安全</a>'
+  + '<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2F192.168.1.1%2Fadmin">Kimi 内网</a>'
+  + '<a class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2Fweather">天气预报</a>';
+const ddgRes = core.parseSearchResults(ddgHtml, 'duckduckgo', 'Kimi');
+assert.strictEqual(ddgRes.length, 1);
+assert.strictEqual(ddgRes[0].url, 'https://www.kimi.com');
+assert.strictEqual(ddgRes[0].host, 'kimi.com');
+const bingHtml = '<li class="b_algo"><h2><a href="https://www.doubao.com/chat">豆包 AI</a></h2><p>字节跳动豆包智能助手</p></li>';
+const bingRes = core.parseSearchResults(bingHtml, 'bing', '豆包');
+assert.strictEqual(bingRes.length, 1);
+assert.strictEqual(bingRes[0].host, 'doubao.com');
+assert.strictEqual(core.cleanSearchUrl('javascript:alert(1)'), '');
+assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
+
 console.log('v0.6 单元验证全部通过');
