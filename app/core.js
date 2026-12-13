@@ -123,11 +123,21 @@
   // 工具级状态聚合：加载中 > 待登录 > 页面已打开 > 加载失败 > 未打开
   function aggregateWebState(states) {
     var list = (states || []).filter(Boolean);
-    var order = ['loading', 'login', 'open', 'error'];
+    var order = ['loading', 'blocked', 'login', 'open', 'error'];
     for (var i = 0; i < order.length; i++) {
       if (list.indexOf(order[i]) >= 0) return order[i];
     }
     return 'idle';
+  }
+  // Gemini/Google 内嵌拦截页识别：页面能加载但明确说浏览器/App 不受支持或登录不安全
+  function detectEmbeddedBlocked(url, title, text) {
+    var hay = (String(url || '') + '\n' + String(title || '') + '\n' + String(text || '')).toLowerCase();
+    if (!/(google\.com|gemini\.google\.com)/.test(hay)) return false;
+    return /(browser|app).{0,40}(not supported|isn't supported|isnt supported|unsupported)/.test(hay) ||
+      /this browser or app may not be secure/.test(hay) ||
+      /couldn'?t sign you in/.test(hay) ||
+      /(浏览器|应用).{0,20}(不受支持|不支持|不安全)/.test(hay) ||
+      /无法登录|登录不安全/.test(hay);
   }
   // ---- v0.6.4 联网搜索工具：解析公开搜索源 HTML（纯逻辑，只取 https） ----
   function decodeEntities(s) {
@@ -232,7 +242,7 @@
   var api = { TOOL_CATALOG:TOOL_CATALOG, filterCatalog:filterCatalog, normalizeCustomTool:normalizeCustomTool,
     normalizeMember:normalizeMember, memberKey:memberKey, memberDisplayName:memberDisplayName,
     memberOriginLabel:memberOriginLabel, pickMainMember:pickMainMember, orderTargets:orderTargets,
-    findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, aggregateWebState:aggregateWebState,
+    findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, detectEmbeddedBlocked:detectEmbeddedBlocked, aggregateWebState:aggregateWebState,
     parseSearchResults:parseSearchResults, cleanSearchUrl:cleanSearchUrl,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;

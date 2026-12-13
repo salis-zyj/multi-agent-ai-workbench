@@ -98,7 +98,8 @@ select{background:var(--input);color:var(--text);border:1px solid var(--border);
 #mentionRow{display:flex;gap:6px;padding:8px 12px 0;flex-wrap:wrap;align-items:center}
 dialog{background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:16px;width:580px;max-width:94vw;max-height:90vh;overflow:auto}
 dialog label{display:block;font-size:13px;margin:12px 0 4px;color:var(--muted)}
-dialog input,dialog textarea{width:100%;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px;font-family:inherit}
+dialog input,dialog textarea{width:100%;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:9px;font-family:inherit;pointer-events:auto!important;-webkit-user-select:text;user-select:text}
+body.modal-open webview{pointer-events:none!important;visibility:hidden!important}
 dialog input[type=checkbox],dialog input[type=range]{width:auto}
 .svc{border:1px solid var(--border);border-radius:10px;padding:10px;margin:10px 0}
 .split{width:5px;cursor:col-resize;background:transparent;flex:none}.split:hover{background:var(--accent)}
@@ -308,11 +309,11 @@ dialog h3{margin-top:0}
 .tool .dot.loading{background:#f59e0b;animation:dotPulse 1s ease-in-out infinite}
 .tool .dot.open{background:#22c55e}
 .tool .dot.login{background:#f97316}
-.tool .dot.error{background:#ef4444}
+.tool .dot.error,.tool .dot.blocked{background:#ef4444}
 @keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.35}}
 .homeCard .cf{color:var(--muted)}
 .homeCard .cf.open{color:#22c55e}.homeCard .cf.loading{color:#f59e0b}
-.homeCard .cf.login{color:#f97316}.homeCard .cf.error{color:#ef4444}
+.homeCard .cf.login{color:#f97316}.homeCard .cf.error,.homeCard .cf.blocked{color:#ef4444}
 #viewLoading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:5;background:color-mix(in srgb,var(--bg2) 88%,transparent)}
 #viewLoading.show{display:flex}
 #viewLoading .vlBox{text-align:center;max-width:420px;padding:24px;line-height:1.8}
@@ -398,7 +399,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span><b>v0.7.2</b></div>
+  <div id="sideFooter"><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span><b>v0.7.3</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -408,7 +409,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <button id="btnRightToggle" title="显示/隐藏右栏">右栏</button>
     <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
   </div>
-<div id="views"><div id="viewLoading"><div class="vlBox"><div class="spinner" id="vlSpinner"></div><div class="vlTitle" id="vlTitle">正在加载…</div><div class="vlHint" id="vlHint"></div><div class="vlBtns"><button id="vlRetry">重试</button><button id="vlExt">浏览器打开</button></div></div></div><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div><div id="toolDetail"></div></div>
+<div id="views"><div id="viewLoading"><div class="vlBox"><div class="spinner" id="vlSpinner"></div><div class="vlTitle" id="vlTitle">正在加载…</div><div class="vlHint" id="vlHint"></div><div class="vlBtns"><button id="vlRetry">重试</button><button id="vlSettings" style="display:none">填 API 密钥</button><button id="vlExt">浏览器打开</button></div></div></div><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div><div id="toolDetail"></div></div>
   <div id="home"></div>
   <div id="cliView">
     <h2 id="cliTitle" style="margin:0;font-size:16px">CLI 智能体</h2>
@@ -503,7 +504,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
   <h3>设置（密钥只存本机）</h3>
   <h4 style="margin:4px 0 0">版本与更新</h4>
   <div class="updateBox">
-    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.2</span>
+    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.3</span>
       <button id="btnCheckUpdate">检查更新</button>
       <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
       <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
@@ -517,8 +518,8 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <div id="cleanupResult"></div>
     <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">安装包暂未代码签名，更新安装时 Windows 可能弹 SmartScreen，点「更多信息 → 仍要运行」即可；自动更新失败时点「手动下载」覆盖安装，数据不丢。</div>
   </div>
-  <label>DeepSeek API 密钥</label><input id="cfgDeepseek" type="password">
-  <label>Gemini API 密钥</label><input id="cfgGemini" type="password">
+  <label for="cfgDeepseek">DeepSeek API 密钥</label><input id="cfgDeepseek" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴 DeepSeek API 密钥">
+  <label for="cfgGemini">Gemini API 密钥</label><input id="cfgGemini" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴 Gemini API 密钥">
   <h4 style="margin:18px 0 0">OpenAI 兼容自定义服务</h4>
   <div id="svcList"></div>
   <button id="btnAddSvc">+ 添加自定义服务</button>
@@ -636,6 +637,10 @@ const TOOLS=[
  {id:'workbuddy',name:'WorkBuddy',desc:'腾讯智能体，本机版启动',local:true,localOnly:true},
  {id:'antigravity',name:'Antigravity',desc:'谷歌开发智能体，本机版启动',local:true,localOnly:true},
 ];
+function cleanChromeUA(){
+  var major=(navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'130';
+  return 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/'+major+'.0.0.0 Safari/537.36';
+}
 let accounts=JSON.parse(localStorage.getItem('accounts')||'{}');
 let current=null;
 const views=document.getElementById('views');
@@ -762,7 +767,7 @@ function openTool(t,acct){
     wv=document.createElement('webview'); wv.dataset.key=key;
     wv.setAttribute('partition','persist:'+key);
     wv.setAttribute('allowpopups','');
-    wv.setAttribute('useragent','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+    wv.setAttribute('useragent',cleanChromeUA());
     wv.src=t.url; views.appendChild(wv);
   }
   wv.classList.add('active'); renderTools(); if(window.renderGroupList)renderGroupList(); if(window.setContext)setContext('tool');
@@ -1104,7 +1109,7 @@ const dlg=$('settings');
 function svcRow(s){
   s=s||{};
   const d=document.createElement('div'); d.className='svc';
-  d.innerHTML='<label>名称</label><input class="svcName"><label>接口地址（OpenAI 兼容，如 https://api.example.com/v1）</label><input class="svcBase"><label>密钥</label><input class="svcKey" type="password"><label>模型名</label><input class="svcModel">';
+  d.innerHTML='<label>名称</label><input class="svcName"><label>接口地址（OpenAI 兼容，如 https://api.example.com/v1）</label><input class="svcBase"><label>密钥</label><input class="svcKey" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴密钥"><label>模型名</label><input class="svcModel">';
   d.querySelector('.svcName').value=s.name||'';
   d.querySelector('.svcBase').value=s.baseUrl||'';
   d.querySelector('.svcKey').value=s.apiKey||'';
@@ -1123,7 +1128,9 @@ $('btnSettings').onclick=async()=>{
   $('cfgAntigravity').value=(cfg.apps&&cfg.apps.antigravity)||'';
   const list=$('svcList'); list.innerHTML='';
   (cfg.customServices||[]).forEach(s=>list.appendChild(svcRow(s)));
+  dlg.querySelectorAll('input,textarea,select,button').forEach(el=>{el.disabled=false;if('readOnly' in el)el.readOnly=false;});
   dlg.showModal();
+  requestAnimationFrame(()=>{const target=$('cfgGemini').value?$('cfgDeepseek'):$('cfgGemini');target.focus();target.select();});
 };
 $('cfgCancel').onclick=()=>dlg.close();
 async function saveSettingsForm(showAlert){
@@ -1158,7 +1165,7 @@ drag('splitRight','right',240,700,true);
 
 
 // ---------- 内嵌浏览器 + 浏览器智能体（v0.4） ----------
-const CHROME_UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const CHROME_UA=cleanChromeUA();
 let btabs=[], bActiveId=null, bSeq=0;
 function normalizeUrl(raw){
   raw=String(raw||'').trim(); if(!raw) return null;
@@ -2116,7 +2123,8 @@ var label={idle:lang==='en'?'Web · not opened':'网页内嵌 · 未打开',
 loading:lang==='en'?'Web · loading…':'网页内嵌 · 加载中…',
 open:lang==='en'?'Web · page open':'网页内嵌 · 页面已打开',
 login:lang==='en'?'Web · sign-in needed':'网页内嵌 · 待登录',
-error:lang==='en'?'Web · failed to load':'网页内嵌 · 加载失败'}[agg];
+error:lang==='en'?'Web · failed to load':'网页内嵌 · 加载失败',
+blocked:lang==='en'?'Web · embedded sign-in blocked':'网页内嵌 · 登录被拦截'}[agg];
 return {text:label, grey:agg==='idle', state:agg};
 }
 function setWebState(key,state,url,title){
@@ -2131,13 +2139,17 @@ function updateViewLoading(){
 var box=$('viewLoading');if(!box)return;
 var key=activeWebKey();
 var st=key?webStates[key]:null;
-var show=!!(st&&(st.state==='loading'||st.state==='error'));
+var show=!!(st&&(st.state==='loading'||st.state==='error'||st.state==='blocked'));
 box.classList.toggle('show',show);
 if(!show)return;
 var tool=current?toolById(current.tool):null;
 var name=tool?tool.name:'页面';
 $('vlSpinner').style.display=st.state==='loading'?'':'none';
-if(st.state==='error'){
+$('vlSettings').style.display=st.state==='blocked'?'':'none';
+if(st.state==='blocked'){
+$('vlTitle').textContent=name+' 内嵌登录被站点拦截';
+$('vlHint').textContent='已使用与内置 Chromium 一致的普通 Chrome 标识，但 Google 仍可能按政策拦截 Electron 内嵌登录（不是密钥问题）。可点「填 API 密钥」在群聊里用 Gemini，或点「浏览器打开」在系统浏览器登录使用。';
+}else if(st.state==='error'){
 $('vlTitle').textContent=name+' 加载失败';
 $('vlHint').textContent='可能是网络问题或站点拦截内嵌打开。可以重试，或点「浏览器打开」在系统浏览器里用。';
 }else if(st.slow){
@@ -2155,6 +2167,7 @@ try{url=v&&v.getURL();}catch(e){}
 if(!url||url==='about:blank'){var t=current&&toolById(current.tool);url=t?t.url:'';}
 if(url&&window.workbench)window.workbench.openExternal(url);
 };
+$('vlSettings').onclick=function(){ $('btnSettings').click(); };
 function attachWebviewState(wv,t,acct){
 var key=webStateKey(t,acct);
 var slowTimer=null;
@@ -2163,7 +2176,16 @@ function markLoaded(){
 if(slowTimer){clearTimeout(slowTimer);slowTimer=null;}
 var url=curUrl(),title='';
 try{title=wv.getTitle()||'';}catch(e){}
-setWebState(key,WB.detectLoginPage(url,title)?'login':'open',url,title);
+var fallback=WB.detectLoginPage(url,title)?'login':'open';
+setWebState(key,fallback,url,title);
+// Gemini/Google 拦截页本身能加载成功，did-fail-load 不会触发；读页面文字识别后给明确兜底
+if(/google\.com|gemini\.google\.com/i.test(url)&&wv.executeJavaScript){
+wv.executeJavaScript("document.body?document.body.innerText.slice(0,4000):''",true).then(function(text){
+if(WB.detectEmbeddedBlocked&&WB.detectEmbeddedBlocked(url,title,text)){
+var st=webStates[key]; if(st&&curUrl()===url)setWebState(key,'blocked',url,title);
+}
+}).catch(function(){});
+}
 }
 wv.addEventListener('did-start-loading',function(){
 setWebState(key,'loading',curUrl());
@@ -2480,7 +2502,7 @@ if(!wv){
 wv=document.createElement('webview'); wv.dataset.key=key;
 wv.setAttribute('partition','persist:'+key);
 wv.setAttribute('allowpopups','');
-wv.setAttribute('useragent','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+wv.setAttribute('useragent',cleanChromeUA());
 attachWebviewState(wv,t,acct);
 wv.src=t.url; views.appendChild(wv);
 setWebState(key,'loading',t.url);
@@ -3049,8 +3071,9 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.7.2';
+var APP_VERSION='0.7.3';
 var CHANGELOG=[
+ {version:'0.7.3',date:'2026-12-13',notes:'修复 Gemini 网页内嵌提示浏览器不受支持：内嵌页 UA 改为与内置 Chromium 大版本一致的普通 Chrome，不再写死旧版本；同步 sec-ch-ua 客户端提示，Google 登录弹窗留在同一账号分区打开。若 Google 仍按政策拦截内嵌登录，界面会明确说明并提供填 API 密钥进群聊或浏览器打开兜底，不再只停在对方报错页。\n修复复制 API 密钥后打开设置输入框无法操作：弹窗打开时暂停内嵌网页的焦点与点击层，自动聚焦密钥输入框，所有设置输入框可点击、粘贴、编辑并保存。'},
  {version:'0.7.2',date:'2026-12-13',notes:'更新安装前必须选择是否保留旧版：保留则备份旧版安装包（约80MB，留最近2个），新版出问题可在设置页「版本与更新」一键回退；不保留则更新完成后自动清理旧版备份、更新缓存与旧安装包残留，省空间但无法回退。\n两种选择都不影响账号数据与登录；回退时新版数据可能与旧版不兼容。退出软件不再静默安装已下载的更新，安装前一定先让你选。'},
  {version:'0.7.1',date:'2026-12-13',notes:'品牌升级：英文名定为 AgentParlor（中文名仍是「多智能体AI工作台」），安装包改名 AgentParlor-Setup，窗口与左栏标题同步。\n专属图标：深海军蓝底+群聊气泡+多智能体节点，安装包、桌面/开始菜单快捷方式、窗口图标统一，不再是默认图标。\n改名不丢数据：appId 保持不变，用户数据目录固定沿用旧目录，登录状态与配置保留，自动更新照常。'},
  {version:'0.7.0',date:'2026-12-13',notes:'新增自动更新：设置页可检查更新，启动后也会自动检查一次；发现新版本先展示更新内容（可滚动查看），同意后直接下载、下载完提示重启安装，不用再单独下安装包。\n新增更新日志：设置页「更新日志」按版本倒序列出历次更新内容，当前版本有标注。\n修复建群/成员设置里成员行挤压变形：名称与状态合并为一列规整换行，群内名输入框不再挤压名称，弹窗加宽。'},
@@ -3361,9 +3384,25 @@ function enhance(dlg,isUnsaved){
   dlg.classList.add('dlgEnhanced');
   // 打开时拍快照（各打开入口都先填好表单再 showModal）
   var origShow=dlg.showModal.bind(dlg);
+  dlg.addEventListener('close',function(){
+    if(!document.querySelector('dialog[open]'))document.body.classList.remove('modal-open');
+  });
   dlg.showModal=function(){
+    // Electron webview 是独立 guest，弹窗打开时若不暂停它，会抢键盘焦点/覆盖点击，
+    // 表现为设置输入框点不了、Ctrl+V 粘不进去（复制密钥后尤其明显）。
+    document.querySelectorAll('webview').forEach(function(v){try{v.blur();}catch(e){}});
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    document.body.classList.add('modal-open');
     origShow();
     body.scrollTop=0;
+    dlg.querySelectorAll('input,textarea,select').forEach(function(el){
+      el.disabled=false; if('readOnly' in el)el.readOnly=false;
+      el.style.pointerEvents='auto';
+    });
+    requestAnimationFrame(function(){
+      var first=dlg.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select');
+      if(first&&dlg.id!=='searchDlg')first.focus();
+    });
     if(cfg.snapshot){
       try{ dlg._dlgBaseline=JSON.stringify(cfg.baseline?cfg.baseline():cfg.snapshot()); }
       catch(e){ dlg._dlgBaseline=null; }

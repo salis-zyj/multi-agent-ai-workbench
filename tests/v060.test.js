@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.7.2');
+assert.strictEqual(pkg.version, '0.7.3');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.7.2'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.7.3'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -157,5 +157,21 @@ assert.strictEqual(cleaned.removed.length, 3, '应清备份+缓存+残留安装�
 assert.ok(!fs.existsSync(path.join(tmpUd, 'backups')) && !fs.existsSync(fakeCache));
 assert.strictEqual(fs.readFileSync(path.join(tmpUd, 'config.json'), 'utf8'), '{"keep":true}', '账号数据被误删');
 fs.rmSync(tmpUd, { recursive: true, force: true });
+
+
+// v0.7.3 Gemini 内嵌拦截 + 设置输入框焦点
+assert.strictEqual(core.detectEmbeddedBlocked('https://gemini.google.com/app','Gemini','This browser is not supported'), true);
+assert.strictEqual(core.detectEmbeddedBlocked('https://accounts.google.com/signin','Sign in',"Couldn't sign you in. This browser or app may not be secure."), true);
+assert.strictEqual(core.detectEmbeddedBlocked('https://gemini.google.com/app','Gemini','Ask Gemini'), false);
+assert.strictEqual(core.aggregateWebState(['open','blocked']), 'blocked');
+assert.ok(!html.includes('Chrome/131.0.0.0'), '内嵌 UA 仍写死旧 Chrome 版本');
+assert.ok(html.includes('cleanChromeUA()'), '内嵌页未统一清理 UA');
+assert.ok(mainSrc.includes('process.versions.chrome'), '主进程 UA 未跟随内置 Chromium 版本');
+assert.ok(mainSrc.includes('sec-ch-ua') && mainSrc.includes('configureEmbeddedSession'), '客户端提示未与 UA 同步');
+assert.ok(mainSrc.includes('guest.setUserAgent(CHROME_UA)'), 'webview guest 未统一 UA');
+assert.ok(html.includes('body.modal-open webview') && html.includes('pointer-events:none!important'), '弹窗打开时未暂停 webview 点击层');
+assert.ok(html.includes("document.body.classList.add('modal-open')"), '弹窗未进入 modal-open 状态');
+assert.ok(html.includes("target.focus();target.select();"), '设置打开后未聚焦密钥输入框');
+assert.ok(html.includes('id="vlSettings"'), 'Gemini 拦截后缺填 API 密钥兜底');
 
 console.log('v0.6 单元验证全部通过');

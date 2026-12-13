@@ -10,6 +10,12 @@
 - **Gemini**（谷歌）
 - **Antigravity**（谷歌）
 
+## v0.7.3 Gemini 内嵌与设置输入修复
+
+- **Gemini 网页内嵌**：旧版把内嵌 UA 写死为 Chrome/131，与 Electron 33 内置 Chrome/130 及 `sec-ch-ua` 客户端提示不一致，容易被 Gemini/Google 判为不受支持的浏览器。现在主进程按 `process.versions.chrome` 生成普通 Chrome UA（不带 Electron 标识），所有账号分区、内嵌浏览器与 webview guest 统一使用，并同步 `sec-ch-ua` / platform / mobile 提示；Google 登录弹窗继续留在同一 guest/账号分区打开，不串登录态。
+- **拦截兜底**：若 Google 仍按政策拦截 Electron 内嵌登录，工作台会识别拦截页并明确提示原因，提供「填 API 密钥」（在群聊里用 Gemini）、「浏览器打开」与重试，不再只停在对方报错页。
+- **设置输入框**：修复复制 API 密钥后打开设置无法点击/粘贴。根因是 Electron `<webview>` guest 在弹窗打开时仍可能抢键盘焦点并覆盖点击层；现在任一弹窗打开时暂停 webview 点击与可见层、关闭后恢复，设置打开自动聚焦密钥输入框，所有设置输入框强制可编辑并支持粘贴，保存照常生效。
+
 ## v0.7.2 更新保留旧版 / 回退
 
 - **安装前必选**：流程为发现新版先看更新内容 → 同意下载 → 下载完成 → **安装前弹窗选择是否保留旧版** → 按选择备份或清理 → 重启安装。每次更新都弹窗明示，不静默跳过；退出软件也不会静默装掉已下载的更新（`autoInstallOnAppQuit=false`）。

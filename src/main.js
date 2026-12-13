@@ -104,7 +104,9 @@ function createWindow() {
   // 注意：<webview> 的 new-window 事件已在 Electron 22 移除，
   // 只能在主进程用 did-attach-webview 给 guest 挂 setWindowOpenHandler。
   win.webContents.on('did-attach-webview', (_event, guest) => {
+    try { guest.setUserAgent(CHROME_UA); } catch { /* guest 尚未就绪时由 session UA 兜底 */ }
     guest.setWindowOpenHandler(({ url }) => {
+      // Google 登录等弹窗留在同一 guest/分区，避免登录态落到默认会话或被当成新窗口拦截
       if (/^https:\/\//i.test(url)) guest.loadURL(url);
       return { action: 'deny' };
     });
@@ -152,12 +154,32 @@ ipcMain.handle('pick-app-path', async (_event, appId) => {
   return { ok: true, path: result.filePaths[0] };
 });
 
-const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+// 内嵌页 UA 必须与 Electron 内置 Chromium 大版本一致，且不带 Electron 标识。
+// 旧版写死 Chrome/131，而 Electron 33 实际为 Chrome/130，UA 与 sec-ch-ua 不一致会被
+// Gemini/Google 判为不受支持的浏览器或不安全的登录环境。
+const CHROME_MAJOR = String(process.versions.chrome || '130').split('.')[0];
+const CHROME_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CHROME_MAJOR}.0.0.0 Safari/537.36`;
+const CHROME_CLIENT_HINTS = {
+  'sec-ch-ua': `"Chromium";v="${CHROME_MAJOR}", "Google Chrome";v="${CHROME_MAJOR}", "Not-A.Brand";v="99"`,
+  'sec-ch-ua-mobile': '?0',
+  'sec-ch-ua-platform': '"Windows"'
+};
+function configureEmbeddedSession(ses) {
+  if (!ses || ses.__agentParlorUaConfigured) return;
+  ses.__agentParlorUaConfigured = true;
+  try { ses.setUserAgent(CHROME_UA, 'zh-CN,zh;q=0.9,en;q=0.8'); } catch { ses.setUserAgent(CHROME_UA); }
+  ses.webRequest.onBeforeSendHeaders((details, callback) => {
+    const headers = { ...(details.requestHeaders || {}) };
+    headers['User-Agent'] = CHROME_UA;
+    for (const [name, value] of Object.entries(CHROME_CLIENT_HINTS)) headers[name] = value;
+    callback({ requestHeaders: headers });
+  });
+}
 app.userAgentFallback = CHROME_UA;
-app.on('session-created', (ses) => { ses.setUserAgent(CHROME_UA); });
+app.on('session-created', configureEmbeddedSession);
 
 app.whenReady().then(() => {
-  session.defaultSession.setUserAgent(CHROME_UA);
+  configureEmbeddedSession(session.defaultSession);
   createWindow();
   setTimeout(() => { checkForUpdates('auto'); }, 8000); // 启动后延迟自动检查一次
   app.on('activate', () => {
