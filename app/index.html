@@ -351,6 +351,14 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
 #updateDlg{width:min(560px,94vw)}
 #updateDlgNotes{max-height:46dvh}
 #changelogDlg{width:min(620px,94vw)}
+.keepOldBox{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;background:var(--panel)}
+.keepOldBox .koTitle{font-weight:700;font-size:14px;margin-bottom:6px}
+.keepOldBox label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.7;margin:6px 0;cursor:pointer}
+.keepOldBox input{margin-top:3px;flex:none}
+.keepOldBox .koNote{font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px}
+#backupList{margin-top:8px;font-size:13px;line-height:1.8}
+#backupList .bkRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#cleanupResult{font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px;overflow-wrap:anywhere}
 .clItem{border-bottom:1px solid var(--border);padding:12px 0}
 .clItem:last-child{border-bottom:none}
 .clHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -390,7 +398,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span><b>v0.7.1</b></div>
+  <div id="sideFooter"><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span><b>v0.7.2</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -495,7 +503,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
   <h3>设置（密钥只存本机）</h3>
   <h4 style="margin:4px 0 0">版本与更新</h4>
   <div class="updateBox">
-    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.1</span>
+    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.2</span>
       <button id="btnCheckUpdate">检查更新</button>
       <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
       <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
@@ -505,6 +513,8 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <div id="updateStatus">启动后会自动检查一次；有新版本会先展示更新内容，你同意后才下载。</div>
     <div class="updateBarWrap" id="updateBarWrap"><div class="updateBar" id="updateBar"></div></div>
     <div class="updateNotes" id="updateNotes" style="display:none"></div>
+    <div id="backupList"></div>
+    <div id="cleanupResult"></div>
     <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">安装包暂未代码签名，更新安装时 Windows 可能弹 SmartScreen，点「更多信息 → 仍要运行」即可；自动更新失败时点「手动下载」覆盖安装，数据不丢。</div>
   </div>
   <label>DeepSeek API 密钥</label><input id="cfgDeepseek" type="password">
@@ -559,6 +569,12 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
   <div id="updateDlgText" style="font-size:14px;line-height:1.8"></div>
   <div class="updateNotes" id="updateDlgNotes" style="display:none"></div>
   <div class="updateBarWrap" id="updateDlgBarWrap"><div class="updateBar" id="updateDlgBar"></div></div>
+  <div class="keepOldBox" id="keepOldBox" style="display:none">
+    <div class="koTitle">安装前请选择：是否保留旧版？</div>
+    <label><input type="radio" name="keepOld" id="keepOldYes" checked><span><b>保留旧版（推荐）</b>：多占约 80MB 磁盘空间（旧版安装包）；新版出问题可在设置页一键回退。</span></label>
+    <label><input type="radio" name="keepOld" id="keepOldNo"><span><b>不保留旧版</b>：省空间，更新完成后清理旧版备份与更新缓存；但无法回退，新版有问题只能等修复版。</span></label>
+    <div class="koNote">两种选择都不影响账号数据与登录状态。注意：回退时，新版产生的数据可能与旧版不兼容。</div>
+  </div>
   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
     <button id="updateDlgManual">手动下载</button>
     <button id="updateDlgLater">稍后</button>
@@ -3033,8 +3049,9 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.7.1';
+var APP_VERSION='0.7.2';
 var CHANGELOG=[
+ {version:'0.7.2',date:'2026-12-13',notes:'更新安装前必须选择是否保留旧版：保留则备份旧版安装包（约80MB，留最近2个），新版出问题可在设置页「版本与更新」一键回退；不保留则更新完成后自动清理旧版备份、更新缓存与旧安装包残留，省空间但无法回退。\n两种选择都不影响账号数据与登录；回退时新版数据可能与旧版不兼容。退出软件不再静默安装已下载的更新，安装前一定先让你选。'},
  {version:'0.7.1',date:'2026-12-13',notes:'品牌升级：英文名定为 AgentParlor（中文名仍是「多智能体AI工作台」），安装包改名 AgentParlor-Setup，窗口与左栏标题同步。\n专属图标：深海军蓝底+群聊气泡+多智能体节点，安装包、桌面/开始菜单快捷方式、窗口图标统一，不再是默认图标。\n改名不丢数据：appId 保持不变，用户数据目录固定沿用旧目录，登录状态与配置保留，自动更新照常。'},
  {version:'0.7.0',date:'2026-12-13',notes:'新增自动更新：设置页可检查更新，启动后也会自动检查一次；发现新版本先展示更新内容（可滚动查看），同意后直接下载、下载完提示重启安装，不用再单独下安装包。\n新增更新日志：设置页「更新日志」按版本倒序列出历次更新内容，当前版本有标注。\n修复建群/成员设置里成员行挤压变形：名称与状态合并为一列规整换行，群内名输入框不再挤压名称，弹窗加宽。'},
  {version:'0.6.6',date:'2026-12-13',notes:'所有弹窗右上角统一加 ✕（标题栏固定，滚动时不消失），点 ✕、点遮罩、按 Esc 都能关。\n有未保存改动时先提示「保存并关闭 / 放弃改动 / 取消」；即时生效的项不算未保存。'},
@@ -3068,6 +3085,56 @@ function setBar(wrapId,barId,show,pct){
   var w=$(wrapId),b=$(barId); if(!w||!b)return;
   w.style.display=show?'block':'none'; b.style.width=(pct||0)+'%';
 }
+function openInstallDlg(){
+  $('updateDlgTitle').textContent='更新已下载好，安装前请选择';
+  $('updateDlgText').textContent='v'+(state.version||'')+' 已下载完成。先选是否保留旧版，再点「重启并安装」。更新内容：';
+  var dn=$('updateDlgNotes'); dn.textContent=notesText(state); dn.style.display='block';
+  $('keepOldBox').style.display='block';
+  $('updateDlgAction').textContent='重启并安装'; $('updateDlgAction').disabled=false;
+  $('updateDlgLater').textContent='稍后';
+  if(!$('updateDlg').open)$('updateDlg').showModal();
+}
+var backupSig='';
+function fmtMB(n){ return (Math.round((n||0)/104857.6)/10)+' MB'; }
+function renderBackups(){
+  var box=$('backupList'); if(!box)return;
+  var list=(state.backups||[]).filter(function(b){return !b.isCurrent;});
+  var sig=JSON.stringify(list)+'|'+(state.backupNote||'')+'|'+JSON.stringify(state.cleanupResult||null);
+  if(sig===backupSig)return;
+  backupSig=sig;
+  box.innerHTML='';
+  if(state.backupNote){
+    var note=document.createElement('div'); note.textContent=state.backupNote; box.appendChild(note);
+  }
+  if(list.length){
+    var head=document.createElement('div'); head.style.fontWeight='700'; head.textContent='可回退的旧版'; box.appendChild(head);
+    list.forEach(function(b){
+      var row=document.createElement('div'); row.className='bkRow';
+      var label=document.createElement('span');
+      label.textContent='v'+b.version+(b.hasInstaller?('（安装包已备份，'+fmtMB(b.size)+'）'):'（未备份安装包，回退时联网下载）');
+      row.appendChild(label);
+      var btn=document.createElement('button'); btn.textContent='回退到 v'+b.version;
+      btn.onclick=async function(){
+        if(btn.dataset.armed!=='1'){
+          btn.dataset.armed='1'; btn.textContent='确认回退？账号数据保留，新版数据可能不兼容旧版';
+          setTimeout(function(){ if(btn.isConnected){btn.dataset.armed='';btn.textContent='回退到 v'+b.version;} },6000);
+          return;
+        }
+        btn.disabled=true; btn.textContent='正在回退…';
+        if(window.workbench&&window.workbench.updateRollback){
+          var r=await window.workbench.updateRollback(b.version);
+          if(r&&!r.ok){ btn.disabled=false; btn.dataset.armed=''; btn.textContent='回退到 v'+b.version; }
+        }
+      };
+      row.appendChild(btn);
+      box.appendChild(row);
+    });
+  }
+  var cr=state.cleanupResult, crBox=$('cleanupResult');
+  if(crBox){
+    crBox.textContent=cr?('上次更新（v'+cr.fromVersion+' → v'+cr.toVersion+'）选了不保留旧版，已清理 '+(cr.removed?cr.removed.length:0)+' 处、释放约 '+fmtMB(cr.freedBytes)+'；软件本体与账号数据未动。'):'';
+  }
+}
 function render(st){
   state=st||state;
   var cur=state.currentVersion||APP_VERSION;
@@ -3075,9 +3142,12 @@ function render(st){
   var status=$('updateStatus'), notes=$('updateNotes');
   var btnCheck=$('btnCheckUpdate'), btnDl=$('btnDownloadUpdate'), btnInst=$('btnInstallUpdate');
   btnDl.style.display='none'; btnInst.style.display='none';
-  btnCheck.disabled=(state.status==='checking'||state.status==='downloading');
-  setBar('updateBarWrap','updateBar',state.status==='downloading'||state.status==='downloaded',state.percent||0);
-  setBar('updateDlgBarWrap','updateDlgBar',state.status==='downloading'||state.status==='downloaded',state.percent||0);
+  btnCheck.disabled=(state.status==='checking'||state.status==='downloading'||state.status==='backing-up'||state.status==='rolling-back');
+  renderBackups();
+  var busyBar=state.status==='downloading'||state.status==='downloaded'||state.status==='backing-up'||state.status==='rolling-back';
+  setBar('updateBarWrap','updateBar',busyBar,state.percent||0);
+  setBar('updateDlgBarWrap','updateDlgBar',busyBar,state.percent||0);
+  $('keepOldBox').style.display=(state.status==='downloaded')?'block':'none';
   if(state.status==='checking'){ status.textContent='正在检查更新…'; }
   else if(state.status==='not-available'){ status.textContent='已是最新版本（v'+cur+'）。'; notes.style.display='none'; }
   else if(state.status==='available'){
@@ -3097,17 +3167,22 @@ function render(st){
     status.textContent='正在下载新版本 v'+(state.version||'')+'… '+(state.percent||0)+'%';
     if($('updateDlg').open)$('updateDlgText').textContent='正在下载 v'+(state.version||'')+'… '+(state.percent||0)+'%，下完会提示重启安装。';
   }
+  else if(state.status==='backing-up'){
+    status.textContent='正在备份旧版 v'+cur+' 安装包… '+(state.percent||0)+'%，备好后自动重启安装新版。';
+    if($('updateDlg').open)$('updateDlgText').textContent='正在备份旧版 v'+cur+'… '+(state.percent||0)+'%，请稍候，备好后自动重启安装。';
+    $('updateDlgAction').disabled=true;
+  }
+  else if(state.status==='rolling-back'){
+    status.textContent='正在准备回退到 v'+(state.rollbackVersion||'')+'… '+(state.percent||0)+'%';
+  }
   else if(state.status==='downloaded'){
-    status.textContent='新版本 v'+(state.version||'')+' 已下载好，点「重启并安装」完成更新（也可稍后退出软件时自动安装）。';
+    status.textContent='新版本 v'+(state.version||'')+' 已下载好。点「重启并安装」后先选择是否保留旧版，选完才安装。';
     notes.textContent=notesText(state); notes.style.display='block';
     btnInst.style.display='';
+    $('updateDlgAction').disabled=false;
     if(!$('settings').open && !downloadedPrompted){
       downloadedPrompted=true;
-      $('updateDlgTitle').textContent='更新已下载好';
-      $('updateDlgText').textContent='v'+(state.version||'')+' 已下载完成，现在重启安装吗？更新内容：';
-      var dn2=$('updateDlgNotes'); dn2.textContent=notesText(state); dn2.style.display='block';
-      $('updateDlgAction').textContent='重启并安装'; $('updateDlgLater').textContent='稍后';
-      if(!$('updateDlg').open)$('updateDlg').showModal();
+      openInstallDlg();
     }
   }
   else if(state.status==='error'){
@@ -3121,12 +3196,21 @@ $('btnCheckUpdate').onclick=async function(){
   render(await window.workbench.updateCheck());
 };
 $('btnDownloadUpdate').onclick=async function(){ if(window.workbench)render(await window.workbench.updateDownload()); };
-$('btnInstallUpdate').onclick=async function(){ if(window.workbench)await window.workbench.updateInstall(); };
+$('btnInstallUpdate').onclick=function(){ openInstallDlg(); };
 $('btnManualDownload').onclick=openManual;
 $('updateDlgManual').onclick=openManual;
 $('updateDlgLater').onclick=function(){ $('updateDlg').close(); };
 $('updateDlgAction').onclick=async function(){
-  if(state.status==='downloaded'){ if(window.workbench)await window.workbench.updateInstall(); return; }
+  if(state.status==='downloaded'){
+    var keepOld=$('keepOldYes').checked;
+    $('updateDlgAction').disabled=true;
+    $('updateDlgText').textContent=keepOld?'正在备份旧版，备好后自动重启安装…':'已选择不保留旧版，正在重启安装，更新完成后自动清理旧版备份与缓存…';
+    if(window.workbench){
+      var r=await window.workbench.updateInstall(keepOld);
+      if(r&&!r.ok){ $('updateDlgText').textContent=r.error||'安装启动失败，可点「手动下载」。'; $('updateDlgAction').disabled=false; }
+    }
+    return;
+  }
   $('updateDlgAction').disabled=true;
   if(window.workbench)render(await window.workbench.updateDownload());
   $('updateDlgAction').disabled=false;

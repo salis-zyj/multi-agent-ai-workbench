@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.7.1');
+assert.strictEqual(pkg.version, '0.7.2');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.7.1'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.7.2'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -121,5 +121,41 @@ assert.strictEqual(iconPng.readUInt32BE(16), 512); assert.strictEqual(iconPng.re
 const iconIco = fs.readFileSync(path.join(__dirname,'..','build/icon.ico'));
 assert.strictEqual(iconIco.readUInt16LE(4), 7, 'icon.ico 应含 7 档尺寸');
 assert.ok(html.includes('ngMemberName'), '建群成员行未修复');
+
+// v0.7.2 保留旧版/回退：安装前必选、备份命名、清理只动自有目录
+for (const id of ['keepOldBox', 'keepOldYes', 'keepOldNo', 'backupList', 'cleanupResult']) {
+  assert.ok(html.includes('id="' + id + '"'), '缺保留旧版 UI: ' + id);
+}
+assert.ok(html.includes('多占约 80MB') && html.includes('无法回退') && html.includes('不影响账号数据与登录') && html.includes('可能与旧版不兼容'), '保留旧版风险文案不全');
+const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+assert.ok(mainSrc.includes('autoInstallOnAppQuit = false'), '退出静默安装未关，会绕过保留旧版选择');
+assert.ok(mainSrc.includes("typeof opts.keepOld !== 'boolean'"), '安装前未强制明确选择');
+const bk = require('../src/update-backup.js');
+assert.strictEqual(bk.isSafeVersion('0.7.1'), true);
+assert.strictEqual(bk.isSafeVersion('../evil'), false);
+assert.deepStrictEqual(bk.installerNames('0.7.1')[0], 'AgentParlor-Setup-0.7.1.exe');
+assert.deepStrictEqual(bk.installerNames('0.6.6')[0], 'MultiAgentAIWorkbench-Setup-0.6.6.exe');
+assert.ok(bk.releaseUrls('0.7.1')[0].startsWith('https://github.com/salis-zyj/multi-agent-ai-workbench/releases/download/v0.7.1/'));
+assert.ok(bk.compareVersions('0.7.2', '0.7.1') > 0 && bk.compareVersions('0.6.6', '0.7.0') < 0);
+// 备份列表/裁剪/清理：临时 userData 实测，账号数据文件不许动
+const os = require('os');
+const tmpUd = fs.mkdtempSync(path.join(os.tmpdir(), 'agentparlor-test-'));
+fs.writeFileSync(path.join(tmpUd, 'config.json'), '{"keep":true}');
+for (const v of ['0.6.4', '0.6.6', '0.7.1']) {
+  const d = path.join(tmpUd, 'backups', v);
+  fs.mkdirSync(d, { recursive: true });
+  fs.writeFileSync(path.join(d, 'meta.json'), JSON.stringify({ version: v }));
+}
+assert.deepStrictEqual(bk.listBackups(tmpUd, '0.7.2').map(b => b.version), ['0.7.1', '0.6.6', '0.6.4']);
+assert.deepStrictEqual(bk.pruneBackups(tmpUd, '0.7.2'), ['0.6.4'], '应只留最近2个旧版');
+const fakeCache = path.join(tmpUd, 'AgentParlor-updater');
+fs.mkdirSync(path.join(fakeCache, 'pending'), { recursive: true });
+fs.writeFileSync(path.join(fakeCache, 'pending', 'AgentParlor-Setup-0.7.2.exe'), 'x');
+fs.writeFileSync(path.join(tmpUd, 'AgentParlor-Setup-0.6.6.exe'), 'residue');
+const cleaned = bk.cleanupOldVersions({ userData: tmpUd, cacheDirs: [fakeCache] });
+assert.strictEqual(cleaned.removed.length, 3, '应清备份+缓存+残留安装包');
+assert.ok(!fs.existsSync(path.join(tmpUd, 'backups')) && !fs.existsSync(fakeCache));
+assert.strictEqual(fs.readFileSync(path.join(tmpUd, 'config.json'), 'utf8'), '{"keep":true}', '账号数据被误删');
+fs.rmSync(tmpUd, { recursive: true, force: true });
 
 console.log('v0.6 单元验证全部通过');

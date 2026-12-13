@@ -5,6 +5,7 @@ const path = require('path');
 const os = require('os');
 const safety = require('./pc-agent-safety');
 const core = require('../app/core.js');
+const backup = require('./update-backup');
 
 // 本机已安装的智能体软件（Windows）。路径可在设置里覆盖，见 config.json。
 const DEFAULT_APPS = {
@@ -702,7 +703,38 @@ ipcMain.handle('pc-agent-exec', async (_e, req) => {
 const UPDATE_FALLBACK_URL = 'https://github.com/salis-zyj/multi-agent-ai-workbench/releases/latest';
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch { autoUpdater = null; }
-let updateState = { status: 'idle', currentVersion: app.getVersion(), packaged: app.isPackaged, fallbackUrl: UPDATE_FALLBACK_URL };
+function localAppDataDir() {
+  if (process.env.LOCALAPPDATA) return process.env.LOCALAPPDATA;
+  // appData 是 Roaming，Local 在它旁边
+  return path.join(path.dirname(app.getPath('appData')), 'Local');
+}
+function refreshBackupState() {
+  return {
+    backups: backup.listBackups(app.getPath('userData'), app.getVersion()),
+    cleanupResult: backup.readJson(backup.cleanupResultPath(app.getPath('userData')))
+  };
+}
+let updateState = { status: 'idle', currentVersion: app.getVersion(), packaged: app.isPackaged, fallbackUrl: UPDATE_FALLBACK_URL, backups: [], cleanupResult: null };
+// v0.7.2：上次更新时选了「不保留旧版」-> 新版首次启动清理旧版备份/更新缓存/旧安装包残留，
+// 只动应用自有目录，软件本体与账号数据（登录分区/配置/密钥）不动，结果存下来给设置页显示。
+(function runPendingCleanup() {
+  try {
+    const userData = app.getPath('userData');
+    const pending = backup.readJson(backup.pendingCleanupPath(userData));
+    if (pending && pending.keepOld === false && pending.fromVersion && pending.fromVersion !== app.getVersion()) {
+      const r = backup.cleanupOldVersions({ userData, cacheDirs: backup.updaterCacheDirs(localAppDataDir()) });
+      backup.writeJson(backup.cleanupResultPath(userData), {
+        at: new Date().toISOString(),
+        fromVersion: pending.fromVersion,
+        toVersion: app.getVersion(),
+        removed: r.removed,
+        freedBytes: r.freedBytes
+      });
+      fs.rmSync(backup.pendingCleanupPath(userData), { force: true });
+    }
+    Object.assign(updateState, refreshBackupState());
+  } catch { /* 清理失败不阻塞启动，设置页如实显示现有备份 */ }
+})();
 function sendUpdateState() {
   for (const win of BrowserWindow.getAllWindows()) {
     if (!win.isDestroyed()) win.webContents.send('update-event', updateState);
@@ -734,7 +766,7 @@ function updateInfo(info) {
 }
 if (autoUpdater) {
   autoUpdater.autoDownload = false; // 先给用户看更新内容，同意才下载
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = false; // v0.7.2：安装前必须弹窗选是否保留旧版，退出时不许静默装掉绕过选择
   autoUpdater.allowPrerelease = false;
   autoUpdater.allowDowngrade = false;
   autoUpdater.on('checking-for-update', () => setUpdateState({ status: 'checking', error: '' }));
@@ -766,7 +798,7 @@ async function checkForUpdates(source) {
   catch (e) { setUpdateState({ status: 'error', error: '检查更新失败：' + ((e && e.message) || e) + '。可点「手动下载」去 GitHub Releases。' }); }
   return updateState;
 }
-ipcMain.handle('update-get-state', () => updateState);
+ipcMain.handle('update-get-state', () => setUpdateState(refreshBackupState()));
 ipcMain.handle('update-check', () => checkForUpdates('manual'));
 ipcMain.handle('update-download', async () => {
   if (!autoUpdater || !app.isPackaged) return setUpdateState({ status: 'error', error: '当前环境不能自动下载更新，可点「手动下载」。' });
@@ -779,10 +811,66 @@ ipcMain.handle('update-download', async () => {
   }
   return updateState;
 });
-ipcMain.handle('update-install', () => {
-  if (autoUpdater && updateState.status === 'downloaded') {
-    autoUpdater.quitAndInstall(false, true);
-    return { ok: true };
+ipcMain.handle('update-install', async (_e, opts) => {
+  if (!autoUpdater || updateState.status !== 'downloaded') {
+    return { ok: false, error: '更新还没下载完' };
   }
-  return { ok: false, error: '更新还没下载完' };
+  // 每次更新安装前必须由用户明确选择是否保留旧版，没选不许装（不静默跳过）。
+  if (!opts || typeof opts.keepOld !== 'boolean') {
+    return { ok: false, error: '请先选择是否保留旧版（保留可回退 / 不保留则更新后清理）' };
+  }
+  const userData = app.getPath('userData');
+  const fromVersion = app.getVersion();
+  const toVersion = updateState.version || '';
+  try {
+    if (opts.keepOld) {
+      setUpdateState({ status: 'backing-up', percent: 0, error: '' });
+      const r = await backup.backupCurrentVersion({
+        userData,
+        version: fromVersion,
+        toVersion,
+        cacheDirs: backup.updaterCacheDirs(localAppDataDir()),
+        onProgress: (pct) => setUpdateState({ status: 'backing-up', percent: pct })
+      });
+      fs.rmSync(backup.pendingCleanupPath(userData), { force: true });
+      setUpdateState({
+        status: 'downloaded', percent: 100, ...refreshBackupState(),
+        backupNote: r.hasInstaller
+          ? '已保留旧版 v' + fromVersion + ' 安装包，更新后可在设置页回退。'
+          : '已记录旧版 v' + fromVersion + '（安装包暂未下到，回退时联网下载）。'
+      });
+    } else {
+      // 不保留：先记标记，新版首次启动时清理旧版备份/更新缓存/旧安装包残留。
+      backup.writeJson(backup.pendingCleanupPath(userData), {
+        keepOld: false, fromVersion, toVersion, at: new Date().toISOString()
+      });
+      setUpdateState({ backupNote: '已选择不保留旧版：更新完成后自动清理旧版备份与更新缓存（账号数据保留）。' });
+    }
+  } catch (e) {
+    // 备份/标记失败不阻塞更新，但如实告诉用户
+    setUpdateState({ status: 'downloaded', percent: 100, backupNote: '旧版处理失败：' + ((e && e.message) || e) + '。仍可继续安装更新。' });
+  }
+  autoUpdater.quitAndInstall(false, true);
+  return { ok: true };
+});
+
+// 回退到保留的旧版：本地有安装包直接运行，没有先联网下载；账号数据目录不动。
+ipcMain.handle('update-rollback', async (_e, version) => {
+  if (!backup.isSafeVersion(version)) return { ok: false, error: '版本号异常' };
+  if (version === app.getVersion()) return { ok: false, error: '这就是当前版本，不用回退' };
+  try {
+    setUpdateState({ status: 'rolling-back', rollbackVersion: version, percent: 0, error: '' });
+    const installer = await backup.ensureRollbackInstaller({
+      userData: app.getPath('userData'),
+      version,
+      onProgress: (pct) => setUpdateState({ status: 'rolling-back', rollbackVersion: version, percent: pct })
+    });
+    setUpdateState({ status: 'idle', ...refreshBackupState(), backupNote: '正在启动 v' + version + ' 安装包覆盖安装，账号数据保留。' });
+    spawn(installer, [], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.quit(), 800); // 让出文件占用，安装器才能覆盖
+    return { ok: true };
+  } catch (e) {
+    setUpdateState({ status: 'error', error: '回退失败：' + ((e && e.message) || e) });
+    return { ok: false, error: String((e && e.message) || e) };
+  }
 });
