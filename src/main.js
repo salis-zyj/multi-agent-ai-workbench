@@ -14,6 +14,12 @@ const DEFAULT_APPS = {
   antigravity: ['Antigravity.exe']
 };
 
+// v0.7.1 改名 AgentParlor：productName 变化会让 Electron 默认 userData 目录跟着变，
+// 固定回旧目录「多智能体AI工作台」，保住登录分区/配置/窗口状态不丢（appId 同样保持不变）。
+if (app.isPackaged) {
+  try { app.setPath('userData', path.join(app.getPath('appData'), '多智能体AI工作台')); } catch { /* 失败则用默认目录 */ }
+}
+
 function configPath() {
   return path.join(app.getPath('userData'), 'config.json');
 }
@@ -46,7 +52,8 @@ function createWindow() {
     ...(bounds || { width: 1440, height: 900 }),
     minWidth: 1024,
     minHeight: 640,
-    title: '多智能体AI工作台',
+    title: 'AgentParlor · 多智能体AI工作台',
+    icon: path.join(__dirname, '..', 'app', 'icon.png'),
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

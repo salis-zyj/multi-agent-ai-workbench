@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.7.0');
+assert.strictEqual(pkg.version, '0.7.1');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,33 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.7.0'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.7.1'"), '更新日志缺当前版本条目');
+// v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
+assert.strictEqual(pkg.build.productName, 'AgentParlor');
+assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
+assert.ok(pkg.build.win.artifactName.startsWith('AgentParlor-Setup-'));
+assert.strictEqual(pkg.build.win.icon, 'build/icon.ico');
+assert.strictEqual(pkg.build.nsis.installerIcon, 'build/icon.ico');
+assert.strictEqual(pkg.build.nsis.uninstallerIcon, 'build/icon.ico');
+assert.ok(fs.existsSync(path.join(__dirname,'..','build/icon.png')) && fs.existsSync(path.join(__dirname,'..','build/icon.ico')),'图标文件缺失');
+// 图标可由文本源重建（连接器推不了二进制）：SVG 源 + 生成脚本 + predist 自动生成
+assert.ok(fs.existsSync(path.join(__dirname,'..','build/icon.svg')), '缺图标 SVG 源');
+assert.ok(fs.existsSync(path.join(__dirname,'..','scripts/generate-icon.js')), '缺图标生成脚本');
+assert.ok(pkg.devDependencies && pkg.devDependencies.sharp, '缺 sharp 依赖');
+assert.strictEqual(pkg.scripts.icon, 'node scripts/generate-icon.js');
+assert.ok(pkg.scripts.predist && pkg.scripts.predist.includes('icon'), 'dist 前未自动生成图标');
+const { buildIco, ICO_SIZES } = require('../scripts/generate-icon.js');
+assert.deepStrictEqual(ICO_SIZES, [16,24,32,48,64,128,256]);
+const fakeIco = buildIco(ICO_SIZES.map(size => ({ size, data: Buffer.from([0x89,0x50,0x4e,0x47]) })));
+assert.strictEqual(fakeIco.readUInt16LE(2), 1, 'ICO 类型应为 1');
+assert.strictEqual(fakeIco.readUInt16LE(4), 7, 'ICO 应含 7 档尺寸');
+assert.strictEqual(fakeIco.readUInt8(6), 16, 'ICO 首档应为 16');
+assert.strictEqual(fakeIco.readUInt8(6 + 6*16), 0, 'ICO 256 档应编码为 0');
+// 生成产物尺寸：PNG 头宽高 512、ICO 含 7 档
+const iconPng = fs.readFileSync(path.join(__dirname,'..','build/icon.png'));
+assert.strictEqual(iconPng.readUInt32BE(16), 512); assert.strictEqual(iconPng.readUInt32BE(20), 512);
+const iconIco = fs.readFileSync(path.join(__dirname,'..','build/icon.ico'));
+assert.strictEqual(iconIco.readUInt16LE(4), 7, 'icon.ico 应含 7 档尺寸');
 assert.ok(html.includes('ngMemberName'), '建群成员行未修复');
 
 console.log('v0.6 单元验证全部通过');

@@ -15,12 +15,16 @@
       "oneClick": false,
       "shortcutName": "多智能体AI工作台",
       "deleteAppDataOnUninstall": false,
-      "include": "build/installer.nsh"
+      "include": "build/installer.nsh",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
     },
-    "productName": "多智能体AI工作台",
+    "productName": "AgentParlor",
     "win": {
-      "artifactName": "MultiAgentAIWorkbench-Setup-${version}.exe",
-      "target": "nsis"
+      "artifactName": "AgentParlor-Setup-${version}.exe",
+      "target": "nsis",
+      "icon": "build/icon.ico"
     },
     "publish": [
       {
@@ -29,24 +33,29 @@
         "repo": "multi-agent-ai-workbench",
         "releaseType": "release"
       }
-    ]
+    ],
+    "icon": "build/icon.png"
   },
-  "description": "多智能体AI工作台：集成 Muse、WorkBuddy、DSH、Gemini、Antigravity，多账号、拉群、右侧文件实时预览",
+  "description": "AgentParlor 多智能体AI工作台：集成 Muse、WorkBuddy、DSH、Gemini、Antigravity，多账号、拉群、右侧文件实时预览",
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "^25.0.0"
+    "electron-builder": "^25.0.0",
+    "sharp": "^0.33.5"
   },
   "license": "MIT",
   "main": "src/main.js",
   "name": "multi-agent-ai-workbench",
   "scripts": {
     "demo": "npx --yes serve demo",
+    "icon": "node scripts/generate-icon.js",
+    "predist": "npm run icon",
+    "predist:dir": "npm run icon",
     "dist": "electron-builder --win nsis --publish never",
     "dist:dir": "electron-builder --win dir",
     "start": "electron .",
     "test": "node tests/v060.test.js"
   },
-  "version": "0.7.0",
+  "version": "0.7.1",
   "dependencies": {
     "electron-updater": "^6.3.9"
   }

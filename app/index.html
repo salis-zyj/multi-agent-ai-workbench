@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>多智能体AI工作台</title>
+<title>AgentParlor · 多智能体AI工作台</title>
+<link rel="icon" href="icon.png">
 <style>
 :root{--accent:#0369a1;--bg:#020617;--bg2:#0f172a;--panel:#0f172a;--panel2:#16233c;--border:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--input:#0b1224;--me:#123a5c;--focus:#38bdf8}
 html[data-theme="light"]{--bg:#f4f6fb;--bg2:#ffffff;--panel:#ffffff;--panel2:#eef1f8;--border:#d9deeb;--text:#1c2233;--muted:#66708a;--input:#ffffff;--me:#dbe6ff}
@@ -369,7 +370,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
 <body>
 <div id="bgLayer"></div>
 <aside id="side">
-  <div id="brand"><span style="display:flex;gap:9px;align-items:center"><span class="logo">多</span><span data-i18n="appName">多智能体AI工作台</span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
+  <div id="brand"><span style="display:flex;gap:9px;align-items:center"><span class="logo">多</span><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
   <div class="navItem active" id="navHome"><span class="nic">⌂</span><div><b data-i18n="home">首页</b><span data-i18n="homeSub">总览 · 点卡直达</span></div></div>
   <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">工具 · 单干</b><span data-i18n="toolsSub">智能体与账号</span></div></div>
   <div class="navItem" id="navGroups"><span class="nic">💬</span><div><b data-i18n="groups">群聊 · 协作</b><span data-i18n="groupsSub">多智能体协作</span></div></div>
@@ -389,7 +390,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.7.0</b></div>
+  <div id="sideFooter"><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span><b>v0.7.1</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -494,7 +495,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
   <h3>设置（密钥只存本机）</h3>
   <h4 style="margin:4px 0 0">版本与更新</h4>
   <div class="updateBox">
-    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.0</span>
+    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.1</span>
       <button id="btnCheckUpdate">检查更新</button>
       <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
       <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
@@ -2175,8 +2176,8 @@ setWebState(key,'error',e.validatedURL||curUrl());
 });
 }
 // ---------- 语言 ----------
-var I18N_EXTRA = { zh:{appName:'多智能体AI工作台',toolAccounts:'工具账号',groupChats:'群聊'},
-en:{appName:'Multi-Agent AI Workbench',toolAccounts:'Tool accounts',groupChats:'Groups'}};
+var I18N_EXTRA = { zh:{appName:'AgentParlor · 多智能体AI工作台',toolAccounts:'工具账号',groupChats:'群聊'},
+en:{appName:'AgentParlor',toolAccounts:'Tool accounts',groupChats:'Groups'}};
 function applyLang(){
 document.documentElement.lang = lang==='zh'?'zh-CN':'en';
 document.querySelectorAll('[data-i18n]').forEach(function(el){
@@ -3032,8 +3033,9 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.7.0';
+var APP_VERSION='0.7.1';
 var CHANGELOG=[
+ {version:'0.7.1',date:'2026-12-13',notes:'品牌升级：英文名定为 AgentParlor（中文名仍是「多智能体AI工作台」），安装包改名 AgentParlor-Setup，窗口与左栏标题同步。\n专属图标：深海军蓝底+群聊气泡+多智能体节点，安装包、桌面/开始菜单快捷方式、窗口图标统一，不再是默认图标。\n改名不丢数据：appId 保持不变，用户数据目录固定沿用旧目录，登录状态与配置保留，自动更新照常。'},
  {version:'0.7.0',date:'2026-12-13',notes:'新增自动更新：设置页可检查更新，启动后也会自动检查一次；发现新版本先展示更新内容（可滚动查看），同意后直接下载、下载完提示重启安装，不用再单独下安装包。\n新增更新日志：设置页「更新日志」按版本倒序列出历次更新内容，当前版本有标注。\n修复建群/成员设置里成员行挤压变形：名称与状态合并为一列规整换行，群内名输入框不再挤压名称，弹窗加宽。'},
  {version:'0.6.6',date:'2026-12-13',notes:'所有弹窗右上角统一加 ✕（标题栏固定，滚动时不消失），点 ✕、点遮罩、按 Esc 都能关。\n有未保存改动时先提示「保存并关闭 / 放弃改动 / 取消」；即时生效的项不算未保存。'},
  {version:'0.6.5',date:'2026-12-13',notes:'防误启动：左栏/首页点击本机版工具只选中看详情，不再自动启动第三方软件；只有点「启动本机版」才启动。群聊 @ 本机版成员不自动启动。'},

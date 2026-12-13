@@ -1,4 +1,4 @@
-# 多智能体AI工作台
+# AgentParlor · 多智能体AI工作台
 
 一个把多个 AI 智能体收进同一个窗口的工作台，混搭布局，中文界面。
 
@@ -9,6 +9,12 @@
 - **DSH**（DeepSeek Harness）
 - **Gemini**（谷歌）
 - **Antigravity**（谷歌）
+
+## v0.7.1 品牌升级（AgentParlor + 专属图标）
+
+- **英文名 AgentParlor**：parlor 是「客厅/会客厅」，正对应把多个智能体拉进一个群聊客厅；中文名保留「多智能体AI工作台」易懂。选名前联网查过：AgentNest、AgentHub Studio、AgentCrew、SwarmDesk、CrewNest、AgentCabin 均已有同名软件，AgentParlor 精确搜索无同名。安装包改名 `AgentParlor-Setup-<版本>.exe`，窗口/左栏标题为「AgentParlor · 多智能体AI工作台」，桌面与开始菜单快捷方式仍叫「多智能体AI工作台」。
+- **专属图标**：科技节点风——深海军蓝底 + 发光连线，中心白色节点（工作台）汇聚六个彩色智能体节点。图标文本源 `build/icon.svg`，`scripts/generate-icon.js`（sharp）生成 `build/icon.png`/`app/icon.png`（512×512）与 `build/icon.ico`（16–256 多尺寸）；`npm run dist` 前经 `predist` 自动生成，CI 无需仓库带二进制图标。electron-builder 的 win icon、NSIS installer/uninstaller/header 图标、快捷方式与窗口图标统一用它，安装包不再是默认图标。
+- **改名不丢数据、不影响自动更新**：`appId` 保持 `com.saliszyj.multiagent.workbench` 不变（NSIS 升级识别与 electron-updater 连续性靠它）；主进程把 userData 目录固定回旧目录 `%APPDATA%\多智能体AI工作台`，登录分区/配置/窗口状态保留。安装目录名会随 productName 变为 AgentParlor，旧版目录可能残留空壳，可手动删。
 
 ## v0.7.0 自动更新 + 更新日志
 
@@ -121,7 +127,7 @@
 
 桌面版在网页界面外加了一层本机能力：点击启动器可以直接拉起本机已安装的 WorkBuddy、DSH、Gemini、Antigravity（找不到时可在设置里指定 exe 路径）。
 
-下载安装包：见本仓库 Releases 里的 `MultiAgentAIWorkbench-Setup-*.exe`（由 GitHub Actions 在 Windows 上自动构建）。v0.7.0 起软件内可自动更新（设置页检查更新），Release 资产含 `latest.yml` 与 `*.blockmap` 供更新使用。
+下载安装包：见本仓库 Releases 里的 `AgentParlor-Setup-*.exe`（v0.7.1 起；旧版为 `MultiAgentAIWorkbench-Setup-*.exe`）（由 GitHub Actions 在 Windows 上自动构建）。v0.7.0 起软件内可自动更新（设置页检查更新），Release 资产含 `latest.yml` 与 `*.blockmap` 供更新使用。
 
 首次安装时 Windows SmartScreen 可能提示「未知发布者」（安装包暂未做代码签名）：点「更多信息」→「仍要运行」即可继续安装。
 
