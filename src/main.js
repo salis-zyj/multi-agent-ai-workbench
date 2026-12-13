@@ -199,6 +199,29 @@ ipcMain.handle('set-config', (_e, cfg) => {
   fs.writeFileSync(configPath(), JSON.stringify(merged, null, 2));
   return { ok: true };
 });
+// v0.7.5 删除账号：只清该账号自己的 persist 分区（登录态/Cookie/缓存），不碰其他账号。
+// toolId/account 严格校验，partition 名由主进程拼，界面传不进任意分区。
+ipcMain.handle('delete-account-data', async (_e, req) => {
+  const toolId = String((req && req.toolId) || '');
+  const account = String((req && req.account) || '');
+  const safe = /^[A-Za-z0-9\u4e00-\u9fa5][A-Za-z0-9\u4e00-\u9fa5 _.-]{0,79}$/;
+  if (!safe.test(toolId) || !safe.test(account) || toolId.includes('..') || account.includes('..')) {
+    return { ok: false, error: '账号标识不合法，已拒绝删除' };
+  }
+  const partition = `persist:${toolId}::${account}`;
+  try {
+    const ses = session.fromPartition(partition);
+    configureEmbeddedSession(ses);
+    const cleared = [];
+    if (ses.clearStorageData) { await ses.clearStorageData(); cleared.push('storage'); }
+    if (ses.clearCache) { await ses.clearCache(); cleared.push('cache'); }
+    if (ses.clearAuthCache) { await ses.clearAuthCache(); cleared.push('authCache'); }
+    if (ses.flushStorageData) ses.flushStorageData();
+    return { ok: true, partition, cleared };
+  } catch (err) {
+    return { ok: false, error: '删除账号分区数据失败：' + (err && err.message ? err.message : err) };
+  }
+});
 ipcMain.handle('open-external', (_e, url) => {
   if (!/^https?:\/\//i.test(String(url || ''))) return { ok: false, error: '只打开 http/https 链接' };
   shell.openExternal(url);

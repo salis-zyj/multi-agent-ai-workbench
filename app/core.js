@@ -272,6 +272,45 @@
     return '\n\n【已挂载技能】回答时遵循下面技能的要求：\n' +
       list.map(function (sk) { return '## ' + sk.name + '\n' + sk.prompt; }).join('\n\n');
   }
+  // ---- v0.7.5 更新说明清洗：优先内置 CHANGELOG，不显示 PR 标题/Full Changelog ----
+  function cleanReleaseNotes(text, changelog, version) {
+    var hit = (changelog || []).find(function (c) { return c && c.version === version; });
+    if (hit && hit.notes) return String(hit.notes).trim();
+    var lines = String(text || '').replace(/<[^>]+>/g, '').replace(/\r\n/g, '\n').split('\n');
+    var kept = lines.filter(function (line) {
+      var t = line.trim();
+      if (!t) return true;
+      if (/^full changelog\s*:/i.test(t)) return false;
+      if (/^what'?s changed$/i.test(t)) return false;
+      if (/\bby\s+@\S+\s+in\s+#\d+\s*$/i.test(t)) return false;
+      if (/^\*\s+.*\bby\s+@\S+\s+in\s+#\d+/i.test(t)) return false;
+      if (/^#\d+\s*$/.test(t)) return false;
+      return true;
+    });
+    return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  // ---- v0.7.5 已添加工具 / 密钥按工具迁移（纯逻辑） ----
+  function filterAddedTools(tools, addedIds) {
+    var ids = Array.isArray(addedIds) ? addedIds.map(String) : [];
+    return (tools || []).filter(function (t) { return t && ids.indexOf(String(t.id)) >= 0; });
+  }
+  function migrateToolKeys(apiKeys, toolDefs, existingToolKeys) {
+    var out = Object.assign({}, existingToolKeys || {});
+    var defs = toolDefs || [];
+    Object.keys(apiKeys || {}).forEach(function (pid) {
+      var key = String(apiKeys[pid] || '').trim();
+      if (!key) return;
+      var tool = defs.find(function (t) { return t && t.type === 'api' && (t.providerId || t.id) === pid; });
+      if (tool && !out[tool.id]) out[tool.id] = key;
+    });
+    return out;
+  }
+  function maskSecret(key) {
+    var k = String(key || '');
+    if (!k) return '未填写';
+    if (k.length <= 8) return '••••••••';
+    return k.slice(0, 3) + '••••••••' + k.slice(-4);
+  }
   var I18N = {
     zh: { home:'首页', homeSub:'总览 · 点卡直达', tools:'工具 · 单干', toolsSub:'智能体与账号', groups:'群聊 · 协作', groupsSub:'多智能体协作',
       addTool:'+ 添加工具', newGroup:'+ 新建群聊', settings:'设置', search:'搜索工具、账号、群、话题… Ctrl+K',
@@ -297,6 +336,7 @@
     memberOriginLabel:memberOriginLabel, pickMainMember:pickMainMember, orderTargets:orderTargets,
     findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, detectEmbeddedBlocked:detectEmbeddedBlocked, aggregateWebState:aggregateWebState,
     parseSearchResults:parseSearchResults, cleanSearchUrl:cleanSearchUrl,
+    cleanReleaseNotes:cleanReleaseNotes, filterAddedTools:filterAddedTools, migrateToolKeys:migrateToolKeys, maskSecret:maskSecret,
     BUILTIN_SKILLS:BUILTIN_SKILLS, normalizeSkill:normalizeSkill, skillsForAgent:skillsForAgent, buildSkillPrompt:buildSkillPrompt,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;

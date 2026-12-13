@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('workbench', {
   readProjectFile: (root, file) => ipcRenderer.invoke('read-project-file', root, file),
   findApp: (appId, exeNames) => ipcRenderer.invoke('find-app', appId, exeNames),
   launchPath: (target) => ipcRenderer.invoke('launch-path', target),
+  deleteAccountData: (toolId, account) => ipcRenderer.invoke('delete-account-data', { toolId, account }),
   searchToolsWeb: (query) => ipcRenderer.invoke('search-tools-web', query),
   runCli: (command, prompt) => ipcRenderer.invoke('run-cli', command, prompt),
   saveTextFile: (name, content) => ipcRenderer.invoke('save-text-file', name, content),

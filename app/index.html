@@ -406,32 +406,117 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
   .acctRow{justify-content:center;padding:5px 2px;min-height:36px;border-color:transparent;background:transparent}
   .acctRow .acctMeta,.acctRow .dot,.acctActions{display:none}
 }
+
+/* ===== v0.7.5 更新弹窗/侧边栏双样式/设置横向/品牌标题 ===== */
+dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex:none;margin:0;padding:0}
+.keepOldBox label{display:flex;gap:10px;align-items:flex-start}
+.keepOldBox label>span{flex:1;min-width:0;line-height:1.7;overflow-wrap:anywhere}
+.keepOldBox input[type=radio]{margin-top:4px}
+#brand{align-items:flex-start}
+.brandMain{display:flex;gap:10px;align-items:center;min-width:0;flex:1}
+.brandText{min-width:0;line-height:1.25}
+.brandText b{display:block;font-size:17px;letter-spacing:.2px;white-space:nowrap}
+.brandText span{display:block;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+#side{width:288px}
+.sideTabs{display:none;gap:4px;margin:10px 10px 4px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--input)}
+.sideTabs button{flex:1;border:none;background:transparent;color:var(--muted);padding:8px 4px;border-radius:9px;font-size:13px;white-space:nowrap}
+.sideTabs button.sel{background:var(--accent);color:#fff}
+#side[data-style="tabs"] .sideTabs{display:flex}
+#side[data-style="tabs"] .secTitle{display:none}
+#side[data-style="tabs"] .sidePanel{display:none}
+#side[data-style="tabs"][data-tab="tools"] #secToolsWrap,
+#side[data-style="tabs"][data-tab="groups"] #secGroupsWrap{display:flex;flex-direction:column;flex:1;min-height:0}
+#side[data-style="tabs"][data-tab="topics"] #topicsWrap{display:flex;flex:1;min-height:0}
+.secTitle .secCount{color:var(--muted);font-size:11px;margin-left:auto;margin-right:6px}
+.secTitle .chev{flex:none}
+#side[data-style="sections"].topics-collapsed #topics,#side[data-style="sections"].topics-collapsed #topicsHead{display:none}
+.secTitle>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#side.topics-collapsed #secTopicsTitle .chev{transform:rotate(-90deg)}
+#secToolsWrap,#secGroupsWrap{display:flex;flex-direction:column;min-height:0}
+#tools{max-height:none;flex:0 1 auto;overflow-y:auto}
+#groupList{max-height:none;flex:0 1 auto;overflow-y:auto}
+#side[data-style="sections"] #secToolsWrap{flex:0 1 auto}
+#side[data-style="sections"] #secGroupsWrap{flex:0 1 auto}
+#topicsWrap{flex:1 1 auto;min-height:64px}
+#sideFooter{align-items:center}
+#sideFooter .footVer{white-space:nowrap}
+#btnSideUpdate{margin-left:auto;background:transparent;border:none;color:var(--focus);padding:4px 2px;font-size:12px}
+.acctRow{position:relative;padding-right:34px}
+.acctDel{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;padding:0;border:none;background:transparent;color:var(--muted);font-size:14px;border-radius:6px}
+.acctDel:hover{color:#f87171;background:var(--panel2)}
+.sideEmpty{margin:8px 10px;padding:14px 12px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.8;text-align:center}
+.gitem{padding:7px 10px}
+.tool{padding:8px 8px 4px;margin:5px 10px}
+.acctRow{min-height:40px;padding-top:6px;padding-bottom:6px}
+/* 设置横向宽版：左分类右内容 */
+#settings{width:min(940px,96vw);max-height:92dvh}
+#settings .dlgBody{padding:0;overflow:hidden}
+.settingsLayout{display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:min(720px,calc(92dvh - 58px));min-height:420px}
+.settingsNav{grid-row:1/3;border-right:1px solid var(--border);padding:14px 10px;display:flex;flex-direction:column;gap:4px;background:var(--panel)}
+.settingsNav button{text-align:left;border:none;background:transparent;color:var(--muted);padding:11px 12px;border-radius:10px;font-size:14px}
+.settingsNav button.sel{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--focus)}
+.settingsNav .navHint{margin-top:auto;color:var(--muted);font-size:12px;line-height:1.7;padding:8px}
+.settingsPanes{overflow:auto;padding:18px 22px;min-height:0}
+.settingsPane{display:none}
+.settingsPane.sel{display:block}
+.settingsPane h4{margin:0 0 10px;font-size:16px}
+.settingsPane h5{margin:20px 0 6px;font-size:14px}
+.settingsFoot{display:flex;gap:8px;justify-content:flex-end;padding:12px 22px;border-top:1px solid var(--border)}
+#toolKeyDlg{width:min(520px,94vw)}
+.keyRow{display:flex;gap:8px}.keyRow input{flex:1;min-width:0}.keyRow button{white-space:nowrap}
+.keyMask{color:var(--muted);font-size:12px;margin-top:6px;overflow-wrap:anywhere}
+@media (max-width:900px){
+  .sideTabs{display:none!important}
+  #side .sidePanel{display:block!important}
+  #topicsWrap{display:none!important}
+  .brandText{display:none}
+  #brand{justify-content:center}
+  .acctDel,#btnSideUpdate{display:none}
+  .acctRow{padding-right:2px}
+}
+@media (max-width:720px){
+  .settingsLayout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;height:min(720px,calc(92dvh - 58px))}
+  .settingsNav{grid-row:auto;flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border);padding:8px}
+  .settingsNav button{white-space:nowrap}
+  .settingsNav .navHint{display:none}
+  .settingsPanes{padding:14px}
+}
 </style>
 </head>
 <body>
 <div id="bgLayer"></div>
-<aside id="side">
-  <div id="brand"><span style="display:flex;gap:9px;align-items:center"><span class="logo">多</span><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
+<aside id="side" data-style="sections" data-tab="tools">
+  <div id="brand"><span class="brandMain"><span class="logo">多</span><span class="brandText"><b>AgentParlor</b><span>多智能体AI工作台</span></span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
   <div class="navItem active" id="navHome"><span class="nic">⌂</span><div><b data-i18n="home">首页</b><span data-i18n="homeSub">总览 · 点卡直达</span></div></div>
   <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">工具 · 单干</b><span data-i18n="toolsSub">智能体与账号</span></div></div>
   <div class="navItem" id="navGroups"><span class="nic">💬</span><div><b data-i18n="groups">群聊 · 协作</b><span data-i18n="groupsSub">多智能体协作</span></div></div>
-  <div class="secTitle" id="secToolsTitle" title="点此折叠/展开"><span data-i18n="toolAccounts">工具账号</span><span class="chev">▾</span></div>
-  <div id="tools"></div>
-  <button id="btnAddTool" data-i18n="addTool">+ 添加工具</button>
-  <div class="secTitle" id="secGroupsTitle" title="点此折叠/展开"><span data-i18n="groupChats">群聊</span><span class="chev">▾</span></div>
-  <div id="groupList"></div>
-  <button id="btnNewGroup" data-i18n="newGroup">+ 新建群聊</button>
+  <div class="sideTabs" id="sideTabs">
+    <button type="button" data-side-tab="tools" class="sel">工具 <span id="tabToolsCount">0</span></button>
+    <button type="button" data-side-tab="groups">群聊 <span id="tabGroupsCount">0</span></button>
+    <button type="button" data-side-tab="topics">话题 <span id="tabTopicsCount">0</span></button>
+  </div>
+  <div class="sidePanel" id="secToolsWrap">
+    <div class="secTitle" id="secToolsTitle" title="点此折叠/展开"><span>已添加工具</span><span class="secCount" id="secToolsCount"></span><span class="chev">▾</span></div>
+    <div id="tools"></div>
+    <button id="btnAddTool" data-i18n="addTool">+ 添加工具</button>
+  </div>
+  <div class="sidePanel" id="secGroupsWrap">
+    <div class="secTitle" id="secGroupsTitle" title="点此折叠/展开"><span data-i18n="groupChats">群聊</span><span class="secCount" id="secGroupsCount"></span><span class="chev">▾</span></div>
+    <div id="groupList"></div>
+    <button id="btnNewGroup" data-i18n="newGroup">+ 新建群聊</button>
+  </div>
   <div id="sideBtns" style="display:none">
     <button id="btnBrowser">浏览器 + 智能体</button>
     <button id="btnFile">文件预览</button>
     <button id="btnPcAgent">电脑智能体（随后）</button>
     <button id="btnSettings">设置</button>
   </div>
-  <div id="topicsWrap">
-    <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
+  <div id="topicsWrap" class="sidePanel">
+    <div class="secTitle" id="secTopicsTitle" title="点此折叠/展开"><span id="topicsTitle">话题</span><span class="secCount" id="secTopicsCount"></span><span class="chev">▾</span></div>
+    <div id="topicsHead"><span style="font-size:12px;color:var(--muted)">当前群话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">AgentParlor · 多智能体AI工作台</span><b>v0.7.4</b></div>
+  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.7.5</b><button id="btnSideUpdate" type="button">检查更新</button></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -534,68 +619,105 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
 </aside>
 
 <dialog id="settings">
-  <h3>设置（密钥只存本机）</h3>
-  <h4 style="margin:4px 0 0">版本与更新</h4>
-  <div class="updateBox">
-    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.4</span>
-      <button id="btnCheckUpdate">检查更新</button>
-      <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
-      <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
-      <button id="btnChangelog">更新日志</button>
-      <button id="btnManualDownload">手动下载</button>
+  <h3>设置</h3>
+  <div class="settingsLayout">
+    <nav class="settingsNav" id="settingsNav">
+      <button type="button" data-settings-pane="update" class="sel">版本与更新</button>
+      <button type="button" data-settings-pane="general">通用</button>
+      <button type="button" data-settings-pane="appearance">外观</button>
+      <button type="button" data-settings-pane="local">本机版</button>
+      <div class="navHint">API 密钥不在这里堆放：添加 API 工具时填写，保存在对应工具下，工具详情里可改。</div>
+    </nav>
+    <div class="settingsPanes">
+      <section class="settingsPane sel" data-pane="update">
+        <h4>版本与更新</h4>
+        <div class="updateBox">
+          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.5</span>
+            <button id="btnCheckUpdate">检查更新</button>
+            <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
+            <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
+            <button id="btnChangelog">更新日志</button>
+            <button id="btnManualDownload">手动下载</button>
+          </div>
+          <div id="updateStatus">启动后会自动检查一次；有新版本会先展示更新内容，你同意后才下载。</div>
+          <div class="updateBarWrap" id="updateBarWrap"><div class="updateBar" id="updateBar"></div></div>
+          <div class="updateNotes" id="updateNotes" style="display:none"></div>
+          <div id="backupList"></div>
+          <div id="cleanupResult"></div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">安装包暂未代码签名，更新安装时 Windows 可能弹 SmartScreen，点「更多信息 → 仍要运行」即可；自动更新失败时点「手动下载」覆盖安装，数据不丢。</div>
+        </div>
+      </section>
+      <section class="settingsPane" data-pane="general">
+        <h4>通用</h4>
+        <label>侧边栏样式</label>
+        <select id="cfgSidebarStyle">
+          <option value="sections">分区折叠（工具/群聊/话题同屏）</option>
+          <option value="tabs">页签切换（一屏只看一类）</option>
+        </select>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px">切换立即生效并记住；窄窗仍自动折叠为图标栏。</div>
+        <h5 data-i18n="language">界面语言</h5>
+        <label>Language / 语言（默认按系统语言）</label>
+        <select id="cfgLang"><option value="zh">中文</option><option value="en">English</option></select>
+        <h5 data-i18n="pinned">钉到顶栏的功能</h5>
+        <div class="pinRow" id="pinRow">
+          <label><input type="checkbox" data-pin="search"> 全局搜索</label>
+          <label><input type="checkbox" data-pin="theme"> 主题切换</label>
+          <label><input type="checkbox" data-pin="reload"> 刷新</label>
+          <label><input type="checkbox" data-pin="back"> 后退</label>
+          <label><input type="checkbox" data-pin="ext"> 浏览器打开</label>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">刷新/后退/浏览器打开只在内嵌网页场景显示；取消勾选后从顶栏收起。</div>
+      </section>
+      <section class="settingsPane" data-pane="appearance">
+        <h4>外观</h4>
+        <label>主题</label>
+        <div><button id="themeDark">深色</button> <button id="themeLight">浅色</button></div>
+        <label>强调色</label><div id="accentRow"></div>
+        <label>自定义背景图</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnPickBg">选择图片…</button><button id="btnClearBg">恢复默认背景</button></div>
+        <label>背景遮罩浓度 <span id="bgMaskVal"></span></label>
+        <input id="bgMask" type="range" min="40" max="97" step="1" style="width:100%">
+        <label>背景模糊 <span id="bgBlurVal"></span></label>
+        <input id="bgBlur" type="range" min="0" max="24" step="1" style="width:100%">
+        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px">头像：点左侧工具头像或群成员头像即可换图。外观与头像存本机，重启保留。</div>
+      </section>
+      <section class="settingsPane" data-pane="local">
+        <h4>本机版</h4>
+        <label>WorkBuddy 本机版路径（exe）</label><input id="cfgWorkbuddy">
+        <label>DSH 本机版路径（exe）</label><input id="cfgDsh">
+        <label>Antigravity 本机版路径（exe）</label><input id="cfgAntigravity">
+        <h5 data-i18n="localAccess">本机版接入说明</h5>
+        <div style="font-size:13px;line-height:1.8;color:var(--muted)">
+          <b style="color:var(--text)">CLI 版</b>：命令行进程进工作台聊天/群聊，输入经 stdin 发送、输出贴回对话；添加工具时选类型「CLI」并填命令。<br>
+          <b style="color:var(--text)">客户端版</b>：启动本机软件窗口并排使用；点「自动查找」先扫常见安装目录与注册表找对应 exe，找到自动填好，找不到再手动选路径。
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button data-findapp="workbuddy">自动查找 WorkBuddy</button>
+          <button data-findapp="dsh">自动查找 DSH</button>
+          <button data-findapp="antigravity">自动查找 Antigravity</button>
+        </div>
+        <div id="findAppStatus" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
+      </section>
     </div>
-    <div id="updateStatus">启动后会自动检查一次；有新版本会先展示更新内容，你同意后才下载。</div>
-    <div class="updateBarWrap" id="updateBarWrap"><div class="updateBar" id="updateBar"></div></div>
-    <div class="updateNotes" id="updateNotes" style="display:none"></div>
-    <div id="backupList"></div>
-    <div id="cleanupResult"></div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">安装包暂未代码签名，更新安装时 Windows 可能弹 SmartScreen，点「更多信息 → 仍要运行」即可；自动更新失败时点「手动下载」覆盖安装，数据不丢。</div>
+    <div class="settingsFoot">
+      <button id="cfgCancel">取消</button><button class="primary" id="cfgSave">保存</button>
+    </div>
   </div>
-  <label for="cfgDeepseek">DeepSeek API 密钥</label><input id="cfgDeepseek" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴 DeepSeek API 密钥">
-  <label for="cfgGemini">Gemini API 密钥</label><input id="cfgGemini" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴 Gemini API 密钥">
-  <div id="apiKeyList"></div>
-  <h4 style="margin:18px 0 0">OpenAI 兼容自定义服务</h4>
-  <div id="svcList"></div>
-  <button id="btnAddSvc">+ 添加自定义服务</button>
-  <label>WorkBuddy 本机版路径（exe）</label><input id="cfgWorkbuddy">
-  <label>DSH 本机版路径（exe）</label><input id="cfgDsh">
-  <label>Antigravity 本机版路径（exe）</label><input id="cfgAntigravity">
-  <h4 style="margin:18px 0 0" data-i18n="language">界面语言</h4>
-  <label>Language / 语言（默认按系统语言）</label>
-  <select id="cfgLang"><option value="zh">中文</option><option value="en">English</option></select>
-  <h4 style="margin:18px 0 0" data-i18n="pinned">钉到顶栏的功能</h4>
-  <div class="pinRow" id="pinRow">
-    <label><input type="checkbox" data-pin="search"> 全局搜索</label>
-    <label><input type="checkbox" data-pin="theme"> 主题切换</label>
-    <label><input type="checkbox" data-pin="reload"> 刷新</label>
-    <label><input type="checkbox" data-pin="back"> 后退</label>
-    <label><input type="checkbox" data-pin="ext"> 浏览器打开</label>
+</dialog>
+
+<dialog id="toolKeyDlg">
+  <h3 id="toolKeyTitle">工具密钥</h3>
+  <div style="color:var(--muted);font-size:13px;line-height:1.8">密钥只存本机，并保存在这个工具下；单聊与群聊自动回复都用它。</div>
+  <label id="toolKeyLabel">API 密钥</label>
+  <div class="keyRow">
+    <input id="toolKeyInput" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴 API 密钥">
+    <button type="button" id="toolKeyToggle">显示</button>
   </div>
-  <div style="font-size:12px;color:var(--muted);line-height:1.7">刷新/后退/浏览器打开只在内嵌网页场景显示；取消勾选后从顶栏收起。</div>
-  <h4 style="margin:18px 0 0" data-i18n="localAccess">本机版接入说明</h4>
-  <div style="font-size:13px;line-height:1.8;color:var(--muted)">
-    <b style="color:var(--text)">CLI 版</b>：命令行进程进工作台聊天/群聊，输入经 stdin 发送、输出贴回对话；添加工具时选类型「CLI」并填命令。<br>
-    <b style="color:var(--text)">客户端版</b>：启动本机软件窗口并排使用；点「自动查找」先扫常见安装目录与注册表找对应 exe，找到自动填好，找不到再手动选路径。
-  </div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-    <button data-findapp="workbuddy">自动查找 WorkBuddy</button>
-    <button data-findapp="dsh">自动查找 DSH</button>
-    <button data-findapp="antigravity">自动查找 Antigravity</button>
-  </div>
-  <div id="findAppStatus" style="font-size:12px;color:var(--muted);margin-top:6px"></div>
-  <h4 style="margin:18px 0 0">外观</h4>
-  <label>主题</label>
-  <div><button id="themeDark">深色</button> <button id="themeLight">浅色</button></div>
-  <label>强调色</label><div id="accentRow"></div>
-  <label>自定义背景图</label>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnPickBg">选择图片…</button><button id="btnClearBg">恢复默认背景</button></div>
-  <label>背景遮罩浓度 <span id="bgMaskVal"></span></label>
-  <input id="bgMask" type="range" min="40" max="97" step="1" style="width:100%">
-  <label>背景模糊 <span id="bgBlurVal"></span></label>
-  <input id="bgBlur" type="range" min="0" max="24" step="1" style="width:100%">
-  <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px">头像：点左侧工具头像或群成员头像即可换图。外观与头像存本机，重启保留。</div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
-    <button id="cfgCancel">取消</button><button class="primary" id="cfgSave">保存</button>
+  <div class="keyMask" id="toolKeyMask"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
+    <button type="button" id="toolKeyClear" class="danger">清除密钥</button>
+    <button type="button" id="toolKeyCancel">取消</button>
+    <button type="button" id="toolKeySave" class="primary">保存密钥</button>
   </div>
 </dialog>
 
@@ -1163,47 +1285,19 @@ $('btnFile').onclick=async()=>{
 
 // ---------- 设置：含自定义服务 ----------
 const dlg=$('settings');
-function svcRow(s){
-  s=s||{};
-  const d=document.createElement('div'); d.className='svc';
-  d.innerHTML='<label>名称</label><input class="svcName"><label>接口地址（OpenAI 兼容，如 https://api.example.com/v1）</label><input class="svcBase"><label>密钥</label><input class="svcKey" type="password" autocomplete="off" spellcheck="false" placeholder="点这里粘贴密钥"><label>模型名</label><input class="svcModel">';
-  d.querySelector('.svcName').value=s.name||'';
-  d.querySelector('.svcBase').value=s.baseUrl||'';
-  d.querySelector('.svcKey').value=s.apiKey||'';
-  d.querySelector('.svcModel').value=s.model||'';
-  const del=document.createElement('button'); del.textContent='删除此服务'; del.style.marginTop='8px';
-  del.onclick=()=>d.remove(); d.appendChild(del);
-  return d;
-}
-$('btnAddSvc').onclick=()=>$('svcList').appendChild(svcRow());
 $('btnSettings').onclick=async()=>{
   const cfg=await window.workbench.getConfig();
-  $('cfgDeepseek').value=(cfg.apiKeys&&cfg.apiKeys.deepseek)||'';
-  $('cfgGemini').value=(cfg.apiKeys&&cfg.apiKeys.gemini)||'';
   $('cfgWorkbuddy').value=(cfg.apps&&cfg.apps.workbuddy)||'';
   $('cfgDsh').value=(cfg.apps&&cfg.apps.dsh)||'';
   $('cfgAntigravity').value=(cfg.apps&&cfg.apps.antigravity)||'';
-  const list=$('svcList'); list.innerHTML='';
-  (cfg.customServices||[]).forEach(s=>list.appendChild(svcRow(s)));
-  if(window.renderApiKeyInputs)window.renderApiKeyInputs(cfg);
+  var sb=$('cfgSidebarStyle'); if(sb)sb.value=localStorage.getItem('sidebarStyle')==='tabs'?'tabs':'sections';
   dlg.querySelectorAll('input,textarea,select,button').forEach(el=>{el.disabled=false;if('readOnly' in el)el.readOnly=false;});
   dlg.showModal();
-  requestAnimationFrame(()=>{const target=$('cfgGemini').value?$('cfgDeepseek'):$('cfgGemini');target.focus();target.select();});
+  requestAnimationFrame(()=>{const target=$('btnCheckUpdate');if(target)target.focus();});
 };
 $('cfgCancel').onclick=()=>dlg.close();
 async function saveSettingsForm(showAlert){
-  const customServices=[...document.querySelectorAll('#svcList .svc')].map(d=>({
-    name:d.querySelector('.svcName').value.trim(),
-    baseUrl:d.querySelector('.svcBase').value.trim(),
-    apiKey:d.querySelector('.svcKey').value.trim(),
-    model:d.querySelector('.svcModel').value.trim()
-  })).filter(s=>s.baseUrl||s.apiKey||s.model);
-  const oldCfg=await window.workbench.getConfig();
-  const apiKeys=Object.assign({},oldCfg.apiKeys||{},{deepseek:$('cfgDeepseek').value.trim(),gemini:$('cfgGemini').value.trim()});
-  document.querySelectorAll('#apiKeyList input[data-provider]').forEach(function(inp){apiKeys[inp.dataset.provider]=inp.value.trim();});
   await window.workbench.setConfig({
-    apiKeys:apiKeys,
-    customServices:customServices,
     apps:{workbuddy:$('cfgWorkbuddy').value.trim(),dsh:$('cfgDsh').value.trim(),antigravity:$('cfgAntigravity').value.trim()}
   });
   dlg.close(); if(showAlert!==false)alert('已保存（只存在本机）'); refreshBannerAndMentions();
@@ -1800,7 +1894,7 @@ async function renderFreeCtx(g){
   const {list}=await providers();
   const body=$('ctxBody'); body.innerHTML='';
   const members=g.members.length?g.members:list.map(p=>({tool:p.id,account:'API',name:p.name,providerId:p.id}));
-  if(!members.length)body.innerHTML='<div style="color:var(--muted)">还没填密钥。去设置填 DeepSeek / Gemini，或建群时拉成员。</div>';
+  if(!members.length)body.innerHTML='<div style="color:var(--muted)">还没填密钥。添加 API 工具时填密钥，或建群时拉已添加成员。</div>';
   members.forEach(m=>{
     const row=document.createElement('div'); row.className='memberRow';
     row.appendChild(avatarEl(m.tool,m.account,m.name||m.tool));
@@ -1809,7 +1903,7 @@ async function renderFreeCtx(g){
     tt.innerHTML='<div></div><div class="grey"></div>';
     tt.children[0].textContent=(m.name||m.tool)+' · '+(m.account||'');
     tt.children[1].textContent=m.tool==='muse'?'无公开 API，不能自动回复，点左侧 Muse 手动聊'
-      :(canReply?'可自动回复':'没填密钥，去设置填');
+      :(canReply?'可自动回复':'没填密钥，在工具详情填');
     row.appendChild(tt); body.appendChild(row);
   });
   const note=document.createElement('div');
@@ -2017,7 +2111,7 @@ $('btnNewGroup').onclick=async()=>{
   if(!list.length){
     const d=document.createElement('div');
     d.style.cssText='color:var(--muted);font-size:12px;line-height:1.8';
-    d.textContent='还没填 API 密钥，暂时只有 Muse 可拉（不能自动回复）。去设置填 DeepSeek / Gemini 后，成员会出现在这里。';
+    d.textContent='还没填 API 密钥，暂时只有 Muse 可拉（不能自动回复）。添加 API 工具并填密钥后，成员会出现在这里。';
     box.appendChild(d);
   }
   $('newGroupDlg').showModal();
@@ -2638,8 +2732,8 @@ if(m.tool==='muse') return {can:false,text:'无公开 API，不能自动回复'}
 var t=toolById(m.tool);
 if(t&&(t.type==='client'||t.localOnly)) return {can:false,text:'客户端版，@ 不自动启动，去工具页点启动后手动聊'};
 if(t&&t.type==='cli') return {can:false,text:'CLI 未填命令'};
-if(t&&t.type==='api') return {can:false,text:'没填 API 密钥，去设置填'};
-return {can:false,text:'没填密钥，去设置填'};
+if(t&&t.type==='api') return {can:false,text:'没填 API 密钥，在工具详情填'};
+return {can:false,text:'没填密钥，在工具详情填'};
 }
 // ---------- 群成员：消息/@ 显示群内名 + 原工具账号 ----------
 function msgEl(m){
@@ -2690,7 +2784,7 @@ var canAny=members.length?members.some(function(m){return memberStatus(m,list).c
 var banner=$('banner');
 if(!canAny){
 banner.style.display='block';
-banner.textContent='这个群暂时没人能自动回复：成员没填密钥的去设置填 DeepSeek / Gemini（或添加自定义服务/CLI 工具）；Muse 无公开 API 不能自动回复，点左侧 Muse 内嵌网页手动聊。';
+banner.textContent='这个群暂时没人能自动回复：成员没填密钥的在对应工具详情填 API 密钥（或添加 API/CLI 工具）；Muse 无公开 API 不能自动回复，点左侧 Muse 内嵌网页手动聊。';
 }else banner.style.display='none';
 var row=$('mentionRow'); row.innerHTML='<span style="font-size:12px;color:var(--muted)">@ 指定：</span>';
 var shown=members.length?members:list.map(function(p){return {tool:p.id,account:'API',name:p.name,providerId:p.id}});
@@ -2730,7 +2824,7 @@ if(p) targets.push({m:m,p:p});
 });
 if(!targets.length){
 await refreshBannerAndMentions();
-alert('这个群的成员都还不能自动回复（没填密钥 / Muse 无公开 API / 客户端版）。去设置填密钥，或在成员设置里调整。');
+alert('这个群的成员都还不能自动回复（没填密钥 / Muse 无公开 API / 客户端版）。在工具详情填密钥，或在成员设置里调整。');
 return;
 }
 var mainTarget=ordered.mainSummarizes?targets[targets.length-1]:null;
@@ -2947,6 +3041,7 @@ addToolDlg.innerHTML='<h3>添加工具</h3>'
 +'<label>工具名字</label><input id="ctName" placeholder="如：我的智能体">'
 +'<label>类型</label><select id="ctType"><option value="api">API（填密钥进单聊/群聊）</option><option value="web">网页（内嵌打开）</option><option value="cli">CLI（进程进聊天/群聊）</option><option value="client">客户端（启动本机窗口）</option></select>'
 +'<label>接口地址|模型名（API）/ 网址（网页）/ CLI 命令 / exe 路径（客户端）</label><input id="ctTarget" placeholder="https://api.example.com/v1|model-name 或 https://… 或 gemini">'
++'<label>API 密钥（添加 API 工具时填，保存在该工具下；可稍后在工具详情补）</label><input id="ctApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="添加目录里的 API 工具或自定义 API 工具时，在这里粘贴密钥">'
 +'<label>图标字（1-2 字）与颜色</label><div style="display:flex;gap:8px"><input id="ctIcon" maxlength="2" style="width:80px" placeholder="字"><input id="ctColor" type="color" value="#0369a1" style="width:64px;padding:2px"></div>'
 +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button id="ctCancel">关闭</button><button class="primary" id="ctAdd">添加自定义工具</button></div>';
 document.body.appendChild(addToolDlg);
@@ -3080,7 +3175,7 @@ renderCatalog();
 $('ctCancel').onclick=function(){ if(window.__requestDlgClose)window.__requestDlgClose(addToolDlg); else addToolDlg.close(); };
 function resetCustomToolForm(){
 $('ctName').value=''; $('ctType').value='api'; $('ctTarget').value='';
-$('ctIcon').value=''; $('ctColor').value='#0369a1';
+$('ctIcon').value=''; $('ctColor').value='#0369a1'; var _k=$('ctApiKey'); if(_k)_k.value='';
 }
 function addCustomToolFromForm(showAlert){
 var type=$('ctType').value, target=$('ctTarget').value.trim();
@@ -3126,7 +3221,7 @@ if(r.ok){
 $('findAppStatus').textContent='已找到并保存：'+r.path+'（'+r.source+'）';
 var input={workbuddy:$('cfgWorkbuddy'),dsh:$('cfgDsh'),antigravity:$('cfgAntigravity')}[btn.dataset.findapp];
 if(input)input.value=r.path;
-if(window.__dlgBaselineSet)window.__dlgBaselineSet($('settings'),{workbuddy:3,dsh:4,antigravity:5}[btn.dataset.findapp],r.path.trim());
+if(window.__dlgBaselineSet)window.__dlgBaselineSet($('settings'),{workbuddy:0,dsh:1,antigravity:2}[btn.dataset.findapp],r.path.trim());
 }else{
 $('findAppStatus').textContent='没找到：'+r.error+'。点工具卡「选路径」或在上方手动填 exe 路径。';
 }
@@ -3363,8 +3458,6 @@ var status=GROUP_MODES[g.mode]+' · '+(g.members.length||0)+' 成员';
 grid.appendChild(homeCard('group',g.id,g.name,desc,status,false,T('enter'),
 function(){overviewKind='';openGroup(g.id);}));
 });
-grid.appendChild(homeCard('group','new','新建群聊','自由选成员、设主智能体、群内命名','点开建群',true,'新建',
-function(){$('btnNewGroup').click();}));
 }
 $('curTool').textContent=h.textContent; $('curAcct').textContent='· 总览';
 setScene(kind==='tools'?'toolsOverview':'groupsOverview');
@@ -3446,7 +3539,7 @@ reply=r.output;
 }else{
 var res=await providers();
 var p=res.list.find(function(x){return x.id===(t.providerId||t.id)});
-if(!p)throw new Error('还没填 '+t.name+' 的 API 密钥，点上方「填 API 密钥」去设置填。');
+if(!p)throw new Error('还没填 '+t.name+' 的 API 密钥，点上方「工具密钥」填写。');
 reply=await callProvider(p,history,function(){},null);
 }
 soloChats[key][soloChats[key].length-1].text=reply||'（无回复）';
@@ -3502,26 +3595,6 @@ sendGroup=async function(){
 await _sendGroup();
 renderGroupSkillBar();
 };
-// ---- 设置页：API 工具密钥输入（动态） ----
-window.renderApiKeyInputs=function(cfg){
-var box=$('apiKeyList'); if(!box)return;
-box.innerHTML='';
-var seen={};
-TOOLS.filter(function(t){return t.type==='api'}).forEach(function(t){
-var pid=t.providerId||t.id;
-if(pid==='deepseek'||pid==='gemini'||seen[pid])return;
-seen[pid]=1;
-var lab=document.createElement('label');
-lab.textContent=t.name+' 密钥';
-box.appendChild(lab);
-var inp=document.createElement('input');
-inp.type='password'; inp.autocomplete='off'; inp.spellcheck=false;
-inp.placeholder='点这里粘贴 '+t.name+' 密钥';
-inp.dataset.provider=pid;
-inp.value=(cfg.apiKeys&&cfg.apiKeys[pid])||'';
-box.appendChild(inp);
-});
-};
 // 工具详情（客户端）也显示挂载技能
 var _renderToolDetail=renderToolDetail;
 renderToolDetail=function(t,acct){
@@ -3546,8 +3619,9 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.7.4';
+var APP_VERSION='0.7.5';
 var CHANGELOG=[
+ {version:'0.7.5',date:'2026-12-13',notes:'修复更新安装弹窗布局崩坏：保留/不保留旧版选项横排正常、单选钮与文字对齐；更新内容优先显示内置版本说明，不再显示 PR 标题与 Full Changelog 链接行。\n删除账号会先弹窗提示连带删除账号数据，确认后经主进程清除该账号登录分区（Cookie/登录态/缓存）与本机对话/头像，不影响其他账号；删最后一个账号会同时移出已添加列表。\n左栏重新设计双样式：分区折叠（默认）与页签切换，设置「通用」里可自由切换并记住；账号一行紧凑排、分区带数量、底部版本号+检查更新，窄窗保持图标栏。左上角 AgentParlor 与中文名两行完整显示不再截断。\n只展示已添加工具：左栏/首页/总览/搜索只显示自己添加过的，没添加的去添加工具目录里加；建群与成员设置只能选已添加工具的账号。\n群聊总览新建入口统一为一个主按钮，不再重复。\n设置弹窗改横向宽版（左分类、右内容：版本与更新/通用/外观/本机版）；API 密钥移出设置，添加 API 工具时填写并保存在对应工具下，工具详情「工具密钥」可掩码查看/修改；老用户已填密钥与自定义服务自动迁移到对应工具，不丢。'},
  {version:'0.7.4',date:'2026-12-13',notes:'左栏工具账号一个账号一行：每账号独立行、间距舒展，工具名/账号/状态一眼看清，窄窗保持图标栏。\n「工具 · 单干」点开是工具总览（全部工具卡片+状态+添加入口），点左栏具体工具/账号才打开该工具；「群聊 · 协作」同理进群聊总览，点具体群才进群，不再和点具体工具效果一样。\n默认工具改 CLI/API 版：新装默认带 DeepSeek/Gemini/Kimi/通义/ChatGPT/Claude API 与 Gemini CLI，填 API 密钥即可单聊、群聊自动回复；网页内嵌版在添加工具时选（目录里同一工具分 API版/网页版/CLI版/客户端版）。老用户原内嵌工具与账号保留继续用，数据不丢。\n首页新增技能模块：内置周报写作、代码审查、头脑风暴、文件整理，可新增/编辑/删除技能（名称+说明+提示词），每技能可全部智能体共享或指定智能体专用；群聊/单聊调用时注入该智能体可用技能，界面显示挂载情况。\n含 v0.7.3 两修复：Gemini 内嵌 UA 与内置 Chromium 一致、拦截时明确提示并给填密钥/浏览器打开兜底；复制密钥后设置输入框可点击粘贴保存。'},
  {version:'0.7.3',date:'2026-12-13',notes:'修复 Gemini 网页内嵌提示浏览器不受支持：内嵌页 UA 改为与内置 Chromium 大版本一致的普通 Chrome，不再写死旧版本；同步 sec-ch-ua 客户端提示，Google 登录弹窗留在同一账号分区打开。若 Google 仍按政策拦截内嵌登录，界面会明确说明并提供填 API 密钥进群聊或浏览器打开兜底，不再只停在对方报错页。\n修复复制 API 密钥后打开设置输入框无法操作：弹窗打开时暂停内嵌网页的焦点与点击层，自动聚焦密钥输入框，所有设置输入框可点击、粘贴、编辑并保存。'},
  {version:'0.7.2',date:'2026-12-13',notes:'更新安装前必须选择是否保留旧版：保留则备份旧版安装包（约80MB，留最近2个），新版出问题可在设置页「版本与更新」一键回退；不保留则更新完成后自动清理旧版备份、更新缓存与旧安装包残留，省空间但无法回退。\n两种选择都不影响账号数据与登录；回退时新版数据可能与旧版不兼容。退出软件不再静默安装已下载的更新，安装前一定先让你选。'},
@@ -3574,10 +3648,8 @@ function stripNotes(t){
   return String(t||'').replace(/<[^>]+>/g,'').replace(/\r\n/g,'\n').trim();
 }
 function notesText(st){
-  var n=stripNotes(st.releaseNotes);
-  if(n)return n;
-  var hit=CHANGELOG.find(function(c){return c.version===st.version;});
-  return hit?hit.notes:'（本次 Release 未填写更新说明，可点「手动下载」去 GitHub 查看。）';
+  var n=WB.cleanReleaseNotes?WB.cleanReleaseNotes(st.releaseNotes,CHANGELOG,st.version):stripNotes(st.releaseNotes);
+  return n||'（本次 Release 未填写更新说明，可点「手动下载」去 GitHub 查看。）';
 }
 function openManual(){ if(window.workbench&&window.workbench.openExternal)window.workbench.openExternal(state.fallbackUrl||FALLBACK); else window.open(FALLBACK,'_blank'); }
 function setBar(wrapId,barId,show,pct){
@@ -3758,13 +3830,7 @@ function memberRowsSnapshot(boxId){
 var CONFIGS={
   settings:{
     snapshot:function(){
-      var svc=[].slice.call(document.querySelectorAll('#svcList .svc')).map(function(d){
-        return [d.querySelector('.svcName').value.trim(),d.querySelector('.svcBase').value.trim(),
-          d.querySelector('.svcKey').value.trim(),d.querySelector('.svcModel').value.trim()];
-      }).filter(function(r){return r.some(function(x){return x;});});
-      var apiVals=[].slice.call(document.querySelectorAll('#apiKeyList input[data-provider]')).map(function(inp){return inp.value.trim();});
-      return [val('cfgDeepseek'),val('cfgGemini'),svc,
-        val('cfgWorkbuddy'),val('cfgDsh'),val('cfgAntigravity'),apiVals];
+      return [val('cfgWorkbuddy'),val('cfgDsh'),val('cfgAntigravity')];
     },
     save:function(){return saveSettingsForm(false);}
   },
@@ -3785,9 +3851,9 @@ var CONFIGS={
   addToolDlg:{
     // 只看自定义添加表单；目录添加/取消添加与联网搜索都是即时生效，不算未保存
     snapshot:function(){
-      return [val('ctName'),$('ctType').value,val('ctTarget'),val('ctIcon'),$('ctColor').value];
+      return [val('ctName'),$('ctType').value,val('ctTarget'),val('ctIcon'),$('ctColor').value,val('ctApiKey')];
     },
-    baseline:function(){return ['','api','','','#0369a1'];},
+    baseline:function(){return ['','api','','','#0369a1',''];},
     save:function(){return addCustomToolFromForm(false);},
     onDiscard:function(){resetCustomToolForm();}
   },
@@ -3798,7 +3864,11 @@ var CONFIGS={
     },
     save:function(){return saveSkillForm();}
   },
-  searchDlg:{}
+  searchDlg:{},
+  toolKeyDlg:{
+    snapshot:function(){return [val('toolKeyInput')];},
+    save:function(){return window.__saveToolKeyForm?window.__saveToolKeyForm():false;}
+  }
 };
 // 未保存提示弹窗（本身 X/遮罩/Esc = 取消，留在原弹窗）
 var unsavedDlg=document.createElement('dialog'); unsavedDlg.id='unsavedDlg';
@@ -3912,9 +3982,529 @@ function enhance(dlg,isUnsaved){
     downOnBackdrop=false;
   });
 }
-['settings','newGroupDlg','searchDlg','assistantDlg','memberDlg','addToolDlg','updateDlg','changelogDlg','skillDlg']
+['settings','newGroupDlg','searchDlg','assistantDlg','memberDlg','addToolDlg','updateDlg','changelogDlg','skillDlg','toolKeyDlg']
   .forEach(function(id){ enhance($(id),false); });
 enhance(unsavedDlg,true);
+})();
+</script>
+
+<script>
+// ================= v0.7.5 七条反馈 =================
+(function(){
+'use strict';
+// ---------- 1) 只展示已添加工具 ----------
+var DEFAULT_ACCT_NAMES=['账号1','本机版','API','CLI'];
+function inferAddedToolIds(){
+  var ids=new Set();
+  customTools.forEach(function(t){ids.add(t.id);});
+  groups.forEach(function(g){(g.members||[]).forEach(function(m){if(m.tool)ids.add(m.tool);});});
+  try{
+    var solo=JSON.parse(localStorage.getItem('soloChats')||'{}');
+    Object.keys(solo).forEach(function(k){ids.add(k.split('::')[0]);});
+  }catch(e){}
+  (skills||[]).forEach(function(sk){(sk.agents||[]).forEach(function(a){ids.add(String(a).split('::')[0]);});});
+  Object.keys(avatars||{}).forEach(function(k){ids.add(k.split('::')[0]);});
+  Object.keys(accounts||{}).forEach(function(id){
+    var list=accounts[id]||[];
+    if(list.length>1||list.some(function(a){return DEFAULT_ACCT_NAMES.indexOf(a)<0;}))ids.add(id);
+  });
+  topics.forEach(function(t){(t.messages||[]).forEach(function(m){if(m.tool)ids.add(m.tool);});});
+  return Array.from(ids).filter(function(id){return TOOLS.some(function(t){return t.id===id;});});
+}
+var addedToolIds;
+try{
+  var rawAdded=localStorage.getItem('addedToolsV1');
+  addedToolIds=rawAdded===null?inferAddedToolIds():JSON.parse(rawAdded);
+  if(!Array.isArray(addedToolIds))addedToolIds=inferAddedToolIds();
+}catch(e){addedToolIds=inferAddedToolIds();}
+function saveAddedTools(){try{localStorage.setItem('addedToolsV1',JSON.stringify(addedToolIds));}catch(e){}}
+function isAddedTool(id){return addedToolIds.indexOf(id)>=0;}
+function markToolAdded(id){if(id&&!isAddedTool(id)){addedToolIds.push(id);saveAddedTools();}}
+function markToolRemoved(id){addedToolIds=addedToolIds.filter(function(x){return x!==id;});saveAddedTools();}
+// TOOLS 只保留已添加：左栏/首页/总览/搜索/技能/建群成员自动只看已添加
+for(var _i=TOOLS.length-1;_i>=0;_i--){if(!isAddedTool(TOOLS[_i].id))TOOLS.splice(_i,1);}
+saveAddedTools();
+window.__wbAddedTools=function(){return addedToolIds.slice();};
+
+var _removeToolById=removeToolById;
+removeToolById=function(id,name){
+  var ok=_removeToolById(id,name);
+  if(ok){markToolRemoved(id);updateSideCounts();}
+  return ok;
+};
+var _restoreTool=restoreTool;
+restoreTool=function(tool){_restoreTool(tool);markToolAdded(tool.id);};
+
+// ---------- 2) 密钥按工具存 + 老密钥迁移 ----------
+var toolKeysCache={};
+async function loadToolKeys(){
+  if(!window.workbench||!window.workbench.getConfig)return toolKeysCache;
+  var cfg=await window.workbench.getConfig();
+  toolKeysCache=Object.assign({},cfg.toolKeys||{});
+  return toolKeysCache;
+}
+async function saveToolKey(toolId,key){
+  key=String(key||'').trim();
+  if(key)toolKeysCache[toolId]=key; else delete toolKeysCache[toolId];
+  if(window.workbench&&window.workbench.setConfig){
+    await window.workbench.setConfig({toolKeys:Object.assign({},toolKeysCache)});
+  }
+  return key;
+}
+function toolKeyOf(t,cfg){
+  if(!t)return '';
+  if(toolKeysCache[t.id])return toolKeysCache[t.id];
+  if(cfg&&cfg.toolKeys&&cfg.toolKeys[t.id])return cfg.toolKeys[t.id];
+  if(cfg&&cfg.apiKeys&&cfg.apiKeys[t.providerId||t.id])return cfg.apiKeys[t.providerId||t.id];
+  return '';
+}
+async function migrateLegacyKeys(){
+  if(!window.workbench||!window.workbench.getConfig)return;
+  var cfg=await window.workbench.getConfig();
+  var defs=DEFAULT_TOOL_DEFS.concat(customTools);
+  var migrated=WB.migrateToolKeys(cfg.apiKeys||{},defs,cfg.toolKeys||{});
+  var changed=JSON.stringify(migrated)!==JSON.stringify(cfg.toolKeys||{});
+  toolKeysCache=Object.assign({},migrated);
+  // 有密钥的 API 工具视为用户已添加，补回 TOOLS 不丢
+  Object.keys(toolKeysCache).forEach(function(id){
+    if(!toolKeysCache[id])return;
+    var def=defs.find(function(t){return t.id===id;});
+    if(def&&!TOOLS.some(function(t){return t.id===id})){TOOLS.push(Object.assign({},def));markToolAdded(id);}
+  });
+  // 旧自定义服务迁成自定义 API 工具，密钥存该工具下
+  var svcChanged=false;
+  (cfg.customServices||[]).forEach(function(svc,idx){
+    if(!svc||(!svc.baseUrl&&!svc.apiKey&&!svc.model))return;
+    var name=svc.name||('自定义服务'+(idx+1));
+    var tool=customTools.find(function(t){return t.name===name&&t.type==='api';});
+    if(!tool){
+      tool=WB.normalizeCustomTool({name:name,type:'api',base:svc.baseUrl||'',model:svc.model||'',desc:'自定义 API 服务'});
+      if(!tool)return;
+      if(customTools.some(function(t){return t.id===tool.id;}))tool.id=tool.id+'-'+(idx+1);
+      customTools.push(tool);saveCustomTools();svcChanged=true;
+    }
+    if(svc.apiKey&&!toolKeysCache[tool.id]){toolKeysCache[tool.id]=svc.apiKey;changed=true;}
+    if(!TOOLS.some(function(t){return t.id===tool.id})){TOOLS.push(tool);}
+    markToolAdded(tool.id);
+  });
+  if(changed||svcChanged||Object.keys(cfg.apiKeys||{}).length||(cfg.customServices||[]).length){
+    await window.workbench.setConfig({toolKeys:Object.assign({},toolKeysCache),apiKeys:{},customServices:[]});
+  }
+  renderTools();renderGroupList();updateSideCounts();
+  if(scene==='home')renderHome();
+  if(typeof refreshBannerAndMentions==='function')refreshBannerAndMentions();
+}
+
+// providers 只用已添加工具 + 按工具密钥
+providers=async function(){
+  var cfg=window.workbench?await window.workbench.getConfig():{};
+  toolKeysCache=Object.assign({},cfg.toolKeys||{});
+  var list=[];
+  function pushProvider(p){if(p&&p.id&&!list.some(function(x){return x.id===p.id}))list.push(p);}
+  TOOLS.filter(function(t){return t.type==='api';}).forEach(function(t){
+    var key=toolKeyOf(t,cfg);
+    if(key)pushProvider({id:t.providerId||t.id,name:t.name.replace(/ API$/,''),kind:t.kind||'openai',base:(t.base||'').replace(/\/$/,''),key:key,model:t.model||'',toolId:t.id});
+  });
+  TOOLS.filter(function(t){return t.type==='cli'&&t.cliCommand;}).forEach(function(t){
+    pushProvider({id:'cli:'+t.id,name:t.name,kind:'cli',cliCommand:t.cliCommand,toolId:t.id});
+  });
+  return {cfg:cfg,list:list};
+};
+var _memberStatus=memberStatus;
+memberStatus=function(m,list){
+  var st=_memberStatus(m,list);
+  if(!st.can&&/设置/.test(st.text))st.text='没填 API 密钥，在工具详情填';
+  return st;
+};
+
+// 工具密钥弹窗（掩码显示，可切换显示）
+var editingKeyToolId=null;
+async function openToolKeyDlg(t){
+  if(!t)return;
+  editingKeyToolId=t.id;
+  await loadToolKeys();
+  var key=toolKeysCache[t.id]||'';
+  $('toolKeyTitle').textContent=t.name+' · 工具密钥';
+  $('toolKeyLabel').textContent=t.name+' API 密钥';
+  var inp=$('toolKeyInput'); inp.type='password'; inp.value=key;
+  $('toolKeyToggle').textContent='显示';
+  $('toolKeyMask').textContent=key?('已保存：'+WB.maskSecret(key)+'（掩码显示，点「显示」查看原文）'):'还没填写，填好保存后单聊/群聊即可自动回复。';
+  $('toolKeyDlg').showModal();
+  requestAnimationFrame(function(){inp.focus();inp.select();});
+}
+window.__openToolKeyDlg=openToolKeyDlg;
+async function saveToolKeyForm(){
+  var t=toolById(editingKeyToolId);
+  if(!t)return false;
+  await saveToolKey(t.id,$('toolKeyInput').value);
+  $('toolKeyDlg').close();
+  renderTools();updateSideCounts();
+  if(scene==='home')renderHome();
+  if(typeof refreshBannerAndMentions==='function')refreshBannerAndMentions();
+  return true;
+}
+window.__saveToolKeyForm=saveToolKeyForm;
+$('toolKeySave').onclick=function(){saveToolKeyForm();};
+$('toolKeyCancel').onclick=function(){if(window.__requestDlgClose)window.__requestDlgClose($('toolKeyDlg'));else $('toolKeyDlg').close();};
+$('toolKeyClear').onclick=async function(){
+  var t=toolById(editingKeyToolId); if(!t)return;
+  if(!confirm('清除「'+t.name+'」的 API 密钥？清除后该工具不能自动回复，重新填写即可恢复。'))return;
+  $('toolKeyInput').value='';
+  await saveToolKeyForm();
+};
+$('toolKeyToggle').onclick=function(){
+  var inp=$('toolKeyInput');
+  var show=inp.type==='password';
+  inp.type=show?'text':'password';
+  $('toolKeyToggle').textContent=show?'隐藏':'显示';
+  inp.focus();
+};
+$('btnSoloSettings').textContent='工具密钥';
+$('btnSoloSettings').onclick=function(){
+  var t=current&&toolById(current.tool);
+  if(t)openToolKeyDlg(t);
+};
+$('vlSettings').onclick=function(){
+  var t=toolById('gemini-api');
+  if(t){openToolKeyDlg(t);return;}
+  openAddTool();
+  $('catSearch').value='Gemini API';renderCatalog();
+  var k=$('ctApiKey'); if(k)k.focus();
+};
+
+// 添加工具时填密钥：目录 API / 自定义 API 都存到对应工具
+var _addCatalogTool=addCatalogTool;
+addCatalogTool=async function(item){
+  var keyEl=$('ctApiKey');
+  var key=keyEl?keyEl.value.trim():'';
+  _addCatalogTool(item);
+  var id=catalogToolId(item);
+  var t=toolById(id);
+  if(t)markToolAdded(t.id);
+  if(t&&t.type==='api'&&key){
+    await saveToolKey(t.id,key);
+    if(keyEl)keyEl.value='';
+  }
+  renderTools();renderCatalog();updateSideCounts();
+  if(scene==='home')renderHome();
+};
+var _addCustomToolFromForm=addCustomToolFromForm;
+addCustomToolFromForm=async function(showAlert){
+  var keyEl=$('ctApiKey');
+  var key=keyEl?keyEl.value.trim():'';
+  var type=$('ctType').value;
+  var name=$('ctName').value.trim();
+  var ok=_addCustomToolFromForm(showAlert);
+  if(ok){
+    var t=TOOLS.find(function(x){return x.name===name;})||customTools[customTools.length-1];
+    if(t){
+      markToolAdded(t.id);
+      if(type==='api'&&key)await saveToolKey(t.id,key);
+    }
+    if(keyEl)keyEl.value='';
+    renderTools();updateSideCounts();
+  }
+  return ok;
+};
+
+// ---------- 3) 删除账号连带删数据 ----------
+async function deleteAccount(t,acct){
+  var accts=acctList(t);
+  var isLast=accts.length<=1;
+  var msg='删除「'+t.name+' · '+acct+'」？\n\n会连带删除这个账号的数据：登录分区（Cookie/登录态/缓存）、本机对话记录与头像，不影响其他账号。'
+    +(isLast?'\n\n这是该工具最后一个账号，删除后该工具会从已添加列表移除'+(t.type==='api'?'，保存在该工具下的 API 密钥也会一并清除':'')+'。':'')
+    +'\n\n此操作不可恢复，确认删除？';
+  if(!confirm(msg))return;
+  var r={ok:true};
+  if(window.workbench&&window.workbench.deleteAccountData){
+    r=await window.workbench.deleteAccountData(t.id,acct);
+    if(!r.ok){alert(r.error||'删除账号数据失败，已取消');return;}
+  }
+  accounts[t.id]=accts.filter(function(a){return a!==acct;});
+  saveAccounts();
+  delete avatars[avatarKey(t.id,acct)]; saveAvatars();
+  delete webStates[webStateKey(t,acct)];
+  var wv=views.querySelector('webview[data-key="'+t.id+'::'+acct+'"]');
+  if(wv)wv.remove();
+  try{
+    var solo=JSON.parse(localStorage.getItem('soloChats')||'{}');
+    delete solo[t.id+'::'+acct];
+    localStorage.setItem('soloChats',JSON.stringify(solo));
+    if(typeof soloChats!=='undefined')delete soloChats[t.id+'::'+acct];
+  }catch(e){}
+  groups.forEach(function(g){
+    g.members=(g.members||[]).filter(function(m){return !(m.tool===t.id&&m.account===acct);});
+  });
+  saveGroups();
+  if(isLast){
+    if(t.type==='api')await saveToolKey(t.id,'');
+    markToolRemoved(t.id);
+    for(var i=TOOLS.length-1;i>=0;i--){if(TOOLS[i].id===t.id)TOOLS.splice(i,1);}
+  }
+  if(current&&current.tool===t.id&&current.acct===acct){
+    current=null;
+    var next=acctList(t)[0];
+    if(!isLast&&next)openTool(t,next); else openHome();
+  }
+  renderTools();renderGroupList();updateSideCounts();
+  if(scene==='home')renderHome();
+  alert('已删除「'+t.name+' · '+acct+'」及其账号数据。');
+}
+window.__deleteAccount=deleteAccount;
+
+// ---------- 4) 侧边栏双样式 + 紧凑账号行 ----------
+var sidebarStyle=localStorage.getItem('sidebarStyle')==='tabs'?'tabs':'sections';
+var sideTab=localStorage.getItem('sideTab')||'tools';
+if(['tools','groups','topics'].indexOf(sideTab)<0)sideTab='tools';
+if(sideCollapsed.topics===undefined)sideCollapsed.topics=true;
+function applySidebarStyle(){
+  var side=$('side');
+  side.dataset.style=sidebarStyle;
+  side.dataset.tab=sideTab;
+  document.querySelectorAll('#sideTabs [data-side-tab]').forEach(function(b){
+    b.classList.toggle('sel',b.dataset.sideTab===sideTab);
+  });
+  side.classList.toggle('topics-collapsed',!!sideCollapsed.topics);
+  var sel=$('cfgSidebarStyle'); if(sel)sel.value=sidebarStyle;
+}
+function setSidebarStyle(style){
+  sidebarStyle=style==='tabs'?'tabs':'sections';
+  localStorage.setItem('sidebarStyle',sidebarStyle);
+  applySidebarStyle();
+}
+function setSideTab(tab){
+  if(['tools','groups','topics'].indexOf(tab)<0)return;
+  sideTab=tab;
+  localStorage.setItem('sideTab',sideTab);
+  applySidebarStyle();
+}
+document.querySelectorAll('#sideTabs [data-side-tab]').forEach(function(b){
+  b.onclick=function(){setSideTab(b.dataset.sideTab);};
+});
+var cfgSidebarStyle=$('cfgSidebarStyle');
+if(cfgSidebarStyle)cfgSidebarStyle.onchange=function(){setSidebarStyle(cfgSidebarStyle.value);};
+$('secTopicsTitle').onclick=function(){
+  sideCollapsed.topics=!sideCollapsed.topics;
+  localStorage.setItem('sideCollapsed',JSON.stringify(sideCollapsed));
+  applySidebarStyle();
+};
+var _applySideCollapsed=applySideCollapsed;
+applySideCollapsed=function(){_applySideCollapsed();applySidebarStyle();};
+revealSideSection=function(which){
+  if(sidebarStyle==='tabs'){setSideTab(which);return;}
+  if(sideCollapsed[which])toggleSideSection(which);
+  var el=$(which==='tools'?'secToolsTitle':'secGroupsTitle');
+  if(el&&window.innerWidth>900)el.scrollIntoView({block:'nearest'});
+};
+function updateSideCounts(){
+  var tc=TOOLS.length, gc=groups.length, pc=topics.length;
+  if($('secToolsCount'))$('secToolsCount').textContent=tc?tc+' 个':'';
+  if($('secGroupsCount'))$('secGroupsCount').textContent=gc?gc+' 个':'';
+  if($('secTopicsCount'))$('secTopicsCount').textContent=pc?pc+' 个':'';
+  if($('tabToolsCount'))$('tabToolsCount').textContent=tc;
+  if($('tabGroupsCount'))$('tabGroupsCount').textContent=gc;
+  if($('tabTopicsCount'))$('tabTopicsCount').textContent=pc;
+}
+window.__updateSideCounts=updateSideCounts;
+$('btnSideUpdate').onclick=function(){
+  $('btnSettings').click();
+  setTimeout(function(){
+    switchSettingsPane('update');
+    if($('btnCheckUpdate'))$('btnCheckUpdate').click();
+  },60);
+};
+
+// 设置左分类切换
+function switchSettingsPane(name){
+  document.querySelectorAll('#settingsNav [data-settings-pane]').forEach(function(b){
+    b.classList.toggle('sel',b.dataset.settingsPane===name);
+  });
+  document.querySelectorAll('.settingsPane').forEach(function(p){
+    p.classList.toggle('sel',p.dataset.pane===name);
+  });
+}
+window.__switchSettingsPane=switchSettingsPane;
+document.querySelectorAll('#settingsNav [data-settings-pane]').forEach(function(b){
+  b.onclick=function(){switchSettingsPane(b.dataset.settingsPane);};
+});
+
+// 左栏渲染：只已添加、账号一行、删账号、API 密钥入口
+renderTools=function(){
+  var box=$('tools'); box.innerHTML='';
+  if(!TOOLS.length){
+    var empty=document.createElement('div'); empty.className='sideEmpty';
+    empty.textContent='还没添加工具。点下方「+ 添加工具」，从目录里选 API / 网页 / CLI / 客户端版。';
+    box.appendChild(empty);
+    updateSideCounts();
+    return;
+  }
+  TOOLS.forEach(function(t){
+    var accts=acctList(t), st=toolStatus(t);
+    var div=document.createElement('div');
+    div.className='tool'+(current&&current.tool===t.id&&(scene==='tool'||scene==='cli')?' active':'');
+    var head=document.createElement('div'); head.className='thead';
+    head.appendChild(avatarEl(t.id,accts[0],t.icon||t.name));
+    var tt=document.createElement('div');
+    var b=document.createElement('b'); b.textContent=t.name;
+    var sp=document.createElement('span');
+    sp.textContent=t.type==='api'?(toolKeysCache[t.id]?'API · 已填密钥':'API · 待填密钥'):st.text;
+    tt.appendChild(b); tt.appendChild(sp); head.appendChild(tt);
+    var dot=document.createElement('span');
+    dot.className='dot '+(t.type==='api'?(toolKeysCache[t.id]?'open':'login'):st.state);
+    dot.title=sp.textContent; head.appendChild(dot);
+    head.title='打开 '+t.name+'（'+accts[0]+'）';
+    head.style.cursor='pointer';
+    head.onclick=function(){openTool(t,accts[0]);};
+    div.appendChild(head);
+    var list=document.createElement('div'); list.className='acctList';
+    accts.forEach(function(a){
+      var row=document.createElement('div');
+      row.className='acctRow'+(current&&current.tool===t.id&&current.acct===a&&(scene==='tool'||scene==='cli')?' active':'');
+      row.setAttribute('role','button'); row.tabIndex=0;
+      row.appendChild(avatarEl(t.id,a,t.icon||t.name,true));
+      var meta=document.createElement('span'); meta.className='acctMeta';
+      var ab=document.createElement('b'); ab.textContent=a; meta.appendChild(ab);
+      var as=document.createElement('span');
+      var wsk=webStates[webStateKey(t,a)];
+      as.textContent=t.type==='web'?(wsk?({idle:'未打开',loading:'加载中…',open:'页面已打开',login:'待登录',error:'加载失败',blocked:'登录被拦截'}[wsk.state]||st.text):'未打开')
+        :t.type==='api'?(toolKeysCache[t.id]?'API · 已填密钥':'API · 待填密钥')
+        :t.type==='cli'?'CLI · '+(t.cliCommand||''):st.text;
+      meta.appendChild(as); row.appendChild(meta);
+      var d=document.createElement('span');
+      d.className='dot '+(t.type==='web'?(wsk?wsk.state:'idle'):t.type==='api'?(toolKeysCache[t.id]?'open':'login'):st.state);
+      row.appendChild(d);
+      var del=document.createElement('button');
+      del.type='button'; del.className='acctDel'; del.textContent='✕';
+      del.title='删除账号「'+a+'」（连带删账号数据）';
+      del.onclick=function(e){e.stopPropagation();deleteAccount(t,a);};
+      row.appendChild(del);
+      row.title=t.name+' · '+a;
+      row.onclick=function(){openTool(t,a);};
+      row.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openTool(t,a);}};
+      list.appendChild(row);
+    });
+    div.appendChild(list);
+    var actions=document.createElement('div'); actions.className='acctActions';
+    var add=document.createElement('button'); add.textContent='+账号'; add.title='多账号独立登录态/独立对话';
+    add.onclick=function(e){
+      e.stopPropagation();
+      var n='账号'+(accts.length+1);
+      while(accts.indexOf(n)>=0)n='账号'+(parseInt(n.replace('账号',''),10)+1);
+      accts.push(n);saveAccounts();renderTools();openTool(t,n);
+    };
+    actions.appendChild(add);
+    if(t.type==='api'){
+      var kb=document.createElement('button'); kb.textContent='工具密钥';
+      kb.onclick=function(e){e.stopPropagation();openToolKeyDlg(t);};
+      actions.appendChild(kb);
+    }
+    if(t.type==='client'||t.local){
+      var launch=document.createElement('button'); launch.textContent='启动本机版';
+      launch.onclick=function(e){e.stopPropagation();launchClient(t);};
+      actions.appendChild(launch);
+      var find=document.createElement('button'); find.textContent='自动查找';
+      find.onclick=function(e){e.stopPropagation();findClient(t,true);};
+      actions.appendChild(find);
+    }
+    div.appendChild(actions);
+    box.appendChild(div);
+  });
+  updateSideCounts();
+};
+var _renderGroupList=renderGroupList;
+renderGroupList=function(){_renderGroupList();updateSideCounts();};
+var _renderTopics=renderTopics;
+renderTopics=function(){_renderTopics();updateSideCounts();};
+
+// ---------- 5) 建群/成员只选已添加 ----------
+buildMemberRows=async function(box,existing){
+  var res=await providers(); var list=res.list;
+  box.innerHTML='';
+  var candidates=[];
+  TOOLS.forEach(function(t){
+    acctList(t).forEach(function(a){
+      candidates.push({tool:t.id,account:a,name:t.name,providerId:memberProviderId({tool:t.id})});
+    });
+  });
+  if(!candidates.length){
+    var empty=document.createElement('div');
+    empty.style.cssText='color:var(--muted);font-size:13px;line-height:1.9;padding:12px 0';
+    empty.textContent='还没添加工具，建群前先去添加工具（API 版填密钥即可自动回复）。';
+    box.appendChild(empty);
+    var go=document.createElement('button'); go.className='primary'; go.textContent='+ 添加工具';
+    go.onclick=function(){
+      if($('newGroupDlg').open)$('newGroupDlg').close();
+      if($('memberDlg')&&$('memberDlg').open)$('memberDlg').close();
+      openAddTool();
+    };
+    box.appendChild(go);
+    return;
+  }
+  candidates.forEach(function(c){
+    var old=(existing||[]).map(WB.normalizeMember).find(function(m){return WB.memberKey(m)===WB.memberKey(c);});
+    var row=document.createElement('div'); row.className='ngMemberRow';
+    var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!old;
+    cb.dataset.tool=c.tool; cb.dataset.account=c.account; cb.dataset.name=c.name;
+    cb.dataset.providerId=c.providerId||'';
+    row.appendChild(cb);
+    row.appendChild(avatarEl(c.tool,c.account,c.name,true));
+    var nameCell=document.createElement('div'); nameCell.className='ngMemberName';
+    var label=document.createElement('b'); label.textContent=c.name+' · '+c.account; nameCell.appendChild(label);
+    var st=document.createElement('span'); st.className='st';
+    st.textContent=memberStatus(c,list).text; nameCell.appendChild(st);
+    row.appendChild(nameCell);
+    var dn=document.createElement('input'); dn.type='text'; dn.className='ngDisplayName';
+    dn.placeholder=T('groupNameIn')+'（可空）'; dn.value=old?old.displayName:''; row.appendChild(dn);
+    var mainLabel=document.createElement('label');
+    var radio=document.createElement('input'); radio.type='radio'; radio.name='ngMain'; radio.className='ngMainRadio';
+    radio.checked=!!(old&&old.isMain);
+    mainLabel.appendChild(radio); mainLabel.appendChild(document.createTextNode(' '+T('mainAgent')));
+    row.appendChild(mainLabel);
+    box.appendChild(row);
+  });
+  // 旧成员若工具已取消添加：明示保存后移除，不再可选
+  (existing||[]).map(WB.normalizeMember).forEach(function(m){
+    if(candidates.some(function(c){return WB.memberKey(c)===WB.memberKey(m);}))return;
+    var row=document.createElement('div'); row.className='ngMemberRow';
+    var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=false; cb.disabled=true;
+    cb.dataset.tool=m.tool; cb.dataset.account=m.account; cb.dataset.name=m.name;
+    row.appendChild(cb);
+    row.appendChild(avatarEl(m.tool,m.account,m.name,true));
+    var nameCell=document.createElement('div'); nameCell.className='ngMemberName';
+    var label=document.createElement('b'); label.textContent=WB.memberDisplayName(m)+' · '+m.account; nameCell.appendChild(label);
+    var st=document.createElement('span'); st.className='st';
+    st.textContent='该工具未添加，保存后将从群里移除'; nameCell.appendChild(st);
+    row.appendChild(nameCell);
+    var dn=document.createElement('input'); dn.type='text'; dn.className='ngDisplayName'; dn.disabled=true; dn.value=m.displayName||'';
+    row.appendChild(dn);
+    var mainLabel=document.createElement('label');
+    var radio=document.createElement('input'); radio.type='radio'; radio.name='ngMain'; radio.className='ngMainRadio'; radio.disabled=true;
+    mainLabel.appendChild(radio); mainLabel.appendChild(document.createTextNode(' '+T('mainAgent')));
+    row.appendChild(mainLabel);
+    box.appendChild(row);
+  });
+};
+
+// 群聊总览新建按钮统一为一个主按钮（分区按钮），网格不再重复新建卡
+var _openOverview=openOverview;
+openOverview=function(kind){
+  _openOverview(kind);
+  var ab=document.querySelector('#home .homeSec button');
+  if(ab){
+    ab.className='primary';
+    ab.style.cssText='margin-left:auto;min-height:40px;padding:8px 20px;border-radius:10px';
+    ab.textContent=kind==='tools'?'+ 添加工具':'+ 新建群聊';
+  }
+  updateSideCounts();
+};
+
+// 初始化
+applySidebarStyle();
+applySideCollapsed();
+renderTools();renderGroupList();renderTopics();updateSideCounts();
+if(scene==='home')renderHome();
+loadToolKeys().then(function(){renderTools();});
+migrateLegacyKeys().catch(function(e){console.warn('密钥迁移失败',e);});
 })();
 </script>
 

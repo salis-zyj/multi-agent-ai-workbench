@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.7.4');
+assert.strictEqual(pkg.version, '0.7.5');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.7.4'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.7.5'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -171,7 +171,7 @@ assert.ok(mainSrc.includes('sec-ch-ua') && mainSrc.includes('configureEmbeddedSe
 assert.ok(mainSrc.includes('guest.setUserAgent(CHROME_UA)'), 'webview guest 未统一 UA');
 assert.ok(html.includes('body.modal-open webview') && html.includes('pointer-events:none!important'), '弹窗打开时未暂停 webview 点击层');
 assert.ok(html.includes("document.body.classList.add('modal-open')"), '弹窗未进入 modal-open 状态');
-assert.ok(html.includes("target.focus();target.select();"), '设置打开后未聚焦密钥输入框');
+assert.ok(html.includes("inp.focus();inp.select();"), '工具密钥弹窗打开后未聚焦密钥输入框');
 assert.ok(html.includes('id="vlSettings"'), 'Gemini 拦截后缺填 API 密钥兜底');
 
 
@@ -203,12 +203,42 @@ assert.strictEqual(core.buildSkillPrompt([]), '');
 assert.strictEqual(core.normalizeSkill({ name: 'x', scope: 'weird' }).scope, 'all');
 // v0.7.4 界面：账号一行、总览、技能模块、API 默认与老用户保留
 for (const needle of ['acctRow', 'acctList', 'openOverview', 'toolsOverview', 'groupsOverview',
-  'skillDlg', 'skillBar', 'renderSkillsSection', 'skillsForTool', 'apiKeyList', 'btnSoloSettings',
+  'skillDlg', 'skillBar', 'renderSkillsSection', 'skillsForTool', 'btnSoloSettings',
   '__wbExistingInstall', 'LEGACY_WEB_TOOLS', "id:'deepseek-api'", "id:'gemini-cli'"]) {
   assert.ok(html.includes(needle), '缺 v0.7.4 界面逻辑: ' + needle);
 }
 assert.ok(html.includes("$('navTools').onclick=function(){revealSideSection('tools');openOverview('tools');};"), '工具归集未进总览');
 assert.ok(html.includes("$('navGroups').onclick=function(){revealSideSection('groups');openOverview('groups');};"), '群聊归集未进总览');
 assert.ok(!html.includes("{id:'muse',name:'Muse',desc:'Meta 智能体，网页版内嵌',url:'https://muse.ai'}"), '默认工具仍是网页内嵌版');
+
+
+// v0.7.5 更新说明清洗：优先内置 CHANGELOG，剥 PR 标题/Full Changelog
+const dirtyNotes = "v0.7.3 修复 Gemini 内嵌与设置输入框 by @salis-zyj in #17\n\nFull Changelog: v0.7.2...v0.7.4";
+assert.strictEqual(core.cleanReleaseNotes(dirtyNotes, [{version:'0.7.5',notes:'正经版本说明'}], '0.7.5'), '正经版本说明');
+assert.strictEqual(core.cleanReleaseNotes(dirtyNotes, [], '0.7.5'), '');
+assert.strictEqual(core.cleanReleaseNotes("What's Changed\n* 修了弹窗 by @salis-zyj in #18\n* 真正的改动\nFull Changelog: x", [], '9.9.9'), '* 真正的改动');
+// v0.7.5 只展示已添加 + 密钥按工具迁移/掩码
+assert.deepStrictEqual(core.filterAddedTools([{id:'a'},{id:'b'}], ['b']).map(t=>t.id), ['b']);
+assert.deepStrictEqual(core.filterAddedTools([{id:'a'}], []), []);
+const migratedKeys = core.migrateToolKeys({deepseek:'k1',gemini:'k2',unknown:'k3'},
+  [{id:'deepseek-api',type:'api',providerId:'deepseek'},{id:'gemini-api',type:'api',providerId:'gemini'}],
+  {'kimi-api':'keep'});
+assert.deepStrictEqual(migratedKeys, {'kimi-api':'keep','deepseek-api':'k1','gemini-api':'k2'});
+assert.strictEqual(core.migrateToolKeys({deepseek:'new'},[{id:'deepseek-api',type:'api',providerId:'deepseek'}],{'deepseek-api':'old'})['deepseek-api'], 'old', '已有工具密钥不许被旧字段覆盖');
+assert.ok(core.maskSecret('sk-1234567890abcd').includes('••••') && !core.maskSecret('sk-1234567890abcd').includes('1234567890'));
+assert.strictEqual(core.maskSecret(''), '未填写');
+// v0.7.5 界面：双样式侧边栏/设置分栏/工具密钥/删账号/只已添加
+for (const needle of ['sideTabs','data-side-tab','cfgSidebarStyle','settingsLayout','settingsNav','data-settings-pane',
+  'toolKeyDlg','toolKeyInput','ctApiKey','addedToolsV1','inferAddedToolIds','deleteAccount','acctDel',
+  'brandText','btnSideUpdate','migrateLegacyKeys','toolKeys','cleanReleaseNotes']) {
+  assert.ok(html.includes(needle), '缺 v0.7.5 界面逻辑: ' + needle);
+}
+assert.ok(!html.includes('id="cfgDeepseek"') && !html.includes('id="cfgGemini"') && !html.includes('id="apiKeyList"'), '设置里仍堆 API 密钥输入');
+assert.ok(html.includes('dialog input[type=radio],dialog input[type=checkbox]{width:16px'), '更新弹窗单选框仍会被撑满');
+assert.ok(!html.includes("homeCard('group','new','新建群聊'"), '群聊总览仍重复新建卡');
+const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js'), 'utf8');
+assert.ok(preloadSrc.includes('deleteAccountData') && mainSrc.includes("ipcMain.handle('delete-account-data'"), '删账号分区 IPC 未接通');
+assert.ok(mainSrc.includes('clearStorageData') && mainSrc.includes('persist:${toolId}::${account}'), '删账号未清对应 partition');
+assert.ok(html.includes('会连带删除这个账号的数据'), '删账号未提示连带删数据');
 
 console.log('v0.6 单元验证全部通过');
