@@ -98,7 +98,8 @@
   function findMentionedMembers(members, text) {
     var raw = String(text || '');
     return (members || []).map(normalizeMember).filter(function (m) {
-      var names = [memberDisplayName(m), m.name, m.tool].filter(Boolean);
+      // 设了群内名就只认群内名，避免同一模型在不同群里 @ 串人；没设才认模型名/短名
+      var names = m.displayName ? [m.displayName] : [m.name, m.tool].filter(Boolean);
       names.slice().forEach(function(n){String(n).split(/[·/]/).forEach(function(part){part=part.trim();if(part&&names.indexOf(part)<0)names.push(part);});});
       return names.some(function (n) {
         return new RegExp('@\\s*' + n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'i').test(raw);
@@ -394,9 +395,10 @@
     input=input||{};
     var out=[];
     (input.solo||[]).forEach(function(s){
-      out.push({id:'solo:'+s.tool+'::'+s.account,kind:'solo',tag:'对话',tool:s.tool,account:s.account,
-        title:s.title||s.account,preview:sessionPreview(s.messages),updatedAt:Number(s.updatedAt||0),
-        messageCount:(s.messages||[]).length});
+      out.push({id:s.id?('solo:'+s.id):('solo:'+s.tool+'::'+s.account),kind:'solo',tag:'对话',
+        sessionId:s.id||'',tool:s.tool,account:s.account,modelId:s.modelId||((s.tool||'')+'::'+(s.account||'')),
+        title:s.title||s.alias||s.account,alias:s.alias||'',preview:sessionPreview(s.messages),
+        updatedAt:Number(s.updatedAt||0),messageCount:(s.messages||[]).length});
     });
     (input.groups||[]).forEach(function(g){
       var topics=(input.topics||[]).filter(function(t){return t.groupId===g.id;});
@@ -440,14 +442,34 @@
     }
     return normalizeSkill({name:name,desc:desc,prompt:body,scope:'all',agents:[]});
   }
+  // ---- v0.8.1 模型实例：一个 key 一个模型，同类新增自动编号 ----
+  function nextModelInstanceName(baseName, existingNames) {
+    var base = String(baseName || '模型').trim() || '模型';
+    var used = {};
+    (existingNames || []).forEach(function (n) { used[String(n || '').trim().toLowerCase()] = 1; });
+    if (!used[base.toLowerCase()]) return base;
+    for (var i = 1; i < 1000; i++) {
+      var candidate = base + '-' + String(i).padStart(2, '0');
+      if (!used[candidate.toLowerCase()]) return candidate;
+    }
+    return base + '-' + Date.now();
+  }
+  function findDuplicateModelKey(instances, key, excludeId) {
+    var wanted = String(key || '').trim();
+    if (!wanted) return null;
+    return (instances || []).find(function (x) {
+      return x && String(x.id || '') !== String(excludeId || '') &&
+        String(x.key || '').trim() === wanted;
+    }) || null;
+  }
   var I18N = {
-    zh: { home:'首页', homeSub:'总览 · 点卡直达', tools:'工具 · 单干', toolsSub:'智能体与账号', groups:'群聊 · 协作', groupsSub:'多智能体协作',
-      addTool:'+ 添加工具', newGroup:'+ 新建群聊', settings:'设置', search:'搜索工具、账号、群、话题… Ctrl+K',
+    zh: { home:'首页', homeSub:'总览 · 点卡直达', tools:'本机', toolsSub:'本机软件启动', groups:'群聊 · 协作', groupsSub:'多智能体协作',
+      addTool:'+ 添加工具', newGroup:'+ 新建群聊', settings:'设置', search:'搜索模型、本机、群、话题… Ctrl+K',
       homeTitle:'首页', homeDesc:'工具、群聊、功能都在这里，点卡直达', addedTools:'已添加工具', collabGroups:'协作群聊', features:'可用功能',
       open:'打开', launch:'启动', enter:'进入', pick:'挑选', view:'查看', language:'界面语言', pinned:'钉到顶栏的功能',
       convSearch:'搜索本群对话…', mainAgent:'主智能体', groupNameIn:'群内名', localAccess:'本机版接入说明' },
-    en: { home:'Home', homeSub:'Overview · click a card', tools:'Tools · Solo', toolsSub:'Agents & accounts', groups:'Groups · Collaborate', groupsSub:'Multi-agent collaboration',
-      addTool:'+ Add tool', newGroup:'+ New group', settings:'Settings', search:'Search tools, accounts, groups, topics… Ctrl+K',
+    en: { home:'Home', homeSub:'Overview · click a card', tools:'Local', toolsSub:'Launch local apps', groups:'Groups · Collaborate', groupsSub:'Multi-agent collaboration',
+      addTool:'+ Add tool', newGroup:'+ New group', settings:'Settings', search:'Search models, local apps, groups, topics… Ctrl+K',
       homeTitle:'Home', homeDesc:'Tools, groups and features, one click away', addedTools:'Tools added', collabGroups:'Groups', features:'Features',
       open:'Open', launch:'Launch', enter:'Enter', pick:'Pick', view:'View', language:'Interface language', pinned:'Pin to top bar',
       convSearch:'Search this conversation…', mainAgent:'Main agent', groupNameIn:'Name in group', localAccess:'Local app access' }
@@ -470,6 +492,7 @@
     MODEL_PRESETS:MODEL_PRESETS, modelPreset:modelPreset, resolveModel:resolveModel, providerInstanceId:providerInstanceId,
     buildProviderRequest:buildProviderRequest, parseOpenAIStreamLine:parseOpenAIStreamLine, parseProviderResponse:parseProviderResponse,
     routeGroupTargets:routeGroupTargets, buildSessionList:buildSessionList, parseSkillImport:parseSkillImport,
+    nextModelInstanceName:nextModelInstanceName, findDuplicateModelKey:findDuplicateModelKey,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
