@@ -49,6 +49,15 @@ button:disabled{opacity:.5;cursor:default}
 webview{position:absolute;inset:0;width:100%;height:100%;display:none}
 webview.active{display:flex}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);background:transparent;font-size:15px;text-align:center;line-height:2}
+#toolDetail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;overflow:auto;background:transparent}
+#toolDetail.open{display:flex}
+.tdCard{width:min(560px,100%);border:1px solid var(--border);border-radius:14px;background:var(--panel);padding:28px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.tdHead{display:flex;gap:16px;align-items:center}.tdHead h2{margin:0;font-size:22px}.tdHead p{margin:6px 0 0;color:var(--muted);line-height:1.6;font-size:14px}
+.tdMeta{margin:22px 0;border-top:1px solid var(--border)}
+.tdRow{display:flex;gap:16px;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px}
+.tdRow b{width:88px;flex:none;color:var(--muted);font-weight:500}.tdRow span{min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.tdBtns{display:flex;gap:10px;flex-wrap:wrap}.tdBtns button{min-height:42px;padding:9px 20px}
+.tdNote{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.7}
 #right{width:350px;min-width:260px;border-left:1px solid var(--border);background:color-mix(in srgb,var(--bg2) 94%,transparent);display:none;flex-direction:column}
 #right.open{display:flex}
 #right h2{font-size:14px;margin:14px 14px 4px}
@@ -313,6 +322,19 @@ dialog h3{margin-top:0}
 #webSearchBox .wsHint{color:var(--muted);font-size:13px;padding:10px;line-height:1.7}
 .catalogCard .host{color:var(--focus);font-size:12px;word-break:break-all}
 button.danger{color:#f87171;border-color:color-mix(in srgb,#ef4444 45%,transparent)}
+/* ===== v0.6.6 弹窗右上角 X（标题栏固定，不随内容滚动） ===== */
+dialog::backdrop{background:rgba(2,6,23,.55)}
+dialog.dlgEnhanced{padding:0;overflow:hidden}
+dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
+.dlgHead{flex:none;display:flex;align-items:center;gap:12px;padding:12px 14px 10px 20px;border-bottom:1px solid var(--border);background:var(--bg2)}
+.dlgHead h3{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlgClose{flex:none;width:36px;height:36px;padding:0;font-size:16px;line-height:1;border-radius:8px;background:transparent;color:var(--muted)}
+.dlgClose:hover{color:var(--text);background:var(--panel2)}
+.dlgBody{flex:1;min-height:0;overflow:auto;padding:14px 20px 20px}
+#unsavedDlg{width:min(420px,94vw)}
+.unsavedText{font-size:14px;line-height:1.8;margin:4px 0 6px}
+.unsavedBtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+@media (max-width:720px){.dlgHead{padding-left:14px}.dlgBody{padding:12px 14px 16px}}
 @media (max-width:560px){
   #side{width:56px!important;min-width:56px}
   #curAcct{display:none}
@@ -345,7 +367,7 @@ button.danger{color:#f87171;border-color:color-mix(in srgb,#ef4444 45%,transpare
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.4</b></div>
+  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.6</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -355,7 +377,7 @@ button.danger{color:#f87171;border-color:color-mix(in srgb,#ef4444 45%,transpare
     <button id="btnRightToggle" title="显示/隐藏右栏">右栏</button>
     <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
   </div>
-<div id="views"><div id="viewLoading"><div class="vlBox"><div class="spinner" id="vlSpinner"></div><div class="vlTitle" id="vlTitle">正在加载…</div><div class="vlHint" id="vlHint"></div><div class="vlBtns"><button id="vlRetry">重试</button><button id="vlExt">浏览器打开</button></div></div></div><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div></div>
+<div id="views"><div id="viewLoading"><div class="vlBox"><div class="spinner" id="vlSpinner"></div><div class="vlTitle" id="vlTitle">正在加载…</div><div class="vlHint" id="vlHint"></div><div class="vlBtns"><button id="vlRetry">重试</button><button id="vlExt">浏览器打开</button></div></div></div><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div><div id="toolDetail"></div></div>
   <div id="home"></div>
   <div id="cliView">
     <h2 id="cliTitle" style="margin:0;font-size:16px">CLI 智能体</h2>
@@ -658,7 +680,7 @@ function openTool(t,acct){
   $('group').classList.remove('open'); $('browser').classList.remove('open'); $('pcAgent').classList.remove('open'); views.style.display='block';
   current={tool:t.id,acct};
   $('curTool').textContent=t.name; $('curAcct').textContent='· '+acct;
-  if(t.localOnly){ views.querySelectorAll('webview').forEach(v=>v.classList.remove('active')); renderTools(); if(window.setContext)setContext('tool'); launchLocal(t); return; }
+  if(t.localOnly){ views.querySelectorAll('webview').forEach(v=>v.classList.remove('active')); const empty=$('empty'); empty.style.display='flex'; empty.textContent=t.name+' 是本机版工具，点左侧「启动本机版」按钮才会启动。'; renderTools(); if(window.setContext)setContext('tool'); return; }
   $('empty').style.display='none';
   const key=t.id+'::'+acct;
   let wv=views.querySelector(`webview[data-key="${key}"]`);
@@ -734,7 +756,7 @@ $('btnNewAssistant').onclick=()=>{
   $('asstName').value=''; $('asstPrompt').value=''; $('assistantDlg').showModal();
 };
 $('asstCancel').onclick=()=>$('assistantDlg').close();
-$('asstSave').onclick=()=>{
+function saveAssistantForm(){
   const name=$('asstName').value.trim()||'自定义助手', prompt=$('asstPrompt').value;
   const builtin=BUILTIN_ASSISTANTS.find(a=>a.id===editingAssistantId);
   if(builtin){ builtin.name=name; builtin.prompt=prompt; renderAssistants(builtin.id); }
@@ -746,7 +768,9 @@ $('asstSave').onclick=()=>{
     renderAssistants(a.id);
   }
   $('assistantDlg').close();
-};
+  return true;
+}
+$('asstSave').onclick=()=>saveAssistantForm();
 
 // ---------- 话题（localStorage 持久化） ----------
 let topics=JSON.parse(localStorage.getItem('topics')||'[]');
@@ -1029,7 +1053,7 @@ $('btnSettings').onclick=async()=>{
   dlg.showModal();
 };
 $('cfgCancel').onclick=()=>dlg.close();
-$('cfgSave').onclick=async()=>{
+async function saveSettingsForm(showAlert){
   const customServices=[...document.querySelectorAll('#svcList .svc')].map(d=>({
     name:d.querySelector('.svcName').value.trim(),
     baseUrl:d.querySelector('.svcBase').value.trim(),
@@ -1041,8 +1065,10 @@ $('cfgSave').onclick=async()=>{
     customServices:customServices,
     apps:{workbuddy:$('cfgWorkbuddy').value.trim(),dsh:$('cfgDsh').value.trim(),antigravity:$('cfgAntigravity').value.trim()}
   });
-  dlg.close(); alert('已保存（只存在本机）'); refreshBannerAndMentions();
-};
+  dlg.close(); if(showAlert!==false)alert('已保存（只存在本机）'); refreshBannerAndMentions();
+  return true;
+}
+$('cfgSave').onclick=()=>saveSettingsForm(true);
 
 // ---------- 分栏拖动 ----------
 function drag(splitId,targetId,min,max,fromRight){
@@ -2004,9 +2030,12 @@ return accounts[t.id];
 }
 // 内嵌页真实状态（按账号分区）：idle 未打开 / loading 加载中 / open 页面已打开 / login 待登录 / error 加载失败
 var webStates={};
+var clientStates={}; // idle 未启动 / launched 本次已启动 / error 启动失败（只由明确点启动按钮改变）
 function webStateKey(t,acct){return t.id+'::'+acct;}
 function toolStatus(t){
-if(t.type==='client') return {text:lang==='en'?'Client · not launched':'客户端 · 未启动', grey:true, state:'idle'};
+if(t.type==='client'||t.localOnly){var cs=clientStates[t.id]||'idle';
+return {text:cs==='launched'?(lang==='en'?'Client · launched this session':'客户端 · 本次已启动'):cs==='error'?(lang==='en'?'Client · launch failed':'客户端 · 启动失败'):(lang==='en'?'Client · not launched':'客户端 · 未启动'),
+grey:cs==='idle', state:cs==='launched'?'open':cs==='error'?'error':'idle'};}
 if(t.type==='cli') return {text:'CLI · '+(t.cliCommand||''), grey:false, state:'open'};
 var states=acctList(t).map(function(a){var st=webStates[webStateKey(t,a)];return st?st.state:'idle';});
 var agg=WB.aggregateWebState(states);
@@ -2260,7 +2289,7 @@ lang==='en'?'Manage all →':'管理全部 →', function(){ openAddTool();});
 TOOLS.forEach(function(t){
 var st=toolStatus(t);
 tg.appendChild(homeCard(t.id,acctList(t)[0],t.name,t.desc||'',st.text,st.grey,
-t.type==='client'?T('launch'):T('open'), function(){ openTool(t,acctList(t)[0]);}, st.state));
+(t.type==='client'||t.localOnly)?T('view'):T('open'), function(){ openTool(t,acctList(t)[0]);}, st.state));
 });
 tg.appendChild(homeCard('group','add',lang==='en'?'Add tool':'添加工具',
 lang==='en'?'Domestic / global catalog · custom':'国内 / 国外目录 · 自定义添加',
@@ -2298,10 +2327,52 @@ var picked=await window.workbench.pickAppPath(t.id);
 if(picked.ok) r=await window.workbench.launchPath(picked.path);
 }
 }
-var empty=$('empty'); views.style.display='block'; empty.style.display='flex';
-empty.textContent=r.ok?('已启动 '+t.name+' 本机版，在它自己的窗口里用；工作台保持打开方便切换。')
-:('还没启动 '+t.name+'：自动查找没找到时，点「自动查找」或在设置里指定 exe 路径。');
+clientStates[t.id]=r.ok?'launched':'error';
+renderTools(); if(scene==='home')renderHome();
+if(current&&current.tool===t.id&&(t.type==='client'||t.localOnly))renderToolDetail(t,current.acct);
 return r;
+}
+function renderToolDetail(t,acct){
+var box=$('toolDetail'); if(!box)return;
+box.innerHTML='';
+var st=toolStatus(t);
+var card=document.createElement('div'); card.className='tdCard';
+var head=document.createElement('div'); head.className='tdHead';
+head.appendChild(avatarEl(t.id,acct,t.icon||t.name));
+var ht=document.createElement('div');
+var h2=document.createElement('h2'); h2.textContent=t.name; ht.appendChild(h2);
+var desc=document.createElement('p'); desc.textContent=t.desc||'本机版工具，在它自己的窗口里使用。'; ht.appendChild(desc);
+head.appendChild(ht); card.appendChild(head);
+var meta=document.createElement('div'); meta.className='tdMeta';
+[['类型','客户端 / 本机版'],['当前账号',acct||'本机版'],['全部账号',acctList(t).join('、')],['状态',st.text],['安装路径','读取中…']].forEach(function(x){
+var row=document.createElement('div'); row.className='tdRow';
+var b=document.createElement('b'); b.textContent=x[0];
+var sp=document.createElement('span'); sp.textContent=x[1]; if(x[0]==='安装路径')sp.id='tdPath';
+row.appendChild(b); row.appendChild(sp); meta.appendChild(row);
+});
+card.appendChild(meta);
+var btns=document.createElement('div'); btns.className='tdBtns';
+var launch=document.createElement('button'); launch.className='primary'; launch.textContent='启动本机版';
+launch.onclick=function(){launch.disabled=true;launch.textContent='启动中…';launchClient(t);};
+btns.appendChild(launch);
+var find=document.createElement('button'); find.textContent='自动查找';
+find.onclick=function(){findClient(t,true).then(function(){if(current&&current.tool===t.id)renderToolDetail(t,acct);});};
+btns.appendChild(find);
+var pick=document.createElement('button'); pick.textContent='选路径';
+pick.onclick=async function(){var r=await window.workbench.pickAppPath(t.id);if(r&&r.ok&&current&&current.tool===t.id)renderToolDetail(t,acct);};
+btns.appendChild(pick);
+card.appendChild(btns);
+var note=document.createElement('div'); note.className='tdNote';
+note.textContent='只是选中不会启动第三方软件；只有点「启动本机版」才会打开。群聊里 @ 本机版成员也不会自动启动，需手动聊。';
+card.appendChild(note);
+box.appendChild(card); box.classList.add('open');
+if(window.workbench&&window.workbench.getConfig){
+window.workbench.getConfig().then(function(cfg){
+var el=$('tdPath'); if(!el||!current||current.tool!==t.id)return;
+var configured=(cfg.apps&&cfg.apps[t.id])||t.path||'';
+el.textContent=configured||'未指定（启动时自动查找，找不到再手动选 exe）';
+}).catch(function(){var el=$('tdPath');if(el)el.textContent='未指定';});
+}
 }
 function openTool(t,acct){
 document.body.dataset.nav='tools'; hideMainViews();
@@ -2309,6 +2380,7 @@ current={tool:t.id,acct:acct};
 $('curTool').textContent=t.name; $('curAcct').textContent='· '+acct;
 $('viewLoading').classList.remove('show');
 if(t.type==='cli'){
+$('toolDetail').classList.remove('open');
 $('cliView').classList.add('open');
 $('cliTitle').textContent=t.name+' · '+acct+'（CLI）';
 $('cliHint').textContent='命令：'+(t.cliCommand||'未填')+'。输入经 stdin 发给本机进程；也可把该工具拉进群聊 @ 它，回复贴回群里。';
@@ -2318,11 +2390,15 @@ return;
 }
 views.style.display='block';
 if(t.type==='client' || t.localOnly){
+// 只选中看详情，绝不自动启动第三方软件；启动只走详情页/左栏的明确按钮
 views.querySelectorAll('webview').forEach(function(v){v.classList.remove('active')});
+$('empty').style.display='none';
+renderToolDetail(t,acct);
 setScene('tool'); renderTools(); renderGroupList();
 if(window.setContext)setContext('tool');
-launchClient(t); return;
+return;
 }
+$('toolDetail').classList.remove('open');
 $('empty').style.display='none';
 var key=t.id+'::'+acct;
 var wv=views.querySelector('webview[data-key="'+key+'"]');
@@ -2389,7 +2465,7 @@ var pid=memberProviderId(m);
 if(pid&&list.some(function(p){return p.id===pid})) return {can:true,text:'可自动回复'};
 if(m.tool==='muse') return {can:false,text:'无公开 API，不能自动回复'};
 var t=toolById(m.tool);
-if(t&&t.type==='client') return {can:false,text:'客户端版，启动窗口手动聊'};
+if(t&&(t.type==='client'||t.localOnly)) return {can:false,text:'客户端版，@ 不自动启动，去工具页点启动后手动聊'};
 if(t&&t.type==='cli') return {can:false,text:'CLI 未填命令'};
 return {can:false,text:'没填密钥，去设置填'};
 }
@@ -2640,7 +2716,7 @@ $('ngName').value=''; $('ngProjectDir').value='';
 await buildMemberRows($('ngMembers'),[]);
 $('newGroupDlg').showModal();
 };
-$('ngCreate').onclick=function(){
+function createGroupFromForm(){
 var name=$('ngName').value.trim()||('新'+GROUP_MODES[ngMode]);
 var members=collectMemberRows($('ngMembers'));
 var g=normalizeGroup({id:'grp'+Date.now(),name:name,mode:ngMode,members:members,
@@ -2648,7 +2724,9 @@ projectDir:ngMode==='project'?$('ngProjectDir').value.trim():'',tasks:[]});
 groups.push(g); curGroupId=g.id; saveGroups();
 $('newGroupDlg').close();
 newTopic(); openGroup(g.id);
-};
+return true;
+}
+$('ngCreate').onclick=function(){createGroupFromForm();};
 // 成员设置（改群内名/主智能体/增减成员）
 var memberDlg=document.createElement('dialog'); memberDlg.id='memberDlg';
 memberDlg.innerHTML='<h3>成员设置</h3><div style="color:var(--muted);font-size:12px;line-height:1.7">勾选成员、填群内名（每群可不同）、选一个主智能体牵头汇总。没填密钥也能拉，状态会标注。</div><div id="memberRows"></div>'
@@ -2660,12 +2738,14 @@ await buildMemberRows($('memberRows'),g.members);
 memberDlg.showModal();
 };
 memberDlg.querySelector('#memberCancel').onclick=function(){memberDlg.close();};
-memberDlg.querySelector('#memberSave').onclick=function(){
-var g=curGroup(); if(!g)return;
+function saveMemberForm(){
+var g=curGroup(); if(!g)return false;
 g.members=collectMemberRows($('memberRows'));
 saveGroups(); memberDlg.close();
 openGroup(g.id);
-};
+return true;
+}
+memberDlg.querySelector('#memberSave').onclick=function(){saveMemberForm();};
 // 群数据规范化带成员字段
 var _normalizeGroup=normalizeGroup;
 normalizeGroup=function(g){
@@ -2810,22 +2890,29 @@ addToolDlg.querySelectorAll('.regionTabs button').forEach(function(x){x.classLis
 renderCatalog();
 };
 });
-$('ctCancel').onclick=function(){addToolDlg.close();};
-$('ctAdd').onclick=function(){
+$('ctCancel').onclick=function(){ if(window.__requestDlgClose)window.__requestDlgClose(addToolDlg); else addToolDlg.close(); };
+function resetCustomToolForm(){
+$('ctName').value=''; $('ctType').value='web'; $('ctTarget').value='';
+$('ctIcon').value=''; $('ctColor').value='#0369a1';
+}
+function addCustomToolFromForm(showAlert){
 var type=$('ctType').value, target=$('ctTarget').value.trim();
 var tool=WB.normalizeCustomTool({name:$('ctName').value,type:type,
 url:type==='web'?target:'',cliCommand:type==='cli'?target:'',path:type==='client'?target:'',
 icon:$('ctIcon').value.trim(),color:$('ctColor').value});
-if(!tool){alert('先填工具名字');return;}
-if(type==='web'&&!tool.url){alert('网页工具要填网址');return;}
-if(type==='cli'&&!tool.cliCommand){alert('CLI 工具要填命令');return;}
-if(TOOLS.some(function(t){return t.id===tool.id})){alert('已有同名工具，换个名字');return;}
+if(!tool){alert('先填工具名字');return false;}
+if(type==='web'&&!tool.url){alert('网页工具要填网址');return false;}
+if(type==='cli'&&!tool.cliCommand){alert('CLI 工具要填命令');return false;}
+if(TOOLS.some(function(t){return t.id===tool.id})){alert('已有同名工具，换个名字');return false;}
 var existCt=customTools.find(function(t){return t.id===tool.id;});
 if(existCt){Object.assign(existCt,tool);saveCustomTools();restoreTool(existCt);}
 else{customTools.push(tool); saveCustomTools(); restoreTool(tool);}
 renderCatalog(); renderTools(); renderHome();
-alert('已添加「'+tool.name+'」，可多账号、可拉进群聊。');
-};
+resetCustomToolForm();
+if(showAlert!==false)alert('已添加「'+tool.name+'」，可多账号、可拉进群聊。');
+return true;
+}
+$('ctAdd').onclick=function(){addCustomToolFromForm(true);};
 // ---------- 设置：语言 / 钉顶栏 / 自动查找 ----------
 $('cfgLang').onchange=function(){
 lang=WB.normalizeLang($('cfgLang').value);
@@ -2849,6 +2936,7 @@ if(r.ok){
 $('findAppStatus').textContent='已找到并保存：'+r.path+'（'+r.source+'）';
 var input={workbuddy:$('cfgWorkbuddy'),dsh:$('cfgDsh'),antigravity:$('cfgAntigravity')}[btn.dataset.findapp];
 if(input)input.value=r.path;
+if(window.__dlgBaselineSet)window.__dlgBaselineSet($('settings'),{workbuddy:3,dsh:4,antigravity:5}[btn.dataset.findapp],r.path.trim());
 }else{
 $('findAppStatus').textContent='没找到：'+r.error+'。点工具卡「选路径」或在上方手动填 exe 路径。';
 }
@@ -2880,6 +2968,160 @@ applyLang();
 openHome();
 window.__wbTest=Object.assign(window.__wbTest||{},{core:WB,searchMessages:WB.searchMessages,
 filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.normalizeLang});
+</script>
+
+<script>
+// ================= v0.6.6 弹窗统一关闭：右上角 X / 点遮罩 / Esc，未保存先问 =================
+// 即时生效的项（语言、钉顶栏、主题、强调色、背景、目录添加/取消添加、联网搜索）不进快照，不算未保存。
+(function(){
+function val(id){var el=$(id);return el?String(el.value||'').trim():'';}
+function memberRowsSnapshot(boxId){
+  var box=$(boxId); if(!box)return [];
+  return [].slice.call(box.querySelectorAll('.ngMemberRow')).map(function(r){
+    var cb=r.querySelector('input[type=checkbox]');
+    var dn=r.querySelector('.ngDisplayName');
+    var radio=r.querySelector('.ngMainRadio');
+    return [cb?cb.dataset.tool+'/'+cb.dataset.account:'',cb&&cb.checked?1:0,
+      dn?dn.value.trim():'',radio&&radio.checked?1:0];
+  });
+}
+var CONFIGS={
+  settings:{
+    snapshot:function(){
+      var svc=[].slice.call(document.querySelectorAll('#svcList .svc')).map(function(d){
+        return [d.querySelector('.svcName').value.trim(),d.querySelector('.svcBase').value.trim(),
+          d.querySelector('.svcKey').value.trim(),d.querySelector('.svcModel').value.trim()];
+      }).filter(function(r){return r.some(function(x){return x;});});
+      return [val('cfgDeepseek'),val('cfgGemini'),svc,
+        val('cfgWorkbuddy'),val('cfgDsh'),val('cfgAntigravity')];
+    },
+    save:function(){return saveSettingsForm(false);}
+  },
+  newGroupDlg:{
+    snapshot:function(){
+      return [val('ngName'),ngMode,val('ngProjectDir'),memberRowsSnapshot('ngMembers')];
+    },
+    save:function(){return createGroupFromForm();}
+  },
+  assistantDlg:{
+    snapshot:function(){return [val('asstName'),$('asstPrompt').value];},
+    save:function(){return saveAssistantForm();}
+  },
+  memberDlg:{
+    snapshot:function(){return memberRowsSnapshot('memberRows');},
+    save:function(){return saveMemberForm();}
+  },
+  addToolDlg:{
+    // 只看自定义添加表单；目录添加/取消添加与联网搜索都是即时生效，不算未保存
+    snapshot:function(){
+      return [val('ctName'),$('ctType').value,val('ctTarget'),val('ctIcon'),$('ctColor').value];
+    },
+    baseline:function(){return ['','web','','','#0369a1'];},
+    save:function(){return addCustomToolFromForm(false);},
+    onDiscard:function(){resetCustomToolForm();}
+  },
+  searchDlg:{}
+};
+// 未保存提示弹窗（本身 X/遮罩/Esc = 取消，留在原弹窗）
+var unsavedDlg=document.createElement('dialog'); unsavedDlg.id='unsavedDlg';
+unsavedDlg.innerHTML='<h3>未保存的改动</h3>'
+  +'<div class="unsavedText">有未保存的改动，保存还是放弃？</div>'
+  +'<div class="unsavedBtns"><button id="unsavedCancel">取消</button>'
+  +'<button id="unsavedDiscard" class="danger">放弃改动</button>'
+  +'<button id="unsavedSave" class="primary">保存并关闭</button></div>';
+document.body.appendChild(unsavedDlg);
+var pending=null;
+function closeUnsaved(){ if(unsavedDlg.open)unsavedDlg.close(); pending=null; }
+unsavedDlg.querySelector('#unsavedCancel').onclick=closeUnsaved;
+unsavedDlg.querySelector('#unsavedDiscard').onclick=function(){
+  var p=pending; closeUnsaved(); if(!p)return;
+  if(p.cfg.onDiscard)p.cfg.onDiscard();
+  p.dlg._dlgBaseline=null;
+  if(p.dlg.open)p.dlg.close();
+};
+unsavedDlg.querySelector('#unsavedSave').onclick=async function(){
+  var p=pending; if(!p)return;
+  var btns=unsavedDlg.querySelectorAll('button');
+  btns.forEach(function(b){b.disabled=true;});
+  var ok=false;
+  try{ ok=await p.cfg.save(); }catch(e){ ok=false; alert('保存失败：'+(e&&e.message?e.message:e)); }
+  btns.forEach(function(b){b.disabled=false;});
+  closeUnsaved();
+  if(ok!==false&&p.dlg.open)p.dlg.close(); // 保存函数多已自行关闭；添加工具保存后不关，这里补关
+  if(ok!==false)p.dlg._dlgBaseline=null;
+};
+function isDirty(dlg,cfg){
+  if(!cfg.snapshot||dlg._dlgBaseline==null)return false;
+  try{ return JSON.stringify(cfg.snapshot())!==dlg._dlgBaseline; }catch(e){ return false; }
+}
+function requestClose(dlg){
+  var cfg=CONFIGS[dlg.id]||{};
+  if(!dlg.open)return;
+  if(isDirty(dlg,cfg)){
+    pending={dlg:dlg,cfg:cfg};
+    if(!unsavedDlg.open)unsavedDlg.showModal();
+    return;
+  }
+  dlg._dlgBaseline=null;
+  dlg.close();
+}
+window.__requestDlgClose=requestClose;
+// 即时保存的单个字段（如自动查找填入的路径）单独更新基线，不洗白其他未保存编辑
+window.__dlgBaselineSet=function(dlg,index,value){
+  if(!dlg||dlg._dlgBaseline==null||index==null)return;
+  try{var arr=JSON.parse(dlg._dlgBaseline);arr[index]=value;dlg._dlgBaseline=JSON.stringify(arr);}catch(e){}
+};
+function enhance(dlg,isUnsaved){
+  if(!dlg||dlg.classList.contains('dlgEnhanced'))return;
+  var cfg=isUnsaved?{}:(CONFIGS[dlg.id]||{});
+  // 标题进固定标题栏，X 在右上角；其余内容进可滚动区，滚动时 X 不消失
+  var head=document.createElement('div'); head.className='dlgHead';
+  var title=dlg.querySelector(':scope > h3');
+  if(title)head.appendChild(title);
+  else{var h=document.createElement('h3');head.appendChild(h);}
+  var x=document.createElement('button');
+  x.type='button'; x.className='dlgClose'; x.textContent='✕';
+  x.title='关闭'; x.setAttribute('aria-label','关闭');
+  x.onclick=function(){ if(isUnsaved)closeUnsaved(); else requestClose(dlg); };
+  head.appendChild(x);
+  var body=document.createElement('div'); body.className='dlgBody';
+  while(dlg.firstChild)body.appendChild(dlg.firstChild);
+  dlg.appendChild(head); dlg.appendChild(body);
+  dlg.classList.add('dlgEnhanced');
+  // 打开时拍快照（各打开入口都先填好表单再 showModal）
+  var origShow=dlg.showModal.bind(dlg);
+  dlg.showModal=function(){
+    origShow();
+    body.scrollTop=0;
+    if(cfg.snapshot){
+      try{ dlg._dlgBaseline=JSON.stringify(cfg.baseline?cfg.baseline():cfg.snapshot()); }
+      catch(e){ dlg._dlgBaseline=null; }
+    }
+  };
+  // Esc：拦下原生直接关闭，走统一入口
+  dlg.addEventListener('cancel',function(e){
+    e.preventDefault();
+    if(isUnsaved)closeUnsaved(); else requestClose(dlg);
+  });
+  // 点遮罩关闭：按下和松开都在遮罩上才算（防选文字拖出弹窗误关）
+  function onBackdrop(e){
+    if(e.target!==dlg)return false;
+    var r=dlg.getBoundingClientRect();
+    return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  }
+  var downOnBackdrop=false;
+  dlg.addEventListener('mousedown',function(e){ downOnBackdrop=onBackdrop(e); });
+  dlg.addEventListener('click',function(e){
+    if(downOnBackdrop&&onBackdrop(e)){
+      if(isUnsaved)closeUnsaved(); else requestClose(dlg);
+    }
+    downOnBackdrop=false;
+  });
+}
+['settings','newGroupDlg','searchDlg','assistantDlg','memberDlg','addToolDlg']
+  .forEach(function(id){ enhance($(id),false); });
+enhance(unsavedDlg,true);
+})();
 </script>
 
 </body></html>
