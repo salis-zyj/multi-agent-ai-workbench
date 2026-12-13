@@ -151,6 +151,7 @@ app.on('session-created', (ses) => { ses.setUserAgent(CHROME_UA); });
 app.whenReady().then(() => {
   session.defaultSession.setUserAgent(CHROME_UA);
   createWindow();
+  setTimeout(() => { checkForUpdates('auto'); }, 8000); // 启动后延迟自动检查一次
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
@@ -686,4 +687,95 @@ ipcMain.handle('pc-agent-exec', async (_e, req) => {
   } catch (e) {
     return { ok: false, error: e.message };
   }
+});
+
+// ---------- v0.7.0 自动更新（electron-updater + GitHub Releases） ----------
+// 发版资产必须含 latest.yml 与 *.blockmap（见 .github/workflows/build-windows.yml），
+// 否则旧版检查不到新版。未签名包更新时 Windows 可能弹 SmartScreen，界面给手动下载兜底。
+const UPDATE_FALLBACK_URL = 'https://github.com/salis-zyj/multi-agent-ai-workbench/releases/latest';
+let autoUpdater = null;
+try { ({ autoUpdater } = require('electron-updater')); } catch { autoUpdater = null; }
+let updateState = { status: 'idle', currentVersion: app.getVersion(), packaged: app.isPackaged, fallbackUrl: UPDATE_FALLBACK_URL };
+function sendUpdateState() {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send('update-event', updateState);
+  }
+  return updateState;
+}
+function setUpdateState(patch) {
+  updateState = { ...updateState, ...patch, currentVersion: app.getVersion(), packaged: app.isPackaged, fallbackUrl: UPDATE_FALLBACK_URL };
+  return sendUpdateState();
+}
+function notesToText(notes) {
+  if (!notes) return '';
+  if (Array.isArray(notes)) {
+    return notes.map((n) => {
+      if (typeof n === 'string') return n;
+      return ((n.version ? 'v' + n.version + '\n' : '') + (n.note || '')).trim();
+    }).filter(Boolean).join('\n\n');
+  }
+  return String(notes);
+}
+function updateInfo(info) {
+  info = info || {};
+  return {
+    version: info.version || '',
+    releaseName: info.releaseName || '',
+    releaseNotes: notesToText(info.releaseNotes).slice(0, 20000),
+    releaseDate: info.releaseDate || ''
+  };
+}
+if (autoUpdater) {
+  autoUpdater.autoDownload = false; // 先给用户看更新内容，同意才下载
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.on('checking-for-update', () => setUpdateState({ status: 'checking', error: '' }));
+  autoUpdater.on('update-available', (info) => setUpdateState({ status: 'available', ...updateInfo(info), error: '' }));
+  autoUpdater.on('update-not-available', (info) => setUpdateState({ status: 'not-available', ...updateInfo(info), error: '' }));
+  autoUpdater.on('download-progress', (p) => setUpdateState({
+    status: 'downloading',
+    percent: Math.round((p && p.percent) || 0),
+    transferred: (p && p.transferred) || 0,
+    total: (p && p.total) || 0,
+    bytesPerSecond: (p && p.bytesPerSecond) || 0
+  }));
+  autoUpdater.on('update-downloaded', (info) => setUpdateState({ status: 'downloaded', percent: 100, ...updateInfo(info), error: '' }));
+  autoUpdater.on('error', (err) => setUpdateState({
+    status: 'error',
+    error: '更新失败：' + ((err && err.message) || err || '未知错误') +
+      '。可点「手动下载」去 GitHub Releases 下最新安装包覆盖安装（数据不丢）。'
+  }));
+}
+async function checkForUpdates(source) {
+  if (!autoUpdater) return setUpdateState({ status: 'error', source, error: '更新组件未加载，可点「手动下载」去 GitHub Releases 下最新安装包。' });
+  if (!app.isPackaged) {
+    if (source === 'auto') return updateState; // 开发模式启动自动检查静默跳过
+    return setUpdateState({ status: 'error', source, error: '开发模式不能自动更新，安装正式版后可用；也可手动下载最新安装包。' });
+  }
+  if (updateState.status === 'checking' || updateState.status === 'downloading') return updateState;
+  setUpdateState({ source: source || 'manual' });
+  try { await autoUpdater.checkForUpdates(); }
+  catch (e) { setUpdateState({ status: 'error', error: '检查更新失败：' + ((e && e.message) || e) + '。可点「手动下载」去 GitHub Releases。' }); }
+  return updateState;
+}
+ipcMain.handle('update-get-state', () => updateState);
+ipcMain.handle('update-check', () => checkForUpdates('manual'));
+ipcMain.handle('update-download', async () => {
+  if (!autoUpdater || !app.isPackaged) return setUpdateState({ status: 'error', error: '当前环境不能自动下载更新，可点「手动下载」。' });
+  if (updateState.status !== 'available' && updateState.status !== 'error') return updateState;
+  try {
+    setUpdateState({ status: 'downloading', percent: 0, error: '' });
+    await autoUpdater.downloadUpdate();
+  } catch (e) {
+    setUpdateState({ status: 'error', error: '下载更新失败：' + ((e && e.message) || e) + '。可点「手动下载」去 GitHub Releases。' });
+  }
+  return updateState;
+});
+ipcMain.handle('update-install', () => {
+  if (autoUpdater && updateState.status === 'downloaded') {
+    autoUpdater.quitAndInstall(false, true);
+    return { ok: true };
+  }
+  return { ok: false, error: '更新还没下载完' };
 });

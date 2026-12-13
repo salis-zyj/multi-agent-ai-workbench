@@ -219,8 +219,12 @@ dialog{width:min(580px,94vw);max-width:94vw;max-height:92dvh;padding:20px;overfl
 #addToolDlg{width:min(760px,94vw)!important}
 dialog h3{margin-top:0}
 .modeCard{min-width:0;overflow-wrap:anywhere}
-.ngMemberRow{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(110px,150px) auto;column-gap:8px;row-gap:4px}
-.ngMemberRow>span{min-width:0;overflow-wrap:anywhere}
+#newGroupDlg,#memberDlg{width:min(680px,94vw)}
+.ngMemberRow{display:grid;grid-template-columns:auto auto minmax(150px,1fr) minmax(120px,160px) auto;column-gap:10px;row-gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+.ngMemberRow:last-child{border-bottom:none}
+.ngMemberName{min-width:0}
+.ngMemberName b{display:block;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.ngMemberName .st{display:block;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .ngMemberRow input[type=text]{width:100%;min-width:0}
 .ngMemberRow label{display:flex;align-items:center;gap:4px;white-space:nowrap;margin:0;color:var(--text)}
 .cardGrid{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
@@ -279,7 +283,7 @@ dialog h3{margin-top:0}
   .statBar{grid-template-columns:1fr}
   .modeCards{grid-template-columns:1fr}
   .catalogGrid{grid-template-columns:1fr}
-  .ngMemberRow{grid-template-columns:auto auto minmax(0,1fr) auto}
+  .ngMemberRow{grid-template-columns:auto auto minmax(120px,1fr) auto}
   .ngMemberRow input[type=text]{grid-column:3/5}
   #btnTheme{display:none}
   #convSearch{width:100px}
@@ -335,6 +339,24 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
 .unsavedText{font-size:14px;line-height:1.8;margin:4px 0 6px}
 .unsavedBtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
 @media (max-width:720px){.dlgHead{padding-left:14px}.dlgBody{padding:12px 14px 16px}}
+/* ===== v0.7.0 自动更新 / 更新日志 ===== */
+.updateBox{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0 4px;background:var(--panel)}
+.updateBox .uRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.updateBox .uVer{font-weight:700}
+#updateStatus{color:var(--muted);font-size:13px;line-height:1.7;margin-top:6px;overflow-wrap:anywhere}
+.updateNotes{max-height:220px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2)}
+.updateBarWrap{height:8px;border-radius:999px;background:var(--border);overflow:hidden;margin-top:8px;display:none}
+.updateBar{height:100%;width:0;background:var(--focus);transition:width .2s}
+#updateDlg{width:min(560px,94vw)}
+#updateDlgNotes{max-height:46dvh}
+#changelogDlg{width:min(620px,94vw)}
+.clItem{border-bottom:1px solid var(--border);padding:12px 0}
+.clItem:last-child{border-bottom:none}
+.clHead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clVer{font-weight:800;font-size:15px}
+.clCur{font-size:11px;color:var(--on-accent,#fff);background:var(--focus);border-radius:999px;padding:2px 8px}
+.clDate{color:var(--muted);font-size:12px}
+.clBody{font-size:13px;line-height:1.85;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
 @media (max-width:560px){
   #side{width:56px!important;min-width:56px}
   #curAcct{display:none}
@@ -367,7 +389,7 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.6</b></div>
+  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.7.0</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -470,6 +492,20 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
 
 <dialog id="settings">
   <h3>设置（密钥只存本机）</h3>
+  <h4 style="margin:4px 0 0">版本与更新</h4>
+  <div class="updateBox">
+    <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.7.0</span>
+      <button id="btnCheckUpdate">检查更新</button>
+      <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
+      <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
+      <button id="btnChangelog">更新日志</button>
+      <button id="btnManualDownload">手动下载</button>
+    </div>
+    <div id="updateStatus">启动后会自动检查一次；有新版本会先展示更新内容，你同意后才下载。</div>
+    <div class="updateBarWrap" id="updateBarWrap"><div class="updateBar" id="updateBar"></div></div>
+    <div class="updateNotes" id="updateNotes" style="display:none"></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">安装包暂未代码签名，更新安装时 Windows 可能弹 SmartScreen，点「更多信息 → 仍要运行」即可；自动更新失败时点「手动下载」覆盖安装，数据不丢。</div>
+  </div>
   <label>DeepSeek API 密钥</label><input id="cfgDeepseek" type="password">
   <label>Gemini API 密钥</label><input id="cfgGemini" type="password">
   <h4 style="margin:18px 0 0">OpenAI 兼容自定义服务</h4>
@@ -514,6 +550,26 @@ dialog.dlgEnhanced[open]{display:flex;flex-direction:column}
   <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px">头像：点左侧工具头像或群成员头像即可换图。外观与头像存本机，重启保留。</div>
   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
     <button id="cfgCancel">取消</button><button class="primary" id="cfgSave">保存</button>
+  </div>
+</dialog>
+
+<dialog id="updateDlg">
+  <h3 id="updateDlgTitle">发现新版本</h3>
+  <div id="updateDlgText" style="font-size:14px;line-height:1.8"></div>
+  <div class="updateNotes" id="updateDlgNotes" style="display:none"></div>
+  <div class="updateBarWrap" id="updateDlgBarWrap"><div class="updateBar" id="updateDlgBar"></div></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
+    <button id="updateDlgManual">手动下载</button>
+    <button id="updateDlgLater">稍后</button>
+    <button class="primary" id="updateDlgAction">立即更新</button>
+  </div>
+</dialog>
+
+<dialog id="changelogDlg">
+  <h3>更新日志</h3>
+  <div id="changelogList"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button id="changelogClose">关闭</button>
   </div>
 </dialog>
 
@@ -2686,9 +2742,11 @@ cb.dataset.tool=c.tool; cb.dataset.account=c.account; cb.dataset.name=c.name;
 cb.dataset.providerId=c.providerId||'';
 row.appendChild(cb);
 row.appendChild(avatarEl(c.tool,c.account,c.name,true));
-var label=document.createElement('span'); label.textContent=c.name+' · '+c.account; row.appendChild(label);
+var nameCell=document.createElement('div'); nameCell.className='ngMemberName';
+var label=document.createElement('b'); label.textContent=c.name+' · '+c.account; nameCell.appendChild(label);
 var st=document.createElement('span'); st.className='st';
-st.textContent='（'+memberStatus(c,list).text+'）'; row.appendChild(st);
+st.textContent=memberStatus(c,list).text; nameCell.appendChild(st);
+row.appendChild(nameCell);
 var dn=document.createElement('input'); dn.type='text'; dn.className='ngDisplayName';
 dn.placeholder=T('groupNameIn')+'（可空）'; dn.value=old?old.displayName:''; row.appendChild(dn);
 var mainLabel=document.createElement('label');
@@ -2971,6 +3029,133 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 </script>
 
 <script>
+// ================= v0.7.0 自动更新 + 更新日志 =================
+// 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
+// 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
+var APP_VERSION='0.7.0';
+var CHANGELOG=[
+ {version:'0.7.0',date:'2026-12-13',notes:'新增自动更新：设置页可检查更新，启动后也会自动检查一次；发现新版本先展示更新内容（可滚动查看），同意后直接下载、下载完提示重启安装，不用再单独下安装包。\n新增更新日志：设置页「更新日志」按版本倒序列出历次更新内容，当前版本有标注。\n修复建群/成员设置里成员行挤压变形：名称与状态合并为一列规整换行，群内名输入框不再挤压名称，弹窗加宽。'},
+ {version:'0.6.6',date:'2026-12-13',notes:'所有弹窗右上角统一加 ✕（标题栏固定，滚动时不消失），点 ✕、点遮罩、按 Esc 都能关。\n有未保存改动时先提示「保存并关闭 / 放弃改动 / 取消」；即时生效的项不算未保存。'},
+ {version:'0.6.5',date:'2026-12-13',notes:'防误启动：左栏/首页点击本机版工具只选中看详情，不再自动启动第三方软件；只有点「启动本机版」才启动。群聊 @ 本机版成员不自动启动。'},
+ {version:'0.6.4',date:'2026-12-13',notes:'已添加工具可取消添加（不删登录数据，重新添加恢复）；目录没有的工具可联网搜索官网添加。\n内嵌网页加载中提示、失败重试；状态点真实化（灰未打开/黄加载中/绿页面已打开/橙待登录/红失败）。\n左栏工具账号与群聊列表同时显示；打开默认最大化。'},
+ {version:'0.6.3',date:'2026-12-13',notes:'滚动条适配深/浅主题；窗口变窄自动收缩（右栏隐藏、左栏图标栏、卡片单列）。\n三大归集真切换；新建群聊弹窗自适应。'},
+ {version:'0.6.2',date:'2026-12-13',notes:'修复卸载脚本打包问题，八项优化正式出包：首页卡片墙、设置齿轮与顶栏场景化、群对话内搜索、建群自由选+主智能体+群内名、添加工具国内/国外目录、中英文切换、本机版自动找 exe、卸载残留清理。'},
+ {version:'0.6.0',date:'2026-12-13',notes:'首页+三大归集（首页/工具·单干/群聊·协作）、左下角版本号；群对话搜索高亮跳转；建群自由选成员、主智能体汇总、群内命名；添加工具目录与自定义工具；语言切换；CLI/客户端本机版接入说明与自动查找；卸载清理。'},
+ {version:'0.5.0',date:'2026-12-12',notes:'大升级：左栏统一导航、Ctrl+K 全局搜索、群聊三模式（项目群/任务群/自由群）、深浅主题与强调色、自定义背景图、智能体头像。'},
+ {version:'0.4.0',date:'2026-12-12',notes:'内置浏览器+浏览器智能体：多标签内嵌浏览器，模型按指令操作网页；最终动作（提交/发布/付款/删除等）一律先弹确认，密码框不自动填写。'},
+ {version:'0.3.0',date:'2026-12-12',notes:'话题与历史持久化、流式输出、Markdown 渲染、复制/导出、一问多答并排、助手预设、OpenAI 兼容自定义服务、附件进对话。'},
+ {version:'0.2.1',date:'2026-12-12',notes:'修复内嵌页登录弹窗分区隔离，多账号登录态不串号。'},
+ {version:'0.2.0',date:'2026-12-12',notes:'真能用版：内嵌 Muse/Gemini/DeepSeek 网页版、多账号独立分区、本机版点卡启动、群聊填 API 密钥真回复、右侧文件预览、分栏可拖。'}
+];
+(function(){
+var FALLBACK='https://github.com/salis-zyj/multi-agent-ai-workbench/releases/latest';
+var state={status:'idle',currentVersion:APP_VERSION};
+var promptedVersion='', downloadedPrompted=false;
+function stripNotes(t){
+  // Release 说明可能是 Markdown/HTML，只作纯文本展示
+  return String(t||'').replace(/<[^>]+>/g,'').replace(/\r\n/g,'\n').trim();
+}
+function notesText(st){
+  var n=stripNotes(st.releaseNotes);
+  if(n)return n;
+  var hit=CHANGELOG.find(function(c){return c.version===st.version;});
+  return hit?hit.notes:'（本次 Release 未填写更新说明，可点「手动下载」去 GitHub 查看。）';
+}
+function openManual(){ if(window.workbench&&window.workbench.openExternal)window.workbench.openExternal(state.fallbackUrl||FALLBACK); else window.open(FALLBACK,'_blank'); }
+function setBar(wrapId,barId,show,pct){
+  var w=$(wrapId),b=$(barId); if(!w||!b)return;
+  w.style.display=show?'block':'none'; b.style.width=(pct||0)+'%';
+}
+function render(st){
+  state=st||state;
+  var cur=state.currentVersion||APP_VERSION;
+  $('curVersion').textContent='v'+cur;
+  var status=$('updateStatus'), notes=$('updateNotes');
+  var btnCheck=$('btnCheckUpdate'), btnDl=$('btnDownloadUpdate'), btnInst=$('btnInstallUpdate');
+  btnDl.style.display='none'; btnInst.style.display='none';
+  btnCheck.disabled=(state.status==='checking'||state.status==='downloading');
+  setBar('updateBarWrap','updateBar',state.status==='downloading'||state.status==='downloaded',state.percent||0);
+  setBar('updateDlgBarWrap','updateDlgBar',state.status==='downloading'||state.status==='downloaded',state.percent||0);
+  if(state.status==='checking'){ status.textContent='正在检查更新…'; }
+  else if(state.status==='not-available'){ status.textContent='已是最新版本（v'+cur+'）。'; notes.style.display='none'; }
+  else if(state.status==='available'){
+    status.textContent='发现新版本 v'+state.version+'，先看更新内容，同意再点「立即更新」下载。';
+    notes.textContent=notesText(state); notes.style.display='block';
+    btnDl.style.display='';
+    if(!$('settings').open && promptedVersion!==state.version){
+      promptedVersion=state.version;
+      $('updateDlgTitle').textContent='发现新版本 v'+state.version;
+      $('updateDlgText').textContent='当前 v'+cur+' → 新版本 v'+state.version+'。更新内容如下，看完再决定是否更新：';
+      var dn=$('updateDlgNotes'); dn.textContent=notesText(state); dn.style.display='block';
+      $('updateDlgAction').textContent='立即更新'; $('updateDlgLater').textContent='稍后';
+      if(!$('updateDlg').open)$('updateDlg').showModal();
+    }
+  }
+  else if(state.status==='downloading'){
+    status.textContent='正在下载新版本 v'+(state.version||'')+'… '+(state.percent||0)+'%';
+    if($('updateDlg').open)$('updateDlgText').textContent='正在下载 v'+(state.version||'')+'… '+(state.percent||0)+'%，下完会提示重启安装。';
+  }
+  else if(state.status==='downloaded'){
+    status.textContent='新版本 v'+(state.version||'')+' 已下载好，点「重启并安装」完成更新（也可稍后退出软件时自动安装）。';
+    notes.textContent=notesText(state); notes.style.display='block';
+    btnInst.style.display='';
+    if(!$('settings').open && !downloadedPrompted){
+      downloadedPrompted=true;
+      $('updateDlgTitle').textContent='更新已下载好';
+      $('updateDlgText').textContent='v'+(state.version||'')+' 已下载完成，现在重启安装吗？更新内容：';
+      var dn2=$('updateDlgNotes'); dn2.textContent=notesText(state); dn2.style.display='block';
+      $('updateDlgAction').textContent='重启并安装'; $('updateDlgLater').textContent='稍后';
+      if(!$('updateDlg').open)$('updateDlg').showModal();
+    }
+  }
+  else if(state.status==='error'){
+    status.textContent=state.error||'更新出错，可点「手动下载」。';
+    if(state.version){ notes.textContent=notesText(state); notes.style.display='block'; }
+  }
+}
+$('btnCheckUpdate').onclick=async function(){
+  if(!(window.workbench&&window.workbench.updateCheck)){ $('updateStatus').textContent='网页版不能自动更新，请用桌面版或点「手动下载」。'; return; }
+  promptedVersion=''; // 手动检查时重新允许弹窗（设置开着时只在设置里显示）
+  render(await window.workbench.updateCheck());
+};
+$('btnDownloadUpdate').onclick=async function(){ if(window.workbench)render(await window.workbench.updateDownload()); };
+$('btnInstallUpdate').onclick=async function(){ if(window.workbench)await window.workbench.updateInstall(); };
+$('btnManualDownload').onclick=openManual;
+$('updateDlgManual').onclick=openManual;
+$('updateDlgLater').onclick=function(){ $('updateDlg').close(); };
+$('updateDlgAction').onclick=async function(){
+  if(state.status==='downloaded'){ if(window.workbench)await window.workbench.updateInstall(); return; }
+  $('updateDlgAction').disabled=true;
+  if(window.workbench)render(await window.workbench.updateDownload());
+  $('updateDlgAction').disabled=false;
+  if(state.status==='downloaded')return; // render 已切到重启安装
+  $('updateDlg').close();
+};
+// 更新日志弹窗
+function renderChangelog(){
+  var box=$('changelogList'); box.innerHTML='';
+  CHANGELOG.forEach(function(c){
+    var d=document.createElement('div'); d.className='clItem';
+    var head=document.createElement('div'); head.className='clHead';
+    var v=document.createElement('span'); v.className='clVer'; v.textContent='v'+c.version; head.appendChild(v);
+    if(c.version===APP_VERSION){ var cur=document.createElement('span'); cur.className='clCur'; cur.textContent='当前版本'; head.appendChild(cur); }
+    var date=document.createElement('span'); date.className='clDate'; date.textContent=c.date||''; head.appendChild(date);
+    var body=document.createElement('div'); body.className='clBody'; body.textContent=c.notes;
+    d.appendChild(head); d.appendChild(body); box.appendChild(d);
+  });
+}
+$('btnChangelog').onclick=function(){ renderChangelog(); $('changelogDlg').showModal(); };
+$('changelogClose').onclick=function(){ $('changelogDlg').close(); };
+if(window.workbench&&window.workbench.onUpdateEvent){
+  window.workbench.onUpdateEvent(render);
+  window.workbench.updateGetState().then(render).catch(function(){});
+}else{
+  $('curVersion').textContent='v'+APP_VERSION;
+}
+})();
+</script>
+
+<script>
 // ================= v0.6.6 弹窗统一关闭：右上角 X / 点遮罩 / Esc，未保存先问 =================
 // 即时生效的项（语言、钉顶栏、主题、强调色、背景、目录添加/取消添加、联网搜索）不进快照，不算未保存。
 (function(){
@@ -3118,7 +3303,7 @@ function enhance(dlg,isUnsaved){
     downOnBackdrop=false;
   });
 }
-['settings','newGroupDlg','searchDlg','assistantDlg','memberDlg','addToolDlg']
+['settings','newGroupDlg','searchDlg','assistantDlg','memberDlg','addToolDlg','updateDlg','changelogDlg']
   .forEach(function(id){ enhance($(id),false); });
 enhance(unsavedDlg,true);
 })();

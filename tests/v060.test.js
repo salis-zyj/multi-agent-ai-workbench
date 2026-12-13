@@ -80,4 +80,20 @@ assert.strictEqual(bingRes[0].host, 'doubao.com');
 assert.strictEqual(core.cleanSearchUrl('javascript:alert(1)'), '');
 assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 
+// v0.7.0 自动更新配置回归：publish 指向 GitHub、依赖齐全、工作流附 latest.yml/blockmap
+const fs = require('fs');
+const path = require('path');
+const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+assert.strictEqual(pkg.version, '0.7.0');
+assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
+assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
+const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
+assert.ok(wf.includes('dist/latest.yml') && wf.includes('dist/*.blockmap'), '工作流未上传 latest.yml/blockmap');
+const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
+  assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
+}
+assert.ok(html.includes("version:'0.7.0'"), '更新日志缺当前版本条目');
+assert.ok(html.includes('ngMemberName'), '建群成员行未修复');
+
 console.log('v0.6 单元验证全部通过');
