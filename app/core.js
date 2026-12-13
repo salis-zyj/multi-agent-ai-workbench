@@ -103,6 +103,112 @@
     });
     return hits;
   }
+
+  // ---- v0.6.4 内嵌页状态：登录页判断 + 多账号状态聚合（纯逻辑） ----
+  // 只能靠 URL/标题判断，判断不了就返回 false，绝不冒充已登录
+  function detectLoginPage(url, title) {
+    var u = String(url || '').trim().toLowerCase();
+    var ti = String(title || '').trim().toLowerCase();
+    if (!u || u === 'about:blank') return false;
+    var host = '', path = u;
+    try { var parsed = new URL(u); host = parsed.hostname; path = parsed.pathname + parsed.search; } catch (e) { /* 非法 URL 只看字符串 */ }
+    if (host === 'accounts.google.com' || host === 'auth.openai.com' ||
+        host.indexOf('login.') === 0 || host.indexOf('auth.') === 0 ||
+        host.indexOf('passport.') === 0 || host.indexOf('sso.') === 0) return true;
+    if (/\/(login|signin|sign-in|sign_in|auth|oauth2?|passport|sso)(\/|$|\?)/.test(path)) return true;
+    if (/servicelogin|account\/login|user\/login/.test(path)) return true;
+    if (/^(sign in|log in|登录|登陆)/.test(ti)) return true;
+    return false;
+  }
+  // 工具级状态聚合：加载中 > 待登录 > 页面已打开 > 加载失败 > 未打开
+  function aggregateWebState(states) {
+    var list = (states || []).filter(Boolean);
+    var order = ['loading', 'login', 'open', 'error'];
+    for (var i = 0; i < order.length; i++) {
+      if (list.indexOf(order[i]) >= 0) return order[i];
+    }
+    return 'idle';
+  }
+  // ---- v0.6.4 联网搜索工具：解析公开搜索源 HTML（纯逻辑，只取 https） ----
+  function decodeEntities(s) {
+    return String(s || '')
+      .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCharCode(parseInt(h, 16)); })
+      .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(+d); })
+      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, ' ');
+  }
+  function stripTags(s) {
+    return decodeEntities(String(s || '').replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '))
+      .replace(/\s+/g, ' ').trim();
+  }
+  var SEARCH_BLOCK_HOSTS = ['duckduckgo.com','bing.com','baidu.com','google.com','google.com.hk',
+    'wikipedia.org','youtube.com','facebook.com','twitter.com','x.com','instagram.com'];
+  function isPrivateHost(host) {
+    host = String(host || '').toLowerCase();
+    return host === 'localhost' || /\.local$/.test(host) ||
+      /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.)/.test(host) ||
+      host === '::1' || host.indexOf(':') >= 0;
+  }
+  function cleanSearchUrl(raw) {
+    var u = decodeEntities(String(raw || '').trim());
+    try {
+      var parsed = new URL(u, 'https://html.duckduckgo.com');
+      var uddg = parsed.searchParams.get('uddg');
+      if (uddg) u = uddg;
+      else if (parsed.hostname.indexOf('bing.com') >= 0 && parsed.searchParams.get('u')) {
+        var enc = parsed.searchParams.get('u').replace(/^a1/, '');
+        try { u = (typeof Buffer !== 'undefined' ? Buffer.from(enc, 'base64').toString('utf8') : atob(enc)); } catch (e) { /* 保持原样后被过滤 */ }
+      }
+    } catch (e) { return ''; }
+    if (!/^https:\/\//i.test(u)) return '';
+    try {
+      var p2 = new URL(u);
+      var host = p2.hostname.toLowerCase();
+      if (!host || host.indexOf('.') < 0 || isPrivateHost(host)) return '';
+      if (SEARCH_BLOCK_HOSTS.some(function (h) { return host === h || host.endsWith('.' + h); })) return '';
+      return p2.origin + (p2.pathname === '/' ? '' : p2.pathname.replace(/\/$/, ''));
+    } catch (e) { return ''; }
+  }
+  function parseSearchResults(html, source, query) {
+    var text = String(html || '');
+    var q = String(query || '').trim().toLowerCase();
+    var raw = [];
+    var m;
+    if (source === 'bing') {
+      text.split(/<li class="b_algo"/i).slice(1, 31).forEach(function (chunk) {
+        var link = chunk.match(/<h2[^>]*>\s*<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+        if (!link) return;
+        var cap = chunk.match(/<div class="b_caption"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>/i) ||
+                  chunk.match(/<p class="b_lineclamp[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
+        raw.push({ url: link[1], name: stripTags(link[2]), desc: stripTags(cap ? cap[1] : '') });
+      });
+    } else {
+      var reD = /<a[^>]+class="[^"]*result__a[^"]*"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]+class="[^"]*result__snippet[^"]*"[^>]*>([\s\S]*?)<\/a>)?/gi;
+      while ((m = reD.exec(text)) && raw.length < 30) raw.push({ url: m[1], name: stripTags(m[2]), desc: stripTags(m[3] || '') });
+      if (!raw.length) { // DDG lite 兜底
+        var reL = /<a[^>]+class='result-link'[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+        while ((m = reL.exec(text)) && raw.length < 30) raw.push({ url: m[1], name: stripTags(m[2]), desc: '' });
+      }
+    }
+    var seen = {}, out = [];
+    raw.forEach(function (r) {
+      var url = cleanSearchUrl(r.url);
+      if (!url || !r.name) return;
+      var host = new URL(url).hostname.replace(/^www\./, '');
+      if (seen[host]) return;
+      var hay = (r.name + ' ' + host + ' ' + r.desc).toLowerCase();
+      var score = 0;
+      if (q && hay.indexOf(q) >= 0) score += 3;
+      q.split(/\s+/).forEach(function (w) { if (w.length > 1 && hay.indexOf(w) >= 0) score += 1; });
+      if (/(ai|智能|agent|chat|助手|大模型)/i.test(hay)) score += 1;
+      if (score <= 0) return; // 与搜索词无关的过滤掉
+      seen[host] = 1;
+      out.push({ name: r.name.slice(0, 80), url: url, host: host, desc: r.desc.slice(0, 160), score: score });
+    });
+    return out.sort(function (a, b) { return b.score - a.score; }).slice(0, 8)
+      .map(function (r) { return { name: r.name, url: r.url, host: r.host, desc: r.desc }; });
+  }
   var I18N = {
     zh: { home:'首页', homeSub:'总览 · 点卡直达', tools:'工具 · 单干', toolsSub:'智能体与账号', groups:'群聊 · 协作', groupsSub:'多智能体协作',
       addTool:'+ 添加工具', newGroup:'+ 新建群聊', settings:'设置', search:'搜索工具、账号、群、话题… Ctrl+K',
@@ -126,7 +232,8 @@
   var api = { TOOL_CATALOG:TOOL_CATALOG, filterCatalog:filterCatalog, normalizeCustomTool:normalizeCustomTool,
     normalizeMember:normalizeMember, memberKey:memberKey, memberDisplayName:memberDisplayName,
     memberOriginLabel:memberOriginLabel, pickMainMember:pickMainMember, orderTargets:orderTargets,
-    findMentionedMembers:findMentionedMembers, searchMessages:searchMessages,
+    findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, aggregateWebState:aggregateWebState,
+    parseSearchResults:parseSearchResults, cleanSearchUrl:cleanSearchUrl,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

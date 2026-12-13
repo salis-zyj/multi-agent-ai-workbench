@@ -222,9 +222,15 @@ dialog h3{margin-top:0}
 #addrBar{min-width:0}#addrInput{min-width:120px}
 #agentPanel{flex:none;min-width:0}
 #pcDirInput{min-width:0;flex:1 1 200px}
-body[data-nav="home"] #topicsWrap{display:none}
-body[data-nav="tools"] #secGroupsTitle,body[data-nav="tools"] #groupList,body[data-nav="tools"] #btnNewGroup,body[data-nav="tools"] #topicsWrap{display:none}
-body[data-nav="groups"] #secToolsTitle,body[data-nav="groups"] #tools,body[data-nav="groups"] #btnAddTool{display:none}
+/* 左栏工具+群聊+话题同时显示，三大归集只高亮/定位不隐藏另一区 */
+#tools{flex:0 1 auto;max-height:34%;min-height:0}
+#groupList{flex:0 1 auto;max-height:28%;min-height:0}
+#topicsWrap{flex:1 1 auto;min-height:90px}
+.secTitle{cursor:pointer;user-select:none}
+.secTitle .chev{transition:transform .15s;color:var(--muted)}
+#side.tools-collapsed #tools,#side.tools-collapsed #btnAddTool{display:none}
+#side.groups-collapsed #groupList,#side.groups-collapsed #btnNewGroup{display:none}
+#side.tools-collapsed #secToolsTitle .chev,#side.groups-collapsed #secGroupsTitle .chev{transform:rotate(-90deg)}
 @media (max-width:1280px){
   #right{width:300px}
   #agentPanel{width:290px}
@@ -278,7 +284,35 @@ body[data-nav="groups"] #secToolsTitle,body[data-nav="groups"] #tools,body[data-
 #groupBar select{max-width:42vw;min-width:0}
 #topicsHead{min-width:0}#topicsTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .svc input{margin-bottom:6px}
-@media (max-width:900px){#topicsWrap{display:none!important}}
+@media (max-width:900px){
+#topicsWrap{display:none!important}
+#side.tools-collapsed #tools,#side.groups-collapsed #groupList{display:block}
+#tools,#groupList{max-height:none;flex:0 1 auto;overflow-y:auto}
+}
+/* ===== v0.6.4 加载层 / 真实状态点 / 联网搜索 ===== */
+.tool .dot{background:#64748b}
+.tool .dot.loading{background:#f59e0b;animation:dotPulse 1s ease-in-out infinite}
+.tool .dot.open{background:#22c55e}
+.tool .dot.login{background:#f97316}
+.tool .dot.error{background:#ef4444}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.homeCard .cf{color:var(--muted)}
+.homeCard .cf.open{color:#22c55e}.homeCard .cf.loading{color:#f59e0b}
+.homeCard .cf.login{color:#f97316}.homeCard .cf.error{color:#ef4444}
+#viewLoading{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:5;background:color-mix(in srgb,var(--bg2) 88%,transparent)}
+#viewLoading.show{display:flex}
+#viewLoading .vlBox{text-align:center;max-width:420px;padding:24px;line-height:1.8}
+#viewLoading .spinner{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--border);border-top-color:var(--focus);animation:vlSpin .8s linear infinite}
+@keyframes vlSpin{to{transform:rotate(360deg)}}
+#viewLoading .vlTitle{font-size:15px;font-weight:700}
+#viewLoading .vlHint{color:var(--muted);font-size:13px;margin:6px 0 12px}
+#viewLoading .vlBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.catSearchRow{display:flex;gap:8px}.catSearchRow input{flex:1;min-width:0}
+.catSearchRow button{white-space:nowrap}
+#webSearchBox{margin-top:10px}
+#webSearchBox .wsHint{color:var(--muted);font-size:13px;padding:10px;line-height:1.7}
+.catalogCard .host{color:var(--focus);font-size:12px;word-break:break-all}
+button.danger{color:#f87171;border-color:color-mix(in srgb,#ef4444 45%,transparent)}
 @media (max-width:560px){
   #side{width:56px!important;min-width:56px}
   #curAcct{display:none}
@@ -295,10 +329,10 @@ body[data-nav="groups"] #secToolsTitle,body[data-nav="groups"] #tools,body[data-
   <div class="navItem active" id="navHome"><span class="nic">⌂</span><div><b data-i18n="home">首页</b><span data-i18n="homeSub">总览 · 点卡直达</span></div></div>
   <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">工具 · 单干</b><span data-i18n="toolsSub">智能体与账号</span></div></div>
   <div class="navItem" id="navGroups"><span class="nic">💬</span><div><b data-i18n="groups">群聊 · 协作</b><span data-i18n="groupsSub">多智能体协作</span></div></div>
-  <div class="secTitle" id="secToolsTitle"><span data-i18n="toolAccounts">工具账号</span></div>
+  <div class="secTitle" id="secToolsTitle" title="点此折叠/展开"><span data-i18n="toolAccounts">工具账号</span><span class="chev">▾</span></div>
   <div id="tools"></div>
   <button id="btnAddTool" data-i18n="addTool">+ 添加工具</button>
-  <div class="secTitle" id="secGroupsTitle"><span data-i18n="groupChats">群聊</span></div>
+  <div class="secTitle" id="secGroupsTitle" title="点此折叠/展开"><span data-i18n="groupChats">群聊</span><span class="chev">▾</span></div>
   <div id="groupList"></div>
   <button id="btnNewGroup" data-i18n="newGroup">+ 新建群聊</button>
   <div id="sideBtns" style="display:none">
@@ -311,7 +345,7 @@ body[data-nav="groups"] #secToolsTitle,body[data-nav="groups"] #tools,body[data-
     <div id="topicsHead"><span id="topicsTitle">话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.3</b></div>
+  <div id="sideFooter"><span data-i18n="appName">多智能体AI工作台</span><b>v0.6.4</b></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -321,7 +355,7 @@ body[data-nav="groups"] #secToolsTitle,body[data-nav="groups"] #tools,body[data-
     <button id="btnRightToggle" title="显示/隐藏右栏">右栏</button>
     <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
   </div>
-<div id="views"><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div></div>
+<div id="views"><div id="viewLoading"><div class="vlBox"><div class="spinner" id="vlSpinner"></div><div class="vlTitle" id="vlTitle">正在加载…</div><div class="vlHint" id="vlHint"></div><div class="vlBtns"><button id="vlRetry">重试</button><button id="vlExt">浏览器打开</button></div></div></div><div id="empty">← 点左侧任意智能体在工作台里直接登录使用<br>或进一个群聊，多智能体协作、一问多答</div></div>
   <div id="home"></div>
   <div id="cliView">
     <h2 id="cliTitle" style="margin:0;font-size:16px">CLI 智能体</h2>
@@ -1939,19 +1973,121 @@ workbuddy:{type:'client',exeNames:['WorkBuddy.exe']},
 antigravity:{type:'client',exeNames:['Antigravity.exe']}
 };
 TOOLS.forEach(function(t){ Object.assign(t, TOOL_META[t.id]||{});});
+var DEFAULT_TOOL_DEFS=TOOLS.map(function(t){return Object.assign({},t);});
 customTools.forEach(function(t){
 if(!TOOLS.some(function(x){return x.id===t.id})) TOOLS.push(t);
 AVATAR_COLORS[t.id]=t.color;
 });
+// 已移除工具（默认工具也可移除；只隐藏入口，不删账号分区/登录数据，重新添加即恢复）
+var removedToolIds=JSON.parse(localStorage.getItem('removedTools')||'[]');
+function saveRemovedTools(){localStorage.setItem('removedTools',JSON.stringify(removedToolIds));}
+for(var _ri=TOOLS.length-1;_ri>=0;_ri--){if(removedToolIds.indexOf(TOOLS[_ri].id)>=0)TOOLS.splice(_ri,1);}
+function removeToolById(id,name){
+if(!confirm('移除「'+name+'」？只是从左栏/首页隐藏，不删除账号登录数据，之后在「添加工具」里重新添加即可恢复。'))return false;
+if(removedToolIds.indexOf(id)<0)removedToolIds.push(id);
+saveRemovedTools();
+for(var i=TOOLS.length-1;i>=0;i--){if(TOOLS[i].id===id)TOOLS.splice(i,1);}
+if(current&&current.tool===id){current=null;openHome();}
+renderTools();renderHome();renderCatalog();
+return true;
+}
+function restoreTool(tool){
+removedToolIds=removedToolIds.filter(function(x){return x!==tool.id});
+saveRemovedTools();
+if(!TOOLS.some(function(x){return x.id===tool.id}))TOOLS.push(tool);
+AVATAR_COLORS[tool.id]=tool.color||AVATAR_COLORS[tool.id];
+}
 function toolById(id){ return TOOLS.find(function(t){return t.id===id});}
 function acctList(t){
 if(!accounts[t.id] ||!accounts[t.id].length) accounts[t.id]=[t.type==='client'?'本机版':'账号1'];
 return accounts[t.id];
 }
+// 内嵌页真实状态（按账号分区）：idle 未打开 / loading 加载中 / open 页面已打开 / login 待登录 / error 加载失败
+var webStates={};
+function webStateKey(t,acct){return t.id+'::'+acct;}
 function toolStatus(t){
-if(t.type==='client') return {text:lang==='en'?'Client · not launched':'客户端 · 未启动', grey:true};
-if(t.type==='cli') return {text:'CLI · '+(t.cliCommand||''), grey:false};
-return {text:lang==='en'?'Web embedded · account ready':'网页内嵌 · 账号可用', grey:false};
+if(t.type==='client') return {text:lang==='en'?'Client · not launched':'客户端 · 未启动', grey:true, state:'idle'};
+if(t.type==='cli') return {text:'CLI · '+(t.cliCommand||''), grey:false, state:'open'};
+var states=acctList(t).map(function(a){var st=webStates[webStateKey(t,a)];return st?st.state:'idle';});
+var agg=WB.aggregateWebState(states);
+var label={idle:lang==='en'?'Web · not opened':'网页内嵌 · 未打开',
+loading:lang==='en'?'Web · loading…':'网页内嵌 · 加载中…',
+open:lang==='en'?'Web · page open':'网页内嵌 · 页面已打开',
+login:lang==='en'?'Web · sign-in needed':'网页内嵌 · 待登录',
+error:lang==='en'?'Web · failed to load':'网页内嵌 · 加载失败'}[agg];
+return {text:label, grey:agg==='idle', state:agg};
+}
+function setWebState(key,state,url,title){
+var prev=webStates[key]||{};
+webStates[key]={state:state,url:url||prev.url||'',title:title||prev.title||''};
+renderTools();
+if(scene==='home')renderHome();
+updateViewLoading();
+}
+function activeWebKey(){var v=views.querySelector('webview.active');return v?v.dataset.key:null;}
+function updateViewLoading(){
+var box=$('viewLoading');if(!box)return;
+var key=activeWebKey();
+var st=key?webStates[key]:null;
+var show=!!(st&&(st.state==='loading'||st.state==='error'));
+box.classList.toggle('show',show);
+if(!show)return;
+var tool=current?toolById(current.tool):null;
+var name=tool?tool.name:'页面';
+$('vlSpinner').style.display=st.state==='loading'?'':'none';
+if(st.state==='error'){
+$('vlTitle').textContent=name+' 加载失败';
+$('vlHint').textContent='可能是网络问题或站点拦截内嵌打开。可以重试，或点「浏览器打开」在系统浏览器里用。';
+}else if(st.slow){
+$('vlTitle').textContent='正在加载 '+name+'…';
+$('vlHint').textContent='加载较慢，可能被站点拦截。可以再等等，或点「浏览器打开」兜底。';
+}else{
+$('vlTitle').textContent='正在加载 '+name+'…';
+$('vlHint').textContent='首次打开或登录跳转可能要几秒。';
+}
+}
+$('vlRetry').onclick=function(){var v=views.querySelector('webview.active');if(v){try{v.reload();}catch(e){}}};
+$('vlExt').onclick=function(){
+var v=views.querySelector('webview.active');var url='';
+try{url=v&&v.getURL();}catch(e){}
+if(!url||url==='about:blank'){var t=current&&toolById(current.tool);url=t?t.url:'';}
+if(url&&window.workbench)window.workbench.openExternal(url);
+};
+function attachWebviewState(wv,t,acct){
+var key=webStateKey(t,acct);
+var slowTimer=null;
+function curUrl(){try{return wv.getURL()||'';}catch(e){return '';}}
+function markLoaded(){
+if(slowTimer){clearTimeout(slowTimer);slowTimer=null;}
+var url=curUrl(),title='';
+try{title=wv.getTitle()||'';}catch(e){}
+setWebState(key,WB.detectLoginPage(url,title)?'login':'open',url,title);
+}
+wv.addEventListener('did-start-loading',function(){
+setWebState(key,'loading',curUrl());
+if(slowTimer)clearTimeout(slowTimer);
+slowTimer=setTimeout(function(){
+var st=webStates[key];
+if(st&&st.state==='loading'){st.slow=true;updateViewLoading();}
+},15000);
+});
+wv.addEventListener('did-stop-loading',markLoaded);
+wv.addEventListener('did-finish-load',markLoaded);
+wv.addEventListener('did-navigate',function(e){
+var st=webStates[key];
+if(st&&st.state!=='loading')setWebState(key,WB.detectLoginPage(e.url,'')?'login':'open',e.url);
+});
+wv.addEventListener('page-title-updated',function(e){
+var st=webStates[key];
+if(st&&(st.state==='open'||st.state==='login'))
+setWebState(key,WB.detectLoginPage(curUrl(),e.title)?'login':'open',curUrl(),e.title);
+});
+wv.addEventListener('did-fail-load',function(e){
+if(e.isMainFrame===false)return;
+if(e.errorCode===-3)return; // ERR_ABORTED：跳转/刷新中断，不算失败
+if(slowTimer){clearTimeout(slowTimer);slowTimer=null;}
+setWebState(key,'error',e.validatedURL||curUrl());
+});
 }
 // ---------- 语言 ----------
 var I18N_EXTRA = { zh:{appName:'多智能体AI工作台',toolAccounts:'工具账号',groupChats:'群聊'},
@@ -1991,10 +2127,28 @@ $('curTool').textContent=T('home'); $('curAcct').textContent='';
 setScene('home'); renderHome(); renderGroupList(); renderTools();
 if(window.setContext) setContext('tool');
 }
+var sideCollapsed=JSON.parse(localStorage.getItem('sideCollapsed')||'{}');
+function applySideCollapsed(){
+$('side').classList.toggle('tools-collapsed',!!sideCollapsed.tools);
+$('side').classList.toggle('groups-collapsed',!!sideCollapsed.groups);
+}
+function toggleSideSection(which){
+sideCollapsed[which]=!sideCollapsed[which];
+localStorage.setItem('sideCollapsed',JSON.stringify(sideCollapsed));
+applySideCollapsed();
+}
+$('secToolsTitle').onclick=function(){toggleSideSection('tools');};
+$('secGroupsTitle').onclick=function(){toggleSideSection('groups');};
+applySideCollapsed();
+function revealSideSection(which){
+if(sideCollapsed[which])toggleSideSection(which);
+var el=$(which==='tools'?'secToolsTitle':'secGroupsTitle');
+if(el&&window.innerWidth>900)el.scrollIntoView({block:'nearest'});
+}
 $('navHome').onclick=openHome;
-$('navTools').onclick=function(){ var t=(current&&toolById(current.tool))||TOOLS.find(function(x){return x.type!=='client'&&!x.localOnly})||TOOLS[0]; if(t)openTool(t,(current&&current.tool===t.id)?current.acct:acctList(t)[0]);};
+$('navTools').onclick=function(){ revealSideSection('tools'); var t=(current&&toolById(current.tool))||TOOLS.find(function(x){return x.type!=='client'&&!x.localOnly})||TOOLS[0]; if(t)openTool(t,(current&&current.tool===t.id)?current.acct:acctList(t)[0]);};
 $('btnRightToggle').onclick=function(){ document.body.classList.toggle('right-open');};
-$('navGroups').onclick=function(){ openGroup(curGroupId);};
+$('navGroups').onclick=function(){ revealSideSection('groups'); openGroup(curGroupId);};
 $('btnSettingsGear').onclick=function(){ $('btnSettings').click();};
 // ---------- 左栏工具/群（瘦身版渲染） ----------
 function renderTools(){
@@ -2009,7 +2163,7 @@ var tt=document.createElement('div');
 var b=document.createElement('b'); b.textContent=t.name+' · '+accts[0];
 var sp=document.createElement('span'); sp.textContent=st.text;
 tt.appendChild(b); tt.appendChild(sp); head.appendChild(tt);
-var dot=document.createElement('span'); dot.className='dot'+(st.grey?' grey':''); head.appendChild(dot);
+var dot=document.createElement('span'); dot.className='dot '+st.state; dot.title=st.text; head.appendChild(dot);
 div.appendChild(head);
 var row=document.createElement('div'); row.className='row';
 accts.forEach(function(a){
@@ -2060,14 +2214,14 @@ box.appendChild(d);
 }
 window.renderGroupList=renderGroupList;
 // ---------- 首页卡片墙 ----------
-function homeCard(iconTool,iconAcct,title,desc,status,grey,btnText,onClick){
+function homeCard(iconTool,iconAcct,title,desc,status,grey,btnText,onClick,state){
 var card=document.createElement('div'); card.className='homeCard';
 var ch=document.createElement('div'); ch.className='ch';
 ch.appendChild(avatarEl(iconTool,iconAcct,title));
 var b=document.createElement('b'); b.textContent=title; ch.appendChild(b);
 card.appendChild(ch);
 var p=document.createElement('p'); p.textContent=desc; card.appendChild(p);
-var cf=document.createElement('div'); cf.className='cf'+(grey?' grey':'');
+var cf=document.createElement('div'); cf.className='cf'+(state?' '+state:(grey?' grey':''));
 cf.appendChild(document.createTextNode((grey?'○ ':'● ')+status));
 var btn=document.createElement('button'); btn.textContent=btnText;
 if(!grey) btn.className='primary';
@@ -2080,10 +2234,10 @@ var home=$('home'); if(!home) return;
 home.innerHTML='';
 var h=document.createElement('h1'); h.textContent=T('homeTitle'); home.appendChild(h);
 var sub=document.createElement('div'); sub.className='sub'; sub.textContent=T('homeDesc'); home.appendChild(sub);
-var online=TOOLS.filter(function(t){return!toolStatus(t).grey}).length;
+var online=TOOLS.filter(function(t){var s=toolStatus(t).state;return s==='open'||s==='login';}).length;
 var todo=groups.reduce(function(n,g){return n+(g.tasks||[]).filter(function(t){return t.status!=='done'}).length},0);
 var stats=document.createElement('div'); stats.className='statBar';
-[[TOOLS.length,T('addedTools'),online+(lang==='en'?' online':' 个在线')],
+[[TOOLS.length,T('addedTools'),online+(lang==='en'?' open':' 个已打开')],
 [groups.length,T('collabGroups'),todo+(lang==='en'?' open tasks':' 件待办')],
 [4,T('features'),lang==='en'?'All ready':'全部就绪']].forEach(function(x){
 var c=document.createElement('div'); c.className='statCard';
@@ -2106,7 +2260,7 @@ lang==='en'?'Manage all →':'管理全部 →', function(){ openAddTool();});
 TOOLS.forEach(function(t){
 var st=toolStatus(t);
 tg.appendChild(homeCard(t.id,acctList(t)[0],t.name,t.desc||'',st.text,st.grey,
-t.type==='client'?T('launch'):T('open'), function(){ openTool(t,acctList(t)[0]);}));
+t.type==='client'?T('launch'):T('open'), function(){ openTool(t,acctList(t)[0]);}, st.state));
 });
 tg.appendChild(homeCard('group','add',lang==='en'?'Add tool':'添加工具',
 lang==='en'?'Domestic / global catalog · custom':'国内 / 国外目录 · 自定义添加',
@@ -2153,6 +2307,7 @@ function openTool(t,acct){
 document.body.dataset.nav='tools'; hideMainViews();
 current={tool:t.id,acct:acct};
 $('curTool').textContent=t.name; $('curAcct').textContent='· '+acct;
+$('viewLoading').classList.remove('show');
 if(t.type==='cli'){
 $('cliView').classList.add('open');
 $('cliTitle').textContent=t.name+' · '+acct+'（CLI）';
@@ -2177,9 +2332,12 @@ wv=document.createElement('webview'); wv.dataset.key=key;
 wv.setAttribute('partition','persist:'+key);
 wv.setAttribute('allowpopups','');
 wv.setAttribute('useragent','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+attachWebviewState(wv,t,acct);
 wv.src=t.url; views.appendChild(wv);
+setWebState(key,'loading',t.url);
 }
 wv.classList.add('active');
+updateViewLoading();
 setScene('tool'); renderTools(); renderGroupList();
 if(window.setContext)setContext('tool');
 }
@@ -2519,7 +2677,8 @@ groups=groups.map(normalizeGroup); saveGroups();
 // ---------- 添加工具：国内/国外目录 + 自定义 ----------
 var addToolDlg=document.createElement('dialog'); addToolDlg.id='addToolDlg'; addToolDlg.style.width='760px';
 addToolDlg.innerHTML='<h3>添加工具</h3>'
-+'<input id="catSearch" placeholder="搜索工具…">'
++'<div class="catSearchRow"><input id="catSearch" placeholder="搜索工具…本地没有就联网搜官网"><button id="btnWebSearch" class="primary">联网搜索</button></div>'
++'<div id="webSearchBox"></div>'
 +'<div class="regionTabs"><button data-region="all" class="sel">全部</button><button data-region="cn">国内工具</button><button data-region="global">国外工具</button></div>'
 +'<div id="catalogBox"></div>'
 +'<h4 style="margin:18px 0 0">自定义添加</h4>'
@@ -2530,12 +2689,16 @@ addToolDlg.innerHTML='<h3>添加工具</h3>'
 +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button id="ctCancel">关闭</button><button class="primary" id="ctAdd">添加自定义工具</button></div>';
 document.body.appendChild(addToolDlg);
 var catRegion='all';
+var CATALOG_DEFAULT_MAP={muse:'muse-cat',gemini:'gemini-cat',workbuddy:'workbuddy-cat',dsh:'dsh-cat',antigravity:'antigravity-cat'};
 function addedCatalogIds(){
-var ids=customTools.map(function(t){return t.id});
-// 默认五工具对应的目录项视为已添加
-var map={muse:'muse-cat',gemini:'gemini-cat',workbuddy:'workbuddy-cat',dsh:'dsh-cat',antigravity:'antigravity-cat'};
-TOOLS.forEach(function(t){ if(map[t.id])ids.push(map[t.id]);});
+// 只认当前可见工具：移除过的（默认/自定义）不再算已添加，可重新添加恢复
+var ids=[];
+TOOLS.forEach(function(t){ ids.push(t.id); if(CATALOG_DEFAULT_MAP[t.id])ids.push(CATALOG_DEFAULT_MAP[t.id]);});
 return ids;
+}
+function catalogToolId(item){
+var rev=Object.keys(CATALOG_DEFAULT_MAP).find(function(k){return CATALOG_DEFAULT_MAP[k]===item.id;});
+return rev||item.id;
 }
 function renderCatalog(){
 var box=$('catalogBox'); box.innerHTML='';
@@ -2550,26 +2713,94 @@ var card=document.createElement('div'); card.className='catalogCard';
 var title=document.createElement('b'); title.textContent=item.name; card.appendChild(title);
 var p=document.createElement('p'); p.textContent=item.desc+'（'+(item.type==='web'?'网页':item.type==='cli'?'CLI':'客户端')+'）'; card.appendChild(p);
 var btn=document.createElement('button');
-btn.textContent=item.added?'✓ 已添加':'添加';
-btn.disabled=!!item.added;
-if(!item.added)btn.className='primary';
+if(item.added){
+btn.textContent='✓ 已添加 · 取消添加';
+btn.className='danger';
+btn.title='从左栏/首页移除，不删登录数据';
+btn.onclick=function(){ removeToolById(catalogToolId(item),item.name);};
+}else{
+btn.textContent='添加'; btn.className='primary';
 btn.onclick=function(){ addCatalogTool(item);};
+}
 card.appendChild(btn); grid.appendChild(card);
 });
 box.appendChild(grid);
 });
-if(!box.children.length)box.innerHTML='<div style="color:var(--muted);padding:12px">没找到，换个词或用下面自定义添加。</div>';
+if(!box.children.length)box.innerHTML='<div style="color:var(--muted);padding:12px">本地目录没找到。点上方「联网搜索」搜官网，或用下面自定义添加。</div>';
+renderCustomToolList(box);
+}
+function renderCustomToolList(box){
+var catalogIds=WB.TOOL_CATALOG.map(function(t){return t.id;});
+var mine=customTools.filter(function(t){
+return catalogIds.indexOf(t.id)<0&&TOOLS.some(function(x){return x.id===t.id;});});
+if(!mine.length)return;
+var h=document.createElement('h4');h.textContent='我添加的自定义工具';h.style.margin='14px 0 0';box.appendChild(h);
+var grid=document.createElement('div');grid.className='catalogGrid';
+mine.forEach(function(t){
+var card=document.createElement('div');card.className='catalogCard';
+var title=document.createElement('b');title.textContent=t.name;card.appendChild(title);
+var p=document.createElement('p');p.textContent=(t.desc||'')+'（'+(t.type==='web'?'网页':t.type==='cli'?'CLI':'客户端')+'）';card.appendChild(p);
+var btn=document.createElement('button');btn.textContent='✓ 已添加 · 取消添加';btn.className='danger';
+btn.onclick=function(){removeToolById(t.id,t.name);};
+card.appendChild(btn);grid.appendChild(card);
+});
+box.appendChild(grid);
 }
 function addCatalogTool(item){
+var defId=catalogToolId(item);
+// 默认工具重新添加：恢复原定义（账号分区还在，登录态不丢）
+var def=DEFAULT_TOOL_DEFS.find(function(t){return t.id===defId;});
+if(def&&defId!==item.id){restoreTool(Object.assign({},def));renderCatalog();renderTools();renderHome();return;}
+// 之前添加又移除的自定义/目录工具：恢复原记录
+var exist=customTools.find(function(t){return t.id===item.id;});
+if(exist){restoreTool(exist);renderCatalog();renderTools();renderHome();return;}
 var tool=WB.normalizeCustomTool({id:item.id,name:item.name,desc:item.desc,type:item.type,
 url:item.url,cliCommand:item.cliCommand,exeNames:item.exeNames});
 if(!tool)return;
 if(item.providerId)tool.providerId=item.providerId;
 customTools.push(tool); saveCustomTools();
-TOOLS.push(tool); AVATAR_COLORS[tool.id]=tool.color;
+restoreTool(tool);
 renderCatalog(); renderTools(); renderHome();
 }
-function openAddTool(){ $('catSearch').value=''; renderCatalog(); addToolDlg.showModal();}
+// ---------- 联网搜索工具官网 ----------
+async function webSearchTools(){
+var q=$('catSearch').value.trim();
+var box=$('webSearchBox');
+if(!q){box.innerHTML='<div class="wsHint">先在搜索框输入工具名字，再点「联网搜索」。</div>';return;}
+if(!window.workbench||!window.workbench.searchToolsWeb){
+box.innerHTML='<div class="wsHint">联网搜索只在桌面版可用。可以用下面「自定义添加」手动填名字和网址。</div>';return;}
+box.innerHTML='<div class="wsHint">正在联网搜索「'+q.replace(/[<>&"]/g,'')+'」的官网…</div>';
+$('btnWebSearch').disabled=true;
+var r;
+try{r=await window.workbench.searchToolsWeb(q);}catch(e){r={ok:false,error:e.message};}
+$('btnWebSearch').disabled=false;
+if(!r||!r.ok||!r.results||!r.results.length){
+box.innerHTML='<div class="wsHint">联网搜索没结果'+(r&&r.error?'（'+String(r.error).replace(/[<>&"]/g,'')+'）':'')+'。检查网络后重试，或用下面「自定义添加」手动填。</div>';
+return;}
+box.innerHTML='';
+var h=document.createElement('h4');h.textContent='联网搜索结果（点选填入下方表单，确认后添加）';h.style.margin='14px 0 0';box.appendChild(h);
+var grid=document.createElement('div');grid.className='catalogGrid';
+r.results.forEach(function(res){
+var card=document.createElement('div');card.className='catalogCard';
+var title=document.createElement('b');title.textContent=res.name;card.appendChild(title);
+var host=document.createElement('div');host.className='host';host.textContent=res.host;card.appendChild(host);
+var p=document.createElement('p');p.textContent=res.desc||res.url;card.appendChild(p);
+var btn=document.createElement('button');btn.textContent='选这个，填入表单';btn.className='primary';
+btn.onclick=function(){
+$('ctName').value=res.name.replace(/\s*[-|·].*$/,'').slice(0,30)||res.name;
+$('ctType').value='web';
+$('ctTarget').value=res.url;
+$('ctIcon').value=$('ctName').value.slice(0,1);
+$('ctAdd').scrollIntoView({behavior:'smooth',block:'center'});
+$('ctName').focus();
+};
+card.appendChild(btn);grid.appendChild(card);
+});
+box.appendChild(grid);
+}
+$('btnWebSearch').onclick=webSearchTools;
+$('catSearch').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();webSearchTools();}});
+function openAddTool(){ $('catSearch').value=''; $('webSearchBox').innerHTML=''; renderCatalog(); addToolDlg.showModal();}
 $('btnAddTool').onclick=openAddTool;
 $('catSearch').addEventListener('input',renderCatalog);
 addToolDlg.querySelectorAll('.regionTabs button').forEach(function(b){
@@ -2589,8 +2820,9 @@ if(!tool){alert('先填工具名字');return;}
 if(type==='web'&&!tool.url){alert('网页工具要填网址');return;}
 if(type==='cli'&&!tool.cliCommand){alert('CLI 工具要填命令');return;}
 if(TOOLS.some(function(t){return t.id===tool.id})){alert('已有同名工具，换个名字');return;}
-customTools.push(tool); saveCustomTools();
-TOOLS.push(tool); AVATAR_COLORS[tool.id]=tool.color;
+var existCt=customTools.find(function(t){return t.id===tool.id;});
+if(existCt){Object.assign(existCt,tool);saveCustomTools();restoreTool(existCt);}
+else{customTools.push(tool); saveCustomTools(); restoreTool(tool);}
 renderCatalog(); renderTools(); renderHome();
 alert('已添加「'+tool.name+'」，可多账号、可拉进群聊。');
 };
