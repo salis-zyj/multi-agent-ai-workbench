@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('workbench', {
   updateGetState: () => ipcRenderer.invoke('update-get-state'),
   updateCheck: () => ipcRenderer.invoke('update-check'),
   updateDownload: () => ipcRenderer.invoke('update-download'),
-  updateInstall: () => ipcRenderer.invoke('update-install'),
+  updateInstall: (keepOld) => ipcRenderer.invoke('update-install', { keepOld: !!keepOld }),
+  updateRollback: (version) => ipcRenderer.invoke('update-rollback', version),
   onUpdateEvent: (cb) => { const fn = (_e, st) => cb(st); ipcRenderer.on('update-event', fn); return () => ipcRenderer.removeListener('update-event', fn); }
 });
