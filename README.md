@@ -1,4 +1,4 @@
-# 多智能体AI工作台
+# AgentParlor · 多智能体AI工作台
 
 一个把多个 AI 智能体收进同一个窗口的工作台，混搭布局，中文界面。
 
@@ -9,6 +9,19 @@
 - **DSH**（DeepSeek Harness）
 - **Gemini**（谷歌）
 - **Antigravity**（谷歌）
+
+## v0.7.1 品牌升级（AgentParlor + 专属图标）
+
+- **英文名 AgentParlor**：parlor 是「客厅/会客厅」，正对应把多个智能体拉进一个群聊客厅；中文名保留「多智能体AI工作台」易懂。选名前联网查过：AgentNest、AgentHub Studio、AgentCrew、SwarmDesk、CrewNest、AgentCabin 均已有同名软件，AgentParlor 精确搜索无同名。安装包改名 `AgentParlor-Setup-<版本>.exe`，窗口/左栏标题为「AgentParlor · 多智能体AI工作台」，桌面与开始菜单快捷方式仍叫「多智能体AI工作台」。
+- **专属图标**：科技节点风——深海军蓝底 + 发光连线，中心白色节点（工作台）汇聚六个彩色智能体节点。图标文本源 `build/icon.svg`，`scripts/generate-icon.js`（sharp）生成 `build/icon.png`/`app/icon.png`（512×512）与 `build/icon.ico`（16–256 多尺寸）；`npm run dist` 前经 `predist` 自动生成，CI 无需仓库带二进制图标。electron-builder 的 win icon、NSIS installer/uninstaller/header 图标、快捷方式与窗口图标统一用它，安装包不再是默认图标。
+- **改名不丢数据、不影响自动更新**：`appId` 保持 `com.saliszyj.multiagent.workbench` 不变（NSIS 升级识别与 electron-updater 连续性靠它）；主进程把 userData 目录固定回旧目录 `%APPDATA%\多智能体AI工作台`，登录分区/配置/窗口状态保留。安装目录名会随 productName 变为 AgentParlor，旧版目录可能残留空壳，可手动删。
+
+## v0.7.0 自动更新 + 更新日志
+
+- **自动更新**（electron-updater + GitHub Releases）：设置页「版本与更新」显示当前版本与「检查更新」；启动后延迟自动检查一次。发现新版本先弹窗/在设置页展示更新内容（Release 说明，可滚动查看），用户同意点「立即更新」才下载（带进度条），下载完提示「重启并安装」，不用再单独下载安装包。检查/下载失败如实提示并给「手动下载」兜底（去 Releases 下最新包覆盖安装，数据不丢）。
+- **更新日志**：设置页「更新日志」弹窗按版本倒序列出历次更新内容，当前版本有标注；内置数据在 `app/index.html` 的 `CHANGELOG`，从 v0.7.0 起每版同步维护，历史版本已简要补齐。
+- **发版要求（重要）**：每版 Release 说明必须写清本次改动，并与内置 `CHANGELOG` 首条保持一致（旧版更新弹窗展示的就是 Release 说明）。Release 资产除安装包外必须附 `latest.yml` 与 `*.blockmap`（构建工作流已自动上传），缺了旧版检查不到/下不了更新。安装包未签名，更新安装时 SmartScreen 可能提示，点「更多信息 → 仍要运行」。
+- **建群成员行修复**：成员名称与状态合并一列规整换行，群内名输入框不再挤压名称（名字不再竖着断行），建群/成员设置弹窗加宽，窄窗群内名换行整行。
 
 ## v0.6.6 弹窗关闭改进
 
@@ -114,7 +127,7 @@
 
 桌面版在网页界面外加了一层本机能力：点击启动器可以直接拉起本机已安装的 WorkBuddy、DSH、Gemini、Antigravity（找不到时可在设置里指定 exe 路径）。
 
-下载安装包：见本仓库 Releases 里的 `MultiAgentAIWorkbench-Setup-*.exe`（由 GitHub Actions 在 Windows 上自动构建）。
+下载安装包：见本仓库 Releases 里的 `AgentParlor-Setup-*.exe`（v0.7.1 起；旧版为 `MultiAgentAIWorkbench-Setup-*.exe`）（由 GitHub Actions 在 Windows 上自动构建）。v0.7.0 起软件内可自动更新（设置页检查更新），Release 资产含 `latest.yml` 与 `*.blockmap` 供更新使用。
 
 首次安装时 Windows SmartScreen 可能提示「未知发布者」（安装包暂未做代码签名）：点「更多信息」→「仍要运行」即可继续安装。
 

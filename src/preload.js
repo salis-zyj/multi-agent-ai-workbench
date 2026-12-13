@@ -24,5 +24,11 @@ contextBridge.exposeInMainWorld('workbench', {
   pcAgentPickDir: () => ipcRenderer.invoke('pc-agent-pick-dir'),
   pcAgentSetPerms: (perms) => ipcRenderer.invoke('pc-agent-set-perms', perms),
   pcAgentExec: (act) => ipcRenderer.invoke('pc-agent-exec', act),
-  pcAgentStop: () => ipcRenderer.invoke('pc-agent-stop')
+  pcAgentStop: () => ipcRenderer.invoke('pc-agent-stop'),
+  // 自动更新（v0.7.0）
+  updateGetState: () => ipcRenderer.invoke('update-get-state'),
+  updateCheck: () => ipcRenderer.invoke('update-check'),
+  updateDownload: () => ipcRenderer.invoke('update-download'),
+  updateInstall: () => ipcRenderer.invoke('update-install'),
+  onUpdateEvent: (cb) => { const fn = (_e, st) => cb(st); ipcRenderer.on('update-event', fn); return () => ipcRenderer.removeListener('update-event', fn); }
 });
