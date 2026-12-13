@@ -558,6 +558,13 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
   .v8BottomNav button{font-size:11px;padding:7px 1px}
   .v8CatalogGrid{grid-template-columns:1fr}
 }
+/* ===== v0.8.1 输入框焦点 / 导航简化 ===== */
+#cliView,#group{min-height:0}
+#cliOut,#msgs{min-height:0}
+#cliRow,#composer{position:relative;z-index:3;flex:none;background:var(--bg2)}
+#cliInput,#groupInput{pointer-events:auto!important;-webkit-user-select:text!important;user-select:text!important;position:relative;z-index:4}
+webview:not(.active){pointer-events:none!important}
+.v8BottomNav{grid-template-columns:repeat(5,1fr)}
 </style>
 </head>
 <body>
@@ -565,7 +572,7 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
 <aside id="side" data-style="sections" data-tab="tools">
   <div id="brand"><span class="brandMain"><span class="logo">多</span><span class="brandText"><b>AgentParlor</b><span>多智能体AI工作台</span></span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
   <div class="navItem active" id="navHome"><span class="nic">⌂</span><div><b data-i18n="home">首页</b><span data-i18n="homeSub">总览 · 点卡直达</span></div></div>
-  <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">工具 · 单干</b><span data-i18n="toolsSub">智能体与账号</span></div></div>
+  <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">本机</b><span data-i18n="toolsSub">本机软件启动</span></div></div>
   <div class="navItem" id="navGroups"><span class="nic">💬</span><div><b data-i18n="groups">群聊 · 协作</b><span data-i18n="groupsSub">多智能体协作</span></div></div>
   <div class="sideTabs" id="sideTabs">
     <button type="button" data-side-tab="tools" class="sel">工具 <span id="tabToolsCount">0</span></button>
@@ -593,12 +600,12 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
     <div id="topicsHead"><span style="font-size:12px;color:var(--muted)">当前群话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.8.0</b><button id="btnSideUpdate" type="button">检查更新</button></div>
+  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.8.1</b><button id="btnSideUpdate" type="button">检查更新</button></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
   <div id="top"><b id="curTool">未选择</b><span class="acct" id="curAcct"></span>
-    <button id="btnSearch">搜索工具、账号、群、话题… Ctrl+K</button>
+    <button id="btnSearch">搜索模型、本机、群、话题… Ctrl+K</button>
     <button id="btnTheme" title="深浅主题切换">深色主题</button>
     <button id="btnRightToggle" title="显示/隐藏右栏">右栏</button>
     <button id="btnReload">刷新</button><button id="btnBack">后退</button><button id="btnExt">浏览器打开</button>
@@ -651,7 +658,7 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
     </div>
     <aside id="agentPanel">
       <h2>浏览器智能体</h2>
-      <div class="hint">下指令，模型一步步操作左侧内嵌页（打开、点击、输入、读取）。干活的是你填密钥的模型，不是 Muse；铁律：最后一步提交/发布/发送/付款/删除/确认类动作一律先弹确认，你点了才执行，绝不自动完成。浏览器登录态在独立分区 persist:browser，与左侧工具账号分区互不相通，需在此重新登录。</div>
+      <div class="hint">下指令，模型一步步操作左侧内嵌页（打开、点击、输入、读取）。干活的是你填密钥的模型，不是 Muse；铁律：最后一步提交/发布/发送/付款/删除/确认类动作一律先弹确认，你点了才执行，绝不自动完成。浏览器登录态在独立分区 persist:browser，与左侧登录分区互不相通，需在此重新登录。</div>
       <div id="agentBanner"></div>
       <textarea id="agentCmd" placeholder="例如：打开小红书，搜索「运营周报」，把前三条笔记标题读给我"></textarea>
       <div id="agentRow">
@@ -703,13 +710,13 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
       <button type="button" data-settings-pane="general">通用</button>
       <button type="button" data-settings-pane="appearance">外观</button>
       <button type="button" data-settings-pane="local">本机版</button>
-      <div class="navHint">API 密钥不在这里堆放：添加 API 工具时填写，保存在对应工具下，工具详情里可改。</div>
+      <div class="navHint">API 密钥不在这里堆放：添加模型时填写，一个密钥对应一个模型，在模型页可改。</div>
     </nav>
     <div class="settingsPanes">
       <section class="settingsPane sel" data-pane="update">
         <h4>版本与更新</h4>
         <div class="updateBox">
-          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.8.0</span>
+          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.8.1</span>
             <button id="btnCheckUpdate">检查更新</button>
             <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
             <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
@@ -726,12 +733,6 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
       </section>
       <section class="settingsPane" data-pane="general">
         <h4>通用</h4>
-        <label>侧边栏样式</label>
-        <select id="cfgSidebarStyle">
-          <option value="sections">分区折叠（工具/群聊/话题同屏）</option>
-          <option value="tabs">页签切换（一屏只看一类）</option>
-        </select>
-        <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:6px">切换立即生效并记住；窄窗仍自动折叠为图标栏。</div>
         <h5 data-i18n="language">界面语言</h5>
         <label>Language / 语言（默认按系统语言）</label>
         <select id="cfgLang"><option value="zh">中文</option><option value="en">English</option></select>
@@ -807,7 +808,7 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
     <div class="koTitle">安装前请选择：是否保留旧版？</div>
     <label><input type="radio" name="keepOld" id="keepOldYes" checked><span><b>保留旧版（推荐）</b>：多占约 80MB 磁盘空间（旧版安装包）；新版出问题可在设置页一键回退。</span></label>
     <label><input type="radio" name="keepOld" id="keepOldNo"><span><b>不保留旧版</b>：省空间，更新完成后清理旧版备份与更新缓存；但无法回退，新版有问题只能等修复版。</span></label>
-    <div class="koNote">两种选择都不影响账号数据与登录状态。注意：回退时，新版产生的数据可能与旧版不兼容。</div>
+    <div class="koNote">两种选择都不影响模型与会话数据与登录状态。注意：回退时，新版产生的数据可能与旧版不兼容。</div>
   </div>
   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px">
     <button id="updateDlgManual">手动下载</button>
@@ -846,7 +847,7 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
 
 <dialog id="searchDlg">
   <h3>全局搜索</h3>
-  <input id="searchInput" placeholder="搜工具、账号、群、话题、功能…">
+  <input id="searchInput" placeholder="搜工具、模型、群、话题、功能…">
   <div id="searchResults"></div>
 </dialog>
 <input type="file" id="avatarFile" accept="image/*" style="display:none">
@@ -928,13 +929,17 @@ var avatars=JSON.parse(localStorage.getItem('avatars')||'{}');
 function saveAvatars(){try{localStorage.setItem('avatars',JSON.stringify(avatars))}catch(e){alert('头像图片太大存不下');}}
 var AVATAR_COLORS={muse:'#e07856',workbuddy:'#22a06b',dsh:'#4f7df9','dsh-client':'#4f7df9',gemini:'#9b6df3','gemini-api':'#9b6df3','gemini-cli':'#9b6df3','deepseek-api':'#4f7df9','kimi-api':'#111827','qwen-api':'#7c3aed','chatgpt-api':'#10a37f','claude-api':'#d97757',antigravity:'#e8a13a',deepseek:'#4f7df9',group:'#5b6b8c',me:'#7d8aa5'};
 function avatarKey(tool,acct){return tool+'::'+(acct||'')}
-function avatarEl(tool,acct,name,small){
+function avatarEl(tool,acct,name,small,interactive){
   var d=document.createElement('span');d.className='avatar'+(small?' sm':'');
   var img=avatars[avatarKey(tool,acct)];
   if(img){d.style.backgroundImage='url("'+img+'")';}
   else{d.style.background=AVATAR_COLORS[tool]||'#5b6b8c';d.textContent=(name||tool||'?').slice(0,1).toUpperCase();}
-  d.title='点此换头像：'+(name||tool)+(acct?' · '+acct:'');
-  d.onclick=function(e){e.stopPropagation();pickAvatar(tool,acct);};
+  // 头像默认只是展示，点击应冒泡给所在会话/群聊行；只有明确传入 interactive
+  // 的详情页头像才换头像，避免点群聊左侧头像误弹文件选择器。
+  if(interactive){
+    d.title='点此换头像：'+(name||tool)+(acct?' · '+acct:'');
+    d.onclick=function(e){e.stopPropagation();pickAvatar(tool,acct);};
+  }
   return d;
 }
 var avatarTarget=null;
@@ -995,8 +1000,8 @@ function renderTools(){
       b.onclick=e=>{e.stopPropagation();openTool(t,a)}; row.appendChild(b);
     });
     if(!t.localOnly){
-      const add=document.createElement('button'); add.textContent='+账号';
-      add.onclick=e=>{e.stopPropagation();const n='账号'+(accts.length+1);accts.push(n);saveAccounts();renderTools();openTool(t,n)};
+      const add=document.createElement('button'); add.textContent='+模型';
+      add.onclick=e=>{e.stopPropagation();const n=window.__v8CreateInstance?window.__v8CreateInstance(t):'账号'+(accts.length+1);if(!window.__v8CreateInstance){accts.push(n);saveAccounts();}renderTools();openTool(t,n)};
       row.appendChild(add);
     }
     if(t.local){
@@ -1367,7 +1372,6 @@ $('btnSettings').onclick=async()=>{
   $('cfgWorkbuddy').value=(cfg.apps&&cfg.apps.workbuddy)||'';
   $('cfgDsh').value=(cfg.apps&&cfg.apps.dsh)||'';
   $('cfgAntigravity').value=(cfg.apps&&cfg.apps.antigravity)||'';
-  var sb=$('cfgSidebarStyle'); if(sb)sb.value=localStorage.getItem('sidebarStyle')==='tabs'?'tabs':'sections';
   dlg.querySelectorAll('input,textarea,select,button').forEach(el=>{el.disabled=false;if('readOnly' in el)el.readOnly=false;});
   dlg.showModal();
   requestAnimationFrame(()=>{const target=$('btnCheckUpdate');if(target)target.focus();});
@@ -1420,7 +1424,7 @@ function renderTabs(){
   add.onclick=()=>newTab('https://www.baidu.com'); bar.appendChild(add);
   const note=document.createElement('span');
   note.style.cssText='font-size:12px;color:#6b7280;margin-left:8px';
-  note.textContent='登录分区：persist:browser（与工具账号分区独立）';
+  note.textContent='登录分区：persist:browser（与登录分区独立）';
   bar.appendChild(note);
 }
 function newTab(url){
@@ -1961,7 +1965,7 @@ async function setContext(scene){
   }
   $('ctxTitle').textContent='上下文';
   $('ctxSub').textContent=current?('单干：'+current.tool+' · '+current.acct+'。文件预览在下方。'):'文件预览在下方。';
-  $('ctxBody').innerHTML='<div style="color:var(--muted);line-height:1.8">单干模式：左侧点账号进独立窗口；协作就进群聊（项目群看文件、任务群看任务）。</div>';
+  $('ctxBody').innerHTML='<div style="color:var(--muted);line-height:1.8">单干模式：左侧点模型进独立窗口；协作就进群聊（项目群看文件、任务群看任务）。</div>';
 }
 window.setContext=setContext;
 
@@ -2252,7 +2256,7 @@ function searchItems(q){
   q=String(q||'').trim().toLowerCase();
   const items=[];
   TOOLS.forEach(t=>acctList(t).forEach(a=>items.push({
-    label:t.name+' · '+a,kind:'工具账号',tool:t.id,acct:a,
+    label:t.name+' · '+a,kind:'模型',tool:t.id,acct:a,
     run:()=>openTool(t,a)})));
   groups.forEach(g=>items.push({label:g.name+'（'+GROUP_MODES[g.mode]+'）',kind:'群聊',tool:'group',acct:g.id,run:()=>openGroup(g.id)}));
   topics.forEach(t=>items.push({label:t.title,kind:'话题',tool:'group',acct:t.groupId,
@@ -2310,7 +2314,7 @@ workbuddy:{type:'client',exeNames:['WorkBuddy.exe']},
 antigravity:{type:'client',exeNames:['Antigravity.exe']}
 };
 TOOLS.forEach(function(t){ Object.assign(t, TOOL_META[t.id]||{});});
-// 老用户：原网页内嵌工具保留继续用（账号分区/登录态不丢）；新装默认只带 API/CLI/客户端，网页版在添加工具里选
+// 老用户：原网页内嵌工具保留继续用（登录分区/登录态不丢）；新装默认只带 API/CLI/客户端，网页版在添加工具里选
 var LEGACY_WEB_TOOLS=[
  {id:'muse',name:'Muse 网页版',desc:'Meta 智能体，网页版内嵌',type:'web',url:'https://muse.ai'},
  {id:'gemini',name:'Gemini 网页版',desc:'谷歌智能体，网页版内嵌',type:'web',url:'https://gemini.google.com/app',providerId:'gemini'},
@@ -2324,12 +2328,12 @@ customTools.forEach(function(t){
 if(!TOOLS.some(function(x){return x.id===t.id})) TOOLS.push(t);
 AVATAR_COLORS[t.id]=t.color;
 });
-// 已移除工具（默认工具也可移除；只隐藏入口，不删账号分区/登录数据，重新添加即恢复）
+// 已移除工具（默认工具也可移除；只隐藏入口，不删登录分区/登录数据，重新添加即恢复）
 var removedToolIds=JSON.parse(localStorage.getItem('removedTools')||'[]');
 function saveRemovedTools(){localStorage.setItem('removedTools',JSON.stringify(removedToolIds));}
 for(var _ri=TOOLS.length-1;_ri>=0;_ri--){if(removedToolIds.indexOf(TOOLS[_ri].id)>=0)TOOLS.splice(_ri,1);}
 function removeToolById(id,name){
-if(!confirm('移除「'+name+'」？只是从左栏/首页隐藏，不删除账号登录数据，之后在「添加工具」里重新添加即可恢复。'))return false;
+if(!confirm('移除「'+name+'」？只是从左栏/首页隐藏，不删除登录数据，之后在「添加工具」里重新添加即可恢复。'))return false;
 if(removedToolIds.indexOf(id)<0)removedToolIds.push(id);
 saveRemovedTools();
 for(var i=TOOLS.length-1;i>=0;i--){if(TOOLS[i].id===id)TOOLS.splice(i,1);}
@@ -2348,7 +2352,7 @@ function acctList(t){
 if(!accounts[t.id] ||!accounts[t.id].length) accounts[t.id]=[t.type==='client'?'本机版':t.type==='api'?'API':t.type==='cli'?'CLI':'账号1'];
 return accounts[t.id];
 }
-// 内嵌页真实状态（按账号分区）：idle 未打开 / loading 加载中 / open 页面已打开 / login 待登录 / error 加载失败
+// 内嵌页真实状态（按登录分区）：idle 未打开 / loading 加载中 / open 页面已打开 / login 待登录 / error 加载失败
 var webStates={};
 var clientStates={}; // idle 未启动 / launched 本次已启动 / error 启动失败（只由明确点启动按钮改变）
 function webStateKey(t,acct){return t.id+'::'+acct;}
@@ -2455,7 +2459,7 @@ setWebState(key,'error',e.validatedURL||curUrl());
 });
 }
 // ---------- 语言 ----------
-var I18N_EXTRA = { zh:{appName:'AgentParlor · 多智能体AI工作台',toolAccounts:'工具账号',groupChats:'群聊'},
+var I18N_EXTRA = { zh:{appName:'AgentParlor · 多智能体AI工作台',toolAccounts:'模型',groupChats:'群聊'},
 en:{appName:'AgentParlor',toolAccounts:'Tool accounts',groupChats:'Groups'}};
 function applyLang(){
 document.documentElement.lang = lang==='zh'?'zh-CN':'en';
@@ -2537,8 +2541,8 @@ if(current&&current.tool===t.id&&current.acct===a) btn.className='primary';
 btn.onclick=function(e){e.stopPropagation();openTool(t,a);};
 row.appendChild(btn);
 });
-var add=document.createElement('button'); add.textContent='+账号'; add.title='多账号独立登录态';
-add.onclick=function(e){e.stopPropagation();var n='账号'+(accts.length+1);accts.push(n);saveAccounts();renderTools();openTool(t,n);};
+var add=document.createElement('button'); add.textContent='+模型'; add.title='多登录隔离';
+add.onclick=function(e){e.stopPropagation();var n=window.__v8CreateInstance?window.__v8CreateInstance(t):'账号'+(accts.length+1);if(!window.__v8CreateInstance){accts.push(n);saveAccounts();}renderTools();openTool(t,n);};
 row.appendChild(add);
 if(t.type==='client' || t.local){
 var launch=document.createElement('button'); launch.textContent='启动本机版';
@@ -2620,7 +2624,7 @@ home.appendChild(sec);
 var grid=document.createElement('div'); grid.className='cardGrid'; home.appendChild(grid);
 return grid;
 }
-var tg=section(T('tools').split(' · ')[0], lang==='en'?'Solo · multi-account':'单干 · 多账号独立登录',
+var tg=section(T('tools').split(' · ')[0], lang==='en'?'Solo · multi-account':'单干 · 多模型独立登录',
 lang==='en'?'Manage all →':'管理全部 →', function(){ openAddTool();});
 TOOLS.forEach(function(t){
 var st=toolStatus(t);
@@ -2674,13 +2678,13 @@ box.innerHTML='';
 var st=toolStatus(t);
 var card=document.createElement('div'); card.className='tdCard';
 var head=document.createElement('div'); head.className='tdHead';
-head.appendChild(avatarEl(t.id,acct,t.icon||t.name));
+head.appendChild(avatarEl(t.id,acct,t.icon||t.name,false,true));
 var ht=document.createElement('div');
 var h2=document.createElement('h2'); h2.textContent=t.name; ht.appendChild(h2);
 var desc=document.createElement('p'); desc.textContent=t.desc||'本机版工具，在它自己的窗口里使用。'; ht.appendChild(desc);
 head.appendChild(ht); card.appendChild(head);
 var meta=document.createElement('div'); meta.className='tdMeta';
-[['类型','客户端 / 本机版'],['当前账号',acct||'本机版'],['全部账号',acctList(t).join('、')],['状态',st.text],['安装路径','读取中…']].forEach(function(x){
+[['类型','客户端 / 本机版'],['当前',acct||'本机版'],['全部',acctList(t).join('、')],['状态',st.text],['安装路径','读取中…']].forEach(function(x){
 var row=document.createElement('div'); row.className='tdRow';
 var b=document.createElement('b'); b.textContent=x[0];
 var sp=document.createElement('span'); sp.textContent=x[1]; if(x[0]==='安装路径')sp.id='tdPath';
@@ -2812,7 +2816,7 @@ if(t&&t.type==='cli') return {can:false,text:'CLI 未填命令'};
 if(t&&t.type==='api') return {can:false,text:'没填 API 密钥，在工具详情填'};
 return {can:false,text:'没填密钥，在工具详情填'};
 }
-// ---------- 群成员：消息/@ 显示群内名 + 原工具账号 ----------
+// ---------- 群成员：消息/@ 显示群内名 + 原模型 ----------
 function msgEl(m){
 var d=document.createElement('div'); d.className='msg'+(m.role==='user'?' me':'');
 var who=document.createElement('div'); who.className='who';
@@ -3135,7 +3139,7 @@ if(TOOLS.some(function(t){return t.id===item.id}))return item.id;
 var keys=Object.keys(CATALOG_DEFAULT_MAP).filter(function(k){return CATALOG_DEFAULT_MAP[k]===item.id;});
 var present=keys.find(function(k){return TOOLS.some(function(t){return t.id===k});});
 if(present)return present;
-// 已移除的默认/老工具：返回原 id 以便恢复原定义（账号分区不丢）
+// 已移除的默认/老工具：返回原 id 以便恢复原定义（登录分区不丢）
 var def=keys.find(function(k){return DEFAULT_TOOL_DEFS.some(function(t){return t.id===k});});
 return def||item.id;
 }
@@ -3187,7 +3191,7 @@ box.appendChild(grid);
 }
 function addCatalogTool(item){
 var defId=catalogToolId(item);
-// 默认工具重新添加：恢复原定义（账号分区还在，登录态不丢）
+// 默认工具重新添加：恢复原定义（登录分区还在，登录态不丢）
 var def=DEFAULT_TOOL_DEFS.find(function(t){return t.id===defId;});
 if(def&&defId!==item.id){restoreTool(Object.assign({},def));renderCatalog();renderTools();renderHome();return;}
 // 之前添加又移除的自定义/目录工具：恢复原记录
@@ -3271,7 +3275,7 @@ if(existCt){Object.assign(existCt,tool);saveCustomTools();restoreTool(existCt);}
 else{customTools.push(tool); saveCustomTools(); restoreTool(tool);}
 renderCatalog(); renderTools(); renderHome();
 resetCustomToolForm();
-if(showAlert!==false)alert('已添加「'+tool.name+'」，可多账号、可拉进群聊。');
+if(showAlert!==false)alert('已添加「'+tool.name+'」，可多模型、可拉进群聊。');
 return true;
 }
 $('ctAdd').onclick=function(){addCustomToolFromForm(true);};
@@ -3482,8 +3486,8 @@ list.appendChild(row);
 });
 div.appendChild(list);
 var actions=document.createElement('div'); actions.className='acctActions';
-var add=document.createElement('button'); add.textContent='+账号'; add.title='多账号独立登录态/独立对话';
-add.onclick=function(e){e.stopPropagation();var n='账号'+(accts.length+1);accts.push(n);saveAccounts();renderTools();openTool(t,n);};
+var add=document.createElement('button'); add.textContent='+模型'; add.title='多模型独立对话';
+add.onclick=function(e){e.stopPropagation();var n=window.__v8CreateInstance?window.__v8CreateInstance(t):'账号'+(accts.length+1);if(!window.__v8CreateInstance){accts.push(n);saveAccounts();}renderTools();openTool(t,n);};
 actions.appendChild(add);
 if(t.type==='client'||t.local){
 var launch=document.createElement('button'); launch.textContent='启动本机版';
@@ -3504,7 +3508,7 @@ document.body.dataset.nav=kind;
 hideMainViews(); $('home').classList.add('open');
 var home=$('home'); home.innerHTML='';
 var h=document.createElement('h1');
-h.textContent=kind==='tools'?'工具 · 单干':'群聊 · 协作';
+h.textContent=kind==='tools'?'本机':'群聊 · 协作';
 home.appendChild(h);
 var sub=document.createElement('div'); sub.className='sub';
 sub.textContent=kind==='tools'?'全部工具与状态都在这里，点卡打开具体工具；默认 API/CLI 版，网页版在添加工具里选'
@@ -3522,7 +3526,7 @@ TOOLS.forEach(function(t){
 var st=toolStatus(t);
 var sk=skillsForTool(t.id,acctList(t)[0]);
 grid.appendChild(homeCard(t.id,acctList(t)[0],t.name,
-(t.desc||'')+'\n账号：'+acctList(t).join('、')+'\n技能：'+skillNamesText(sk),
+(t.desc||'')+'\n模型：'+acctList(t).join('、')+'\n技能：'+skillNamesText(sk),
 st.text,st.grey,(t.type==='client'||t.localOnly)?T('view'):T('open'),
 function(){overviewKind='';openTool(t,acctList(t)[0]);},st.state));
 });
@@ -3666,7 +3670,7 @@ history=[{role:'system',content:history[0].content+extra}].concat(history.slice(
 return _callProvider(p,history,onDelta,signal);
 };
 // 精确到群成员（含指定账号技能）：sendGroup 占位时记录成员，runOne 前把技能写进该成员历史
-// 上面的 callProvider 包装按工具注入；指定到具体账号的技能在下面补齐
+// 上面的 callProvider 包装按工具注入；指定到具体模型的技能在下面补齐
 var _sendGroup=sendGroup;
 sendGroup=async function(){
 await _sendGroup();
@@ -3696,26 +3700,27 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.8.0';
+var APP_VERSION='0.8.1';
 var CHANGELOG=[
-{version:'0.8.0',date:'2026-12-13',notes:'整合版真能聊：左栏改为新建会话/新建群聊+搜索+会话列表，单聊与群聊混排并带对话/群聊小标签、预览和时间，打开软件默认进最近会话，不再藏会话。\n模型与工具分开管理：API 模型添加时填密钥并保存在该模型账号下，可改名、切换/自填模型、未填密钥明确提示；本机版归工具·单干并标注启动外部软件，网页内嵌账号多账号隔离。\n默认模型更新：Gemini 默认 gemini-3.8-flash，DeepSeek/Kimi/通义/智谱/ChatGPT/Claude/Grok 同步现行默认，旧默认自动迁移。\n群聊 @ 谁谁答、主智能体最后汇总，消息标注成员与模型；技能支持共享/指定、网上链接下载、手动上传和手动输入，指定时无账号会提示先添加。\n只展示已添加、建群只选已添加；老工具/账号/群聊/密钥/技能数据保留迁移。'},
- {version:'0.7.5',date:'2026-12-13',notes:'修复更新安装弹窗布局崩坏：保留/不保留旧版选项横排正常、单选钮与文字对齐；更新内容优先显示内置版本说明，不再显示 PR 标题与 Full Changelog 链接行。\n删除账号会先弹窗提示连带删除账号数据，确认后经主进程清除该账号登录分区（Cookie/登录态/缓存）与本机对话/头像，不影响其他账号；删最后一个账号会同时移出已添加列表。\n左栏重新设计双样式：分区折叠（默认）与页签切换，设置「通用」里可自由切换并记住；账号一行紧凑排、分区带数量、底部版本号+检查更新，窄窗保持图标栏。左上角 AgentParlor 与中文名两行完整显示不再截断。\n只展示已添加工具：左栏/首页/总览/搜索只显示自己添加过的，没添加的去添加工具目录里加；建群与成员设置只能选已添加工具的账号。\n群聊总览新建入口统一为一个主按钮，不再重复。\n设置弹窗改横向宽版（左分类、右内容：版本与更新/通用/外观/本机版）；API 密钥移出设置，添加 API 工具时填写并保存在对应工具下，工具详情「工具密钥」可掩码查看/修改；老用户已填密钥与自定义服务自动迁移到对应工具，不丢。'},
- {version:'0.7.4',date:'2026-12-13',notes:'左栏工具账号一个账号一行：每账号独立行、间距舒展，工具名/账号/状态一眼看清，窄窗保持图标栏。\n「工具 · 单干」点开是工具总览（全部工具卡片+状态+添加入口），点左栏具体工具/账号才打开该工具；「群聊 · 协作」同理进群聊总览，点具体群才进群，不再和点具体工具效果一样。\n默认工具改 CLI/API 版：新装默认带 DeepSeek/Gemini/Kimi/通义/ChatGPT/Claude API 与 Gemini CLI，填 API 密钥即可单聊、群聊自动回复；网页内嵌版在添加工具时选（目录里同一工具分 API版/网页版/CLI版/客户端版）。老用户原内嵌工具与账号保留继续用，数据不丢。\n首页新增技能模块：内置周报写作、代码审查、头脑风暴、文件整理，可新增/编辑/删除技能（名称+说明+提示词），每技能可全部智能体共享或指定智能体专用；群聊/单聊调用时注入该智能体可用技能，界面显示挂载情况。\n含 v0.7.3 两修复：Gemini 内嵌 UA 与内置 Chromium 一致、拦截时明确提示并给填密钥/浏览器打开兜底；复制密钥后设置输入框可点击粘贴保存。'},
- {version:'0.7.3',date:'2026-12-13',notes:'修复 Gemini 网页内嵌提示浏览器不受支持：内嵌页 UA 改为与内置 Chromium 大版本一致的普通 Chrome，不再写死旧版本；同步 sec-ch-ua 客户端提示，Google 登录弹窗留在同一账号分区打开。若 Google 仍按政策拦截内嵌登录，界面会明确说明并提供填 API 密钥进群聊或浏览器打开兜底，不再只停在对方报错页。\n修复复制 API 密钥后打开设置输入框无法操作：弹窗打开时暂停内嵌网页的焦点与点击层，自动聚焦密钥输入框，所有设置输入框可点击、粘贴、编辑并保存。'},
- {version:'0.7.2',date:'2026-12-13',notes:'更新安装前必须选择是否保留旧版：保留则备份旧版安装包（约80MB，留最近2个），新版出问题可在设置页「版本与更新」一键回退；不保留则更新完成后自动清理旧版备份、更新缓存与旧安装包残留，省空间但无法回退。\n两种选择都不影响账号数据与登录；回退时新版数据可能与旧版不兼容。退出软件不再静默安装已下载的更新，安装前一定先让你选。'},
+{version:'0.8.1',date:'2026-12-13',notes:'修复单聊/群聊输入框不能输入：聊天输入区置顶可点击，打开会话自动聚焦，内嵌网页不再抢焦点；模型切换立即生效，发送请求使用当前选中模型名，历史报错不再冒充当前模型。\n模型与会话分开：一个密钥对应一个模型，默认名如 DeepSeek，新增同类密钥自动编号 DeepSeek-01，相同密钥提示该密钥已存在、不重复添加；全界面去掉账号叫法。同一模型可用在多个会话，每个会话和每个群聊可给模型起不同名字，群聊 @ 使用群内名。\n导航简化为首页/模型/本机/技能/设置：模型页只管模型，本机页只放本机版启动，技能页只管技能，首页不动；左栏不再常驻已添加模型列表。\n设置删除侧边栏样式等失效项，只保留生效设置。老模型、密钥、会话、群聊自动迁移不丢。'},
+{version:'0.8.0',date:'2026-12-13',notes:'整合版真能聊：左栏改为新建会话/新建群聊+搜索+会话列表，单聊与群聊混排并带对话/群聊小标签、预览和时间，打开软件默认进最近会话，不再藏会话。\n模型与工具分开管理：API 模型添加时填密钥并保存在该模型下，可改名、切换/自填模型、未填密钥明确提示；本机版归本机并标注启动外部软件，网页内嵌账号多登录隔离。\n默认模型更新：Gemini 默认 gemini-3.8-flash，DeepSeek/Kimi/通义/智谱/ChatGPT/Claude/Grok 同步现行默认，旧默认自动迁移。\n群聊 @ 谁谁答、主智能体最后汇总，消息标注成员与模型；技能支持共享/指定、网上链接下载、手动上传和手动输入，指定时无账号会提示先添加。\n只展示已添加、建群只选已添加；老工具/模型/群聊/密钥/技能数据保留迁移。'},
+ {version:'0.7.5',date:'2026-12-13',notes:'修复更新安装弹窗布局崩坏：保留/不保留旧版选项横排正常、单选钮与文字对齐；更新内容优先显示内置版本说明，不再显示 PR 标题与 Full Changelog 链接行。\n删除模型会先弹窗提示连带删除模型与会话数据，确认后经主进程清除该模型登录分区（Cookie/登录态/缓存）与本机对话/头像，不影响其他模型；删最后一个模型会同时移出已添加列表。\n左栏重新设计双样式：分区折叠（默认）与页签切换，设置「通用」里可自由切换并记住；账号一行紧凑排、分区带数量、底部版本号+检查更新，窄窗保持图标栏。左上角 AgentParlor 与中文名两行完整显示不再截断。\n只展示已添加工具：左栏/首页/总览/搜索只显示自己添加过的，没添加的去添加工具目录里加；建群与成员设置只能选已添加工具的账号。\n群聊总览新建入口统一为一个主按钮，不再重复。\n设置弹窗改横向宽版（左分类、右内容：版本与更新/通用/外观/本机版）；API 密钥移出设置，添加 API 工具时填写并保存在对应工具下，工具详情「工具密钥」可掩码查看/修改；老用户已填密钥与自定义服务自动迁移到对应工具，不丢。'},
+ {version:'0.7.4',date:'2026-12-13',notes:'左栏模型一个账号一行：每账号独立行、间距舒展，工具名/账号/状态一眼看清，窄窗保持图标栏。\n「本机」点开是工具总览（全部工具卡片+状态+添加入口），点左栏具体工具/账号才打开该工具；「群聊 · 协作」同理进群聊总览，点具体群才进群，不再和点具体工具效果一样。\n默认工具改 CLI/API 版：新装默认带 DeepSeek/Gemini/Kimi/通义/ChatGPT/Claude API 与 Gemini CLI，填 API 密钥即可单聊、群聊自动回复；网页内嵌版在添加工具时选（目录里同一工具分 API版/网页版/CLI版/客户端版）。老用户原内嵌工具与账号保留继续用，数据不丢。\n首页新增技能模块：内置周报写作、代码审查、头脑风暴、文件整理，可新增/编辑/删除技能（名称+说明+提示词），每技能可全部智能体共享或指定智能体专用；群聊/单聊调用时注入该智能体可用技能，界面显示挂载情况。\n含 v0.7.3 两修复：Gemini 内嵌 UA 与内置 Chromium 一致、拦截时明确提示并给填密钥/浏览器打开兜底；复制密钥后设置输入框可点击粘贴保存。'},
+ {version:'0.7.3',date:'2026-12-13',notes:'修复 Gemini 网页内嵌提示浏览器不受支持：内嵌页 UA 改为与内置 Chromium 大版本一致的普通 Chrome，不再写死旧版本；同步 sec-ch-ua 客户端提示，Google 登录弹窗留在同一登录分区打开。若 Google 仍按政策拦截内嵌登录，界面会明确说明并提供填 API 密钥进群聊或浏览器打开兜底，不再只停在对方报错页。\n修复复制 API 密钥后打开设置输入框无法操作：弹窗打开时暂停内嵌网页的焦点与点击层，自动聚焦密钥输入框，所有设置输入框可点击、粘贴、编辑并保存。'},
+ {version:'0.7.2',date:'2026-12-13',notes:'更新安装前必须选择是否保留旧版：保留则备份旧版安装包（约80MB，留最近2个），新版出问题可在设置页「版本与更新」一键回退；不保留则更新完成后自动清理旧版备份、更新缓存与旧安装包残留，省空间但无法回退。\n两种选择都不影响模型与会话数据与登录；回退时新版数据可能与旧版不兼容。退出软件不再静默安装已下载的更新，安装前一定先让你选。'},
  {version:'0.7.1',date:'2026-12-13',notes:'品牌升级：英文名定为 AgentParlor（中文名仍是「多智能体AI工作台」），安装包改名 AgentParlor-Setup，窗口与左栏标题同步。\n专属图标：深海军蓝底+群聊气泡+多智能体节点，安装包、桌面/开始菜单快捷方式、窗口图标统一，不再是默认图标。\n改名不丢数据：appId 保持不变，用户数据目录固定沿用旧目录，登录状态与配置保留，自动更新照常。'},
  {version:'0.7.0',date:'2026-12-13',notes:'新增自动更新：设置页可检查更新，启动后也会自动检查一次；发现新版本先展示更新内容（可滚动查看），同意后直接下载、下载完提示重启安装，不用再单独下安装包。\n新增更新日志：设置页「更新日志」按版本倒序列出历次更新内容，当前版本有标注。\n修复建群/成员设置里成员行挤压变形：名称与状态合并为一列规整换行，群内名输入框不再挤压名称，弹窗加宽。'},
  {version:'0.6.6',date:'2026-12-13',notes:'所有弹窗右上角统一加 ✕（标题栏固定，滚动时不消失），点 ✕、点遮罩、按 Esc 都能关。\n有未保存改动时先提示「保存并关闭 / 放弃改动 / 取消」；即时生效的项不算未保存。'},
  {version:'0.6.5',date:'2026-12-13',notes:'防误启动：左栏/首页点击本机版工具只选中看详情，不再自动启动第三方软件；只有点「启动本机版」才启动。群聊 @ 本机版成员不自动启动。'},
- {version:'0.6.4',date:'2026-12-13',notes:'已添加工具可取消添加（不删登录数据，重新添加恢复）；目录没有的工具可联网搜索官网添加。\n内嵌网页加载中提示、失败重试；状态点真实化（灰未打开/黄加载中/绿页面已打开/橙待登录/红失败）。\n左栏工具账号与群聊列表同时显示；打开默认最大化。'},
+ {version:'0.6.4',date:'2026-12-13',notes:'已添加工具可取消添加（不删登录数据，重新添加恢复）；目录没有的工具可联网搜索官网添加。\n内嵌网页加载中提示、失败重试；状态点真实化（灰未打开/黄加载中/绿页面已打开/橙待登录/红失败）。\n左栏模型与群聊列表同时显示；打开默认最大化。'},
  {version:'0.6.3',date:'2026-12-13',notes:'滚动条适配深/浅主题；窗口变窄自动收缩（右栏隐藏、左栏图标栏、卡片单列）。\n三大归集真切换；新建群聊弹窗自适应。'},
  {version:'0.6.2',date:'2026-12-13',notes:'修复卸载脚本打包问题，八项优化正式出包：首页卡片墙、设置齿轮与顶栏场景化、群对话内搜索、建群自由选+主智能体+群内名、添加工具国内/国外目录、中英文切换、本机版自动找 exe、卸载残留清理。'},
- {version:'0.6.0',date:'2026-12-13',notes:'首页+三大归集（首页/工具·单干/群聊·协作）、左下角版本号；群对话搜索高亮跳转；建群自由选成员、主智能体汇总、群内命名；添加工具目录与自定义工具；语言切换；CLI/客户端本机版接入说明与自动查找；卸载清理。'},
+ {version:'0.6.0',date:'2026-12-13',notes:'首页+三大归集（首页/本机/群聊·协作）、左下角版本号；群对话搜索高亮跳转；建群自由选成员、主智能体汇总、群内命名；添加工具目录与自定义工具；语言切换；CLI/客户端本机版接入说明与自动查找；卸载清理。'},
  {version:'0.5.0',date:'2026-12-12',notes:'大升级：左栏统一导航、Ctrl+K 全局搜索、群聊三模式（项目群/任务群/自由群）、深浅主题与强调色、自定义背景图、智能体头像。'},
  {version:'0.4.0',date:'2026-12-12',notes:'内置浏览器+浏览器智能体：多标签内嵌浏览器，模型按指令操作网页；最终动作（提交/发布/付款/删除等）一律先弹确认，密码框不自动填写。'},
  {version:'0.3.0',date:'2026-12-12',notes:'话题与历史持久化、流式输出、Markdown 渲染、复制/导出、一问多答并排、助手预设、OpenAI 兼容自定义服务、附件进对话。'},
- {version:'0.2.1',date:'2026-12-12',notes:'修复内嵌页登录弹窗分区隔离，多账号登录态不串号。'},
- {version:'0.2.0',date:'2026-12-12',notes:'真能用版：内嵌 Muse/Gemini/DeepSeek 网页版、多账号独立分区、本机版点卡启动、群聊填 API 密钥真回复、右侧文件预览、分栏可拖。'}
+ {version:'0.2.1',date:'2026-12-12',notes:'修复内嵌页登录弹窗分区隔离，多模型登录态不串号。'},
+ {version:'0.2.0',date:'2026-12-12',notes:'真能用版：内嵌 Muse/Gemini/DeepSeek 网页版、多模型独立分区、本机版点卡启动、群聊填 API 密钥真回复、右侧文件预览、分栏可拖。'}
 ];
 (function(){
 var FALLBACK='https://github.com/salis-zyj/multi-agent-ai-workbench/releases/latest';
@@ -3765,7 +3770,7 @@ function renderBackups(){
       var btn=document.createElement('button'); btn.textContent='回退到 v'+b.version;
       btn.onclick=async function(){
         if(btn.dataset.armed!=='1'){
-          btn.dataset.armed='1'; btn.textContent='确认回退？账号数据保留，新版数据可能不兼容旧版';
+          btn.dataset.armed='1'; btn.textContent='确认回退？模型与会话数据保留，新版数据可能不兼容旧版';
           setTimeout(function(){ if(btn.isConnected){btn.dataset.armed='';btn.textContent='回退到 v'+b.version;} },6000);
           return;
         }
@@ -3781,7 +3786,7 @@ function renderBackups(){
   }
   var cr=state.cleanupResult, crBox=$('cleanupResult');
   if(crBox){
-    crBox.textContent=cr?('上次更新（v'+cr.fromVersion+' → v'+cr.toVersion+'）选了不保留旧版，已清理 '+(cr.removed?cr.removed.length:0)+' 处、释放约 '+fmtMB(cr.freedBytes)+'；软件本体与账号数据未动。'):'';
+    crBox.textContent=cr?('上次更新（v'+cr.fromVersion+' → v'+cr.toVersion+'）选了不保留旧版，已清理 '+(cr.removed?cr.removed.length:0)+' 处、释放约 '+fmtMB(cr.freedBytes)+'；软件本体与模型与会话数据未动。'):'';
   }
 }
 function render(st){
@@ -4286,18 +4291,20 @@ addCustomToolFromForm=async function(showAlert){
   return ok;
 };
 
-// ---------- 3) 删除账号连带删数据 ----------
+// ---------- 3) 删除模型连带删数据 ----------
 async function deleteAccount(t,acct){
   var accts=acctList(t);
   var isLast=accts.length<=1;
-  var msg='删除「'+t.name+' · '+acct+'」？\n\n会连带删除这个账号的数据：登录分区（Cookie/登录态/缓存）、本机对话记录与头像，不影响其他账号。'
-    +(isLast?'\n\n这是该工具最后一个账号，删除后该工具会从已添加列表移除'+(t.type==='api'?'，保存在该工具下的 API 密钥也会一并清除':'')+'。':'')
+  var labels={};try{labels=JSON.parse(localStorage.getItem('accountLabelsV1')||'{}');}catch(e){}
+  var displayName=labels[t.id+'::'+acct]||t.name;
+  var msg='删除「'+displayName+'」？\n\n会连带删除这个模型的数据：登录分区（Cookie/登录态/缓存）、本机对话记录与头像，不影响其他模型。'
+    +(isLast?'\n\n这是最后一个同类模型，删除后会从已添加列表移除'+(t.type==='api'?'，该模型的 API 密钥也会一并清除':'')+'。':'')
     +'\n\n此操作不可恢复，确认删除？';
   if(!confirm(msg))return;
   var r={ok:true};
   if(window.workbench&&window.workbench.deleteAccountData){
     r=await window.workbench.deleteAccountData(t.id,acct);
-    if(!r.ok){alert(r.error||'删除账号数据失败，已取消');return;}
+    if(!r.ok){alert(r.error||'删除模型与会话数据失败，已取消');return;}
   }
   accounts[t.id]=accts.filter(function(a){return a!==acct;});
   saveAccounts();
@@ -4327,11 +4334,11 @@ async function deleteAccount(t,acct){
   }
   renderTools();renderGroupList();updateSideCounts();
   if(scene==='home')renderHome();
-  alert('已删除「'+t.name+' · '+acct+'」及其账号数据。');
+  alert('已删除「'+displayName+'」及其模型与会话数据。');
 }
 window.__deleteAccount=deleteAccount;
 
-// ---------- 4) 侧边栏双样式 + 紧凑账号行 ----------
+// ---------- 4) 侧边栏双样式 + 紧凑模型行 ----------
 var sidebarStyle=localStorage.getItem('sidebarStyle')==='tabs'?'tabs':'sections';
 var sideTab=localStorage.getItem('sideTab')||'tools';
 if(['tools','groups','topics'].indexOf(sideTab)<0)sideTab='tools';
@@ -4407,7 +4414,7 @@ document.querySelectorAll('#settingsNav [data-settings-pane]').forEach(function(
   b.onclick=function(){switchSettingsPane(b.dataset.settingsPane);};
 });
 
-// 左栏渲染：只已添加、账号一行、删账号、API 密钥入口
+// 左栏渲染：只已添加、账号一行、删模型、API 密钥入口
 renderTools=function(){
   var box=$('tools'); box.innerHTML='';
   if(!TOOLS.length){
@@ -4454,7 +4461,7 @@ renderTools=function(){
       row.appendChild(d);
       var del=document.createElement('button');
       del.type='button'; del.className='acctDel'; del.textContent='✕';
-      del.title='删除账号「'+a+'」（连带删账号数据）';
+      del.title='删除模型「'+a+'」（连带删模型与会话数据）';
       del.onclick=function(e){e.stopPropagation();deleteAccount(t,a);};
       row.appendChild(del);
       row.title=t.name+' · '+a;
@@ -4464,12 +4471,13 @@ renderTools=function(){
     });
     div.appendChild(list);
     var actions=document.createElement('div'); actions.className='acctActions';
-    var add=document.createElement('button'); add.textContent='+账号'; add.title='多账号独立登录态/独立对话';
+    var add=document.createElement('button'); add.textContent='+模型'; add.title='多模型独立对话';
     add.onclick=function(e){
       e.stopPropagation();
-      var n='账号'+(accts.length+1);
-      while(accts.indexOf(n)>=0)n='账号'+(parseInt(n.replace('账号',''),10)+1);
-      accts.push(n);saveAccounts();renderTools();openTool(t,n);
+      if(window.__addV8Account){window.__addV8Account(t);return;}
+      var n=window.__v8CreateInstance?window.__v8CreateInstance(t):'账号'+(accts.length+1);
+      if(!window.__v8CreateInstance){accts.push(n);saveAccounts();}
+      renderTools();openTool(t,n);
     };
     actions.appendChild(add);
     if(t.type==='api'){
@@ -4604,13 +4612,62 @@ var v8ManageOpen=false;
 var v8SuppressAddPrompt=false;
 var v8SessionQuery='';
 var v8PreferredModel=localStorage.getItem('preferredModelV1')||'';
+var soloSessions=v8Json('soloSessionsV1',null);
+var currentSoloSessionId=localStorage.getItem('currentSoloSessionV1')||'';
 function v8Key(toolId,acct){return toolId+'::'+acct;}
 function v8ShortName(t){return String(t.name||t.id).replace(/ API$/,'').replace(/ 网页版$/,'').replace(/ 客户端$/,'');}
+function v8BaseName(t){
+  if(t.type==='web')return t.name;
+  return v8ShortName(t);
+}
 function v8AccountLabel(t,acct){
   var label=accountLabels[v8Key(t.id,acct)];
   if(label)return label;
   if(t.type==='client'||t.localOnly)return t.name;
-  return v8ShortName(t)+' · '+acct;
+  if(acct&&!/^(账号\d+|API|CLI|本机版)$/.test(acct))return acct;
+  return v8BaseName(t);
+}
+function v8AllLabels(){
+  var out=[];
+  TOOLS.forEach(function(t){acctList(t).forEach(function(a){out.push(v8AccountLabel(t,a));});});
+  return out;
+}
+function v8MigrateModelNames(){
+  var changed=false;
+  var used={};
+  TOOLS.forEach(function(t){
+    if(t.type==='client'||t.localOnly)return;
+    acctList(t).forEach(function(a){
+      var label=accountLabels[v8Key(t.id,a)];
+      var auto=!label||label===v8ShortName(t)+' · '+a||label===t.name+' · '+a;
+      if(label&&!auto)used[label.toLowerCase()]=1;
+    });
+  });
+  TOOLS.forEach(function(t){
+    if(t.type==='client'||t.localOnly)return;
+    acctList(t).forEach(function(a){
+      var key=v8Key(t.id,a);
+      var label=accountLabels[key];
+      var auto=!label||label===v8ShortName(t)+' · '+a||label===t.name+' · '+a;
+      if(!auto)return;
+      var name=WB.nextModelInstanceName(v8BaseName(t),Object.keys(used));
+      accountLabels[key]=name;
+      used[name.toLowerCase()]=1;
+      changed=true;
+    });
+  });
+  if(changed)v8Save('accountLabelsV1',accountLabels);
+}
+function v8CreateInstance(t){
+  v8MigrateModelNames();
+  var name=WB.nextModelInstanceName(v8BaseName(t),v8AllLabels());
+  var accts=acctList(t);
+  var acct=name;
+  if(accts.indexOf(acct)>=0)acct=name+'-'+Date.now().toString(36);
+  accts.push(acct);saveAccounts();
+  accountLabels[v8Key(t.id,acct)]=name;
+  v8Save('accountLabelsV1',accountLabels);
+  return acct;
 }
 function v8ModelFor(t,acct){
   var stored=modelChoices[v8Key(t.id,acct)]||'';
@@ -4639,6 +4696,7 @@ function v8MigrateModels(){
   if(changed){v8Save('modelChoicesV1',modelChoices);if(typeof saveCustomTools==='function')saveCustomTools();}
 }
 v8MigrateModels();
+v8MigrateModelNames();
 async function v8LoadConfig(){
   if(window.workbench&&window.workbench.getConfig){
     try{v8ConfigCache=await window.workbench.getConfig()||{};}catch(e){}
@@ -4650,19 +4708,56 @@ function v8KeyFor(t,acct,cfg){
   var keys=(cfg&&cfg.toolKeys)||v8ConfigCache.toolKeys||{};
   var inst=v8Key(t.id,acct);
   if(Object.prototype.hasOwnProperty.call(keys,inst))return keys[inst]||'';
-  return keys[t.id]||'';
+  // 旧版工具级密钥只归第一个模型，避免一个密钥被多个模型共用
+  return acctList(t)[0]===acct?(keys[t.id]||''):'';
+}
+async function v8DuplicateKey(key,excludeId){
+  key=String(key||'').trim();
+  if(!key)return null;
+  await v8LoadConfig();
+  var instances=v8ModelAccounts().map(function(x){
+    return {id:x.id,label:x.label,key:v8KeyFor(x.tool,x.account)};
+  });
+  return WB.findDuplicateModelKey(instances,key,excludeId||'');
+}
+async function v8DedupeKeys(){
+  await v8LoadConfig();
+  var keys=v8ConfigCache.toolKeys||(v8ConfigCache.toolKeys={});
+  var seen={},changed=false;
+  v8ModelAccounts().forEach(function(x){
+    var key=v8KeyFor(x.tool,x.account);
+    if(!key)return;
+    if(seen[key]){
+      keys[x.id]='';changed=true;
+    }else{
+      seen[key]=x.id;
+      if(keys[x.id]!==key){keys[x.id]=key;changed=true;}
+    }
+  });
+  TOOLS.forEach(function(t){
+    if(t.type==='api'&&Object.prototype.hasOwnProperty.call(keys,t.id)){
+      delete keys[t.id];changed=true;
+    }
+  });
+  if(changed&&window.workbench&&window.workbench.setConfig){
+    await window.workbench.setConfig({toolKeys:Object.assign({},keys)});
+  }
+  return changed;
 }
 async function v8SaveKey(t,acct,key){
   await v8LoadConfig();
   key=String(key||'').trim();
   if(key){
+    var dup=await v8DuplicateKey(key,v8Key(t.id,acct));
+    if(dup){
+      alert('该密钥已存在：已经用于「'+dup.label+'」，一个密钥对应一个模型，不重复添加。');
+      return false;
+    }
     v8ConfigCache.toolKeys[v8Key(t.id,acct)]=key;
-    if(!v8ConfigCache.toolKeys[t.id])v8ConfigCache.toolKeys[t.id]=key;
+    delete v8ConfigCache.toolKeys[t.id];
   }else{
-    // 留空字符串墓碑：清掉后不许再回退到旧的工具级密钥
     v8ConfigCache.toolKeys[v8Key(t.id,acct)]='';
-    var others=acctList(t).filter(function(a){return a!==acct;});
-    if(!others.some(function(a){return v8ConfigCache.toolKeys[v8Key(t.id,a)];}))delete v8ConfigCache.toolKeys[t.id];
+    delete v8ConfigCache.toolKeys[t.id];
   }
   if(window.workbench&&window.workbench.setConfig){
     await window.workbench.setConfig({toolKeys:Object.assign({},v8ConfigCache.toolKeys)});
@@ -4683,6 +4778,74 @@ function v8AllAccounts(){
   });});
   return out;
 }
+
+// ---------- v0.8.1 会话与模型分开：一个模型可进多个会话，会话可单独起名 ----------
+function v8SaveSoloSessions(){v8Save('soloSessionsV1',soloSessions||[]);}
+function v8SessionTitle(session){
+  if(!session)return '新会话';
+  if(session.alias)return session.alias;
+  if(session.title)return session.title;
+  var parts=String(session.modelId||'').split('::');
+  var t=toolById(parts[0]);
+  return t?v8AccountLabel(t,parts.slice(1).join('::')):'新会话';
+}
+function v8MigrateSoloSessions(){
+  if(Array.isArray(soloSessions))return;
+  soloSessions=[];
+  v8ModelAccounts().forEach(function(x){
+    var msgs=soloChatsV8[x.id]||[];
+    var meta=soloMeta[x.id]||{};
+    if(!msgs.length&&!meta.updatedAt)return;
+    soloSessions.push({
+      id:'solo-'+x.tool.id+'-'+x.account,
+      modelId:x.id,tool:x.tool.id,account:x.account,
+      title:x.label,alias:'',messages:msgs,
+      updatedAt:Number(meta.updatedAt||(msgs[msgs.length-1]||{}).ts||0)
+    });
+  });
+  v8SaveSoloSessions();
+}
+v8MigrateSoloSessions();
+function v8SessionById(id){
+  return (soloSessions||[]).find(function(x){return x.id===id;})||null;
+}
+function v8CreateSoloSession(t,acct){
+  var modelId=v8Key(t.id,acct);
+  var same=(soloSessions||[]).filter(function(x){return x.modelId===modelId;}).length;
+  var label=v8AccountLabel(t,acct);
+  var session={
+    id:'solo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
+    modelId:modelId,tool:t.id,account:acct,
+    title:same?label+' · 会话'+(same+1):label,
+    alias:'',messages:[],updatedAt:Date.now()
+  };
+  soloSessions.unshift(session);
+  v8SaveSoloSessions();
+  return session;
+}
+function v8SessionForModel(t,acct,createIfMissing){
+  var modelId=v8Key(t.id,acct);
+  var list=(soloSessions||[]).filter(function(x){return x.modelId===modelId;})
+    .sort(function(a,b){return Number(b.updatedAt||0)-Number(a.updatedAt||0);});
+  if(list.length)return list[0];
+  return createIfMissing?v8CreateSoloSession(t,acct):null;
+}
+function renameSoloSession(session){
+  if(!session)return;
+  var old=v8SessionTitle(session);
+  var name=prompt('给这个会话起个名字（只影响这个会话，不改模型名）：',old);
+  if(name===null)return;
+  name=name.trim();
+  if(!name){alert('会话名字不能为空');return;}
+  session.alias=name;
+  session.updatedAt=Date.now();
+  v8SaveSoloSessions();
+  renderAllV8();
+  if(currentSoloSessionId===session.id){
+    var t=toolById(session.tool);
+    if(t)openTool(t,session.account,{sessionId:session.id});
+  }
+}
 function v8ProviderFor(t,acct,cfg){
   var key=t.type==='api'?v8KeyFor(t,acct,cfg):'';
   if(t.type==='api'&&!key)return null;
@@ -4692,7 +4855,7 @@ function v8ProviderFor(t,acct,cfg){
     base:(t.base||'').replace(/\/$/,''),key:key,model:t.type==='api'?v8ModelFor(t,acct):'',
     cliCommand:t.cliCommand||''};
 }
-// providers 按模型账号实例：两个 Gemini 账号是两个可分别 @ 的成员
+// providers 按模型实例：两个 Gemini 账号是两个可分别 @ 的成员
 providers=async function(){
   var cfg=await v8LoadConfig();
   var list=[];
@@ -4723,8 +4886,27 @@ memberStatus=function(m,list){
   return {can:false,text:'未添加或不可用'};
 };
 // 请求链：统一走 core 构造，OpenAI 流式 + 非流式兜底，Gemini 原生接口
+function v8FocusChatInput(id){
+  var inp=$(id);if(!inp)return;
+  inp.disabled=false;inp.readOnly=false;
+  document.querySelectorAll('webview').forEach(function(v){try{v.blur();}catch(e){}});
+  try{window.focus();}catch(e){}
+  requestAnimationFrame(function(){try{inp.focus({preventScroll:true});}catch(e){inp.focus();}});
+  setTimeout(function(){if(document.activeElement!==inp&&!document.querySelector('dialog[open]'))inp.focus();},80);
+}
 callProvider=async function(p,history,onDelta,signal){
   onDelta=onDelta||function(){};
+  // 发送瞬间重读当前选中模型，显示什么就请求什么，不用旧缓存
+  if(p&&p.toolId&&p.account){
+    var freshChoices=v8Json('modelChoicesV1',{});
+    var freshTool=toolById(p.toolId);
+    if(freshTool&&freshTool.type==='api'){
+      p=Object.assign({},p,{model:WB.resolveModel(
+        freshTool.providerId||freshTool.id,
+        freshChoices[v8Key(p.toolId,p.account)]||modelChoices[v8Key(p.toolId,p.account)]||'',
+        freshTool.model||'')});
+    }
+  }
   if(p.kind==='cli'){
     var prompt=history.map(function(m){return (m.role==='system'?'[系统] ':m.role==='user'?'[用户] ':'[助手] ')+m.content;}).join('\n\n');
     var r=await window.workbench.runCli(p.cliCommand,prompt);
@@ -4785,12 +4967,10 @@ v8Side.innerHTML='<div class="v8NewRow"><button id="v8NewSession" type="button">
   +'<div class="v8SearchWrap"><input id="v8Search" placeholder="搜索会话 / 群聊 / 模型"></div>'
   +'<div class="v8SecHead"><b>会话</b><span>对话与群聊混排</span></div>'
   +'<div id="v8Sessions"></div>'
-  +'<div class="v8SecHead"><b>已添加模型</b><button id="v8ManageModels" type="button">管理 →</button></div>'
-  +'<div id="v8Models"></div>'
   +'<nav class="v8BottomNav">'
   +'<button type="button" data-v8nav="home">首页</button>'
   +'<button type="button" data-v8nav="models">模型</button>'
-  +'<button type="button" data-v8nav="tools">工具·单干</button>'
+  +'<button type="button" data-v8nav="local">本机</button>'
   +'<button type="button" data-v8nav="skills">技能</button>'
   +'<button type="button" data-v8nav="settings">设置</button></nav>';
 sideEl.insertBefore(v8Side,$('sideFooter'));
@@ -4809,11 +4989,11 @@ function v8SoloUpdated(toolId,acct){
   return Number(meta.updatedAt||last.ts||0);
 }
 function v8Sessions(){
-  var solo=v8ModelAccounts().map(function(x){
-    return {tool:x.tool.id,account:x.account,title:x.label,
-      messages:soloChatsV8[x.id]||[],updatedAt:v8SoloUpdated(x.tool.id,x.account)};
+  var solo=(soloSessions||[]).map(function(session){
+    return {id:session.id,sessionId:session.id,tool:session.tool,account:session.account,
+      modelId:session.modelId,title:v8SessionTitle(session),alias:session.alias||'',
+      messages:session.messages||[],updatedAt:Number(session.updatedAt||0)};
   });
-  // 网页账号也作为对话入口可见（手动打开），不藏会话
   TOOLS.filter(function(t){return t.type==='web';}).forEach(function(t){
     acctList(t).forEach(function(a){
       solo.push({tool:t.id,account:a,title:v8AccountLabel(t,a),messages:[],updatedAt:0});
@@ -4822,13 +5002,14 @@ function v8Sessions(){
   var list=WB.buildSessionList({solo:solo,groups:groups,topics:topics});
   if(v8SessionQuery){
     var q=v8SessionQuery.toLowerCase();
-    list=list.filter(function(s){return (s.title+' '+s.preview+' '+s.tag).toLowerCase().indexOf(q)>=0;});
+    list=list.filter(function(x){return (x.title+' '+x.preview+' '+x.tag).toLowerCase().indexOf(q)>=0;});
   }
   return list;
 }
 function v8IsActiveSession(s){
   if(s.kind==='group')return scene==='group'&&curGroupId===s.groupId;
-  return (scene==='cli'||scene==='tool')&&current&&current.tool===s.tool&&current.acct===s.account;
+  if(s.sessionId)return (scene==='cli')&&currentSoloSessionId===s.sessionId;
+  return scene==='tool'&&current&&current.tool===s.tool&&current.acct===s.account;
 }
 function renderV8Sessions(){
   var box=$('v8Sessions');if(!box)return;box.innerHTML='';
@@ -4855,8 +5036,15 @@ function renderV8Sessions(){
       if(s.kind==='group'){
         if(s.topicId){curTopicId=s.topicId;saveTopics();}
         openGroup(s.groupId);
-      }else if(t){openTool(t,s.account);}
+      }else if(t){openTool(t,s.account,s.sessionId?{sessionId:s.sessionId}:undefined);}
     };
+    if(s.kind==='solo'&&s.sessionId){
+      row.title='右键给这个会话改名';
+      row.oncontextmenu=function(e){
+        e.preventDefault();
+        renameSoloSession(v8SessionById(s.sessionId));
+      };
+    }
     if(s.kind==='group'){
       row.oncontextmenu=function(e){
         e.preventDefault();
@@ -4871,52 +5059,25 @@ function renderV8Sessions(){
     box.appendChild(row);
   });
 }
-function renderV8Models(){
-  var box=$('v8Models');if(!box)return;box.innerHTML='';
-  var models=v8ModelAccounts();
-  if(!models.length){
-    var empty=document.createElement('div');empty.className='v8Empty';
-    empty.textContent='还没添加模型。点下方「模型」添加，填密钥即可聊。';
-    box.appendChild(empty);return;
-  }
-  models.forEach(function(x){
-    var t=x.tool,a=x.account;
-    var hasKey=t.type==='cli'||!!v8KeyFor(t,a);
-    var row=document.createElement('div');row.className='v8ModelRow';
-    var dot=document.createElement('span');dot.className='v8Dot'+(hasKey?'':' warn');row.appendChild(dot);
-    var main=document.createElement('button');main.type='button';
-    main.style.cssText='flex:1;min-width:0;text-align:left;background:transparent;border:none;color:inherit;padding:0';
-    var b=document.createElement('b');b.textContent=x.label;main.appendChild(b);
-    var sp=document.createElement('span');
-    sp.textContent=t.type==='cli'?('CLI · '+(t.cliCommand||'未填命令'))
-      :(v8ModelFor(t,a)+' · '+(hasKey?'密钥已填':'未填密钥，点此填写'));
-    main.appendChild(sp);
-    main.onclick=function(){if(t.type==='api'&&!hasKey)openV8KeyDlg(t,a);else openTool(t,a);};
-    row.appendChild(main);
-    var ren=document.createElement('button');ren.type='button';ren.className='v8Rename';ren.textContent='改名';
-    ren.onclick=function(e){e.stopPropagation();renameV8Account(t,a);};
-    row.appendChild(ren);
-    box.appendChild(row);
-  });
-}
+
 function v8NavActive(name){
   document.querySelectorAll('[data-v8nav]').forEach(function(b){
     b.classList.toggle('active',b.dataset.v8nav===name);
   });
 }
-function renderAllV8(){renderV8Sessions();renderV8Models();renderV8ModelSwitchers();}
+function renderAllV8(){renderV8Sessions();renderV8ModelSwitchers();}
 renderTools=function(){renderAllV8();};
 renderGroupList=function(){renderAllV8();};
 renderTopics=function(){renderAllV8();};
 $('v8Search').addEventListener('input',function(e){v8SessionQuery=e.target.value.trim();renderV8Sessions();});
 $('v8NewGroup').onclick=function(){$('btnNewGroup').click();};
-$('v8ManageModels').onclick=function(){openV8Manage('models');};
 $('v8NewSession').onclick=function(){
   var models=v8ModelAccounts();
   if(!models.length){openV8AddModel();return;}
   var picked=models.find(function(x){return x.id===v8PreferredModel;})||models[0];
-  openTool(picked.tool,picked.account);
-  setTimeout(function(){$('cliInput').focus();},50);
+  var session=v8CreateSoloSession(picked.tool,picked.account);
+  openTool(picked.tool,picked.account,{sessionId:session.id});
+  v8FocusChatInput('cliInput');
 };
 document.querySelectorAll('[data-v8nav]').forEach(function(b){
   b.onclick=function(){
@@ -4928,23 +5089,31 @@ document.querySelectorAll('[data-v8nav]').forEach(function(b){
 });
 function renameV8Account(t,acct){
   var old=v8AccountLabel(t,acct);
-  var name=prompt('给「'+old+'」改个名字（会话和群聊里都显示这个名）：',old);
+  var name=prompt('给模型「'+old+'」改个名字（会话别名和群内名不受影响）：',old);
   if(name===null)return;
   name=name.trim();
   if(!name){alert('名字不能为空');return;}
   var dup=v8AllAccounts().some(function(x){
     return !(x.tool.id===t.id&&x.account===acct)&&x.label===name;
   });
-  if(dup){alert('已有同名账号，换一个，避免 @ 时分不清。');return;}
+  if(dup){alert('已有同名模型，换一个，避免 @ 时分不清。');return;}
   accountLabels[v8Key(t.id,acct)]=name;
   v8Save('accountLabelsV1',accountLabels);
-  if(current&&current.tool===t.id&&current.acct===acct)openTool(t,acct);
+  (soloSessions||[]).forEach(function(session){
+    if(session.modelId===v8Key(t.id,acct)&&session.title===old)session.title=name;
+  });
+  v8SaveSoloSessions();
+  groups.forEach(function(g){(g.members||[]).forEach(function(m){
+    if(m.tool===t.id&&m.account===acct&&!m.displayName)m.name=name;
+  });});
+  saveGroups();
+  if(current&&current.tool===t.id&&current.acct===acct)openTool(t,acct,{sessionId:currentSoloSessionId});
   renderAllV8();
   if(scene==='home')renderHome();
   if(scene==='group')refreshBannerAndMentions();
 }
 window.__renameV8Account=renameV8Account;
-// ---------- 管理页：模型 / 工具·单干 / 技能 ----------
+// ---------- 管理页：模型 / 本机 / 技能 ----------
 function v8El(tag,cls,text){
   var el=document.createElement(tag);
   if(cls)el.className=cls;
@@ -4962,7 +5131,7 @@ function v8Btn(text,cls,onClick){
 }
 function openV8Manage(section){
   v8ManageOpen=true;
-  v8ManageSection=section||'models';
+  v8ManageSection=section==='tools'?'local':(section||'models');
   overviewKind='';
   hideMainViews();
   $('home').classList.add('open');
@@ -4974,19 +5143,22 @@ function openV8Manage(section){
 }
 function renderV8Manage(){
   var home=$('home');home.innerHTML='';
+  var meta={
+    models:{title:'模型',sub:'一个密钥对应一个模型；同类新增自动编号，如 DeepSeek-01',action:'+ 添加模型',fn:openV8AddModel},
+    local:{title:'本机',sub:'只放本机版，点了打开外部软件，不在工作台里聊',action:'+ 添加本机',fn:function(){openAddTool();$('catSearch').value='客户端';renderCatalog();$('ctType').value='client';}},
+    skills:{title:'技能',sub:'只管技能：共享或指定模型，支持下载 / 上传 / 输入',action:'+ 新增技能',fn:function(){openSkillDlg(null);}}
+  }[v8ManageSection]||{};
   var head=v8El('div','v8ManageHead');
   var titleBox=document.createElement('div');
-  titleBox.appendChild(v8El('h1','','管理'));
-  titleBox.appendChild(v8El('div','sub','模型 / 工具 / 技能都在这里，会话列表始终在左侧不藏'));
+  titleBox.appendChild(v8El('h1','',meta.title||'模型'));
+  titleBox.appendChild(v8El('div','sub',meta.sub||''));
   head.appendChild(titleBox);
   head.appendChild(v8El('div','v8Spacer'));
-  head.appendChild(v8Btn('+ 添加模型','primary',openV8AddModel));
+  if(meta.action)head.appendChild(v8Btn(meta.action,'primary',meta.fn));
   home.appendChild(head);
-  renderV8ModelSection(home);
-  renderV8ToolSection(home);
-  renderV8SkillSection(home);
-  var anchor={models:'v8SecModels',tools:'v8SecTools',skills:'v8SecSkills'}[v8ManageSection];
-  if(anchor)setTimeout(function(){var el=$(anchor);if(el)el.scrollIntoView({block:'start'});},30);
+  if(v8ManageSection==='local')renderV8LocalSection(home);
+  else if(v8ManageSection==='skills')renderV8SkillSection(home);
+  else renderV8ModelSection(home);
 }
 function v8Section(home,id,title,sub,actionText,action){
   var sec=v8El('div','homeSec');sec.id=id;
@@ -5002,7 +5174,7 @@ function v8Section(home,id,title,sub,actionText,action){
   return grid;
 }
 function renderV8ModelSection(home){
-  var grid=v8Section(home,'v8SecModels','模型（API · 填密钥即用，可单聊可进群）','只展示已添加；添加时填密钥，保存在该模型账号下','+ 添加模型',openV8AddModel);
+  var grid=v8Section(home,'v8SecModels','模型（API · 填密钥即用，可单聊可进群）','只展示已添加；一个密钥对应一个模型','+ 添加模型',openV8AddModel);
   var models=v8ModelAccounts();
   if(!models.length){
     var empty=v8Card('还没添加模型','添加 Gemini / DeepSeek 等 API 模型，填好密钥就能单聊、拉群自动回复。');
@@ -5028,7 +5200,7 @@ function renderV8ModelSection(home){
         var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);
       });
       sel.value=cur;
-      sel.onchange=function(){v8SetModel(t,a,sel.value);renderV8Manage();renderAllV8();};
+      sel.onchange=function(){v8SetModel(t,a,sel.value);renderV8Manage();renderAllV8();if(current&&current.tool===t.id&&current.acct===a)openTool(t,a,{sessionId:currentSoloSessionId});};
       ctl.appendChild(sel);
       var custom=document.createElement('input');
       custom.placeholder='自填模型名，回车保存';custom.value='';
@@ -5054,8 +5226,8 @@ function renderV8ModelSection(home){
     else btns.appendChild(v8Btn('单聊','primary',function(){openTool(t,a);}));
     if(t.type==='api'&&hasKey)btns.appendChild(v8Btn('改密钥','',function(){openV8KeyDlg(t,a);}));
     btns.appendChild(v8Btn('改名','',function(){renameV8Account(t,a);}));
-    btns.appendChild(v8Btn('+账号','',function(){addV8Account(t);}));
-    btns.appendChild(v8Btn('删除账号','danger',function(){deleteV8Account(t,a);}));
+    btns.appendChild(v8Btn('+模型','',function(){addV8Account(t);}));
+    btns.appendChild(v8Btn('删除模型','danger',function(){deleteV8Account(t,a);}));
     card.appendChild(btns);
     grid.appendChild(card);
   });
@@ -5064,14 +5236,10 @@ function renderV8ModelSection(home){
   ab.appendChild(v8Btn('去添加','primary',openV8AddModel));
   add.appendChild(ab);grid.appendChild(add);
 }
-function renderV8ToolSection(home){
-  var grid=v8Section(home,'v8SecTools','工具 · 单干','本机版启动外部软件；网页内嵌在工作台内打开','+ 添加工具',function(){openAddTool();});
+function renderV8LocalSection(home){
+  var grid=v8Section(home,'v8SecLocal','本机版','启动外部软件，不在工作台里聊','+ 添加本机',function(){openAddTool();$('catSearch').value='客户端';renderCatalog();$('ctType').value='client';});
   var clients=TOOLS.filter(function(t){return t.type==='client'||t.localOnly;});
-  var webs=TOOLS.filter(function(t){return t.type==='web';});
-  var sub1=v8El('div','','启动本机版（打开外部软件，不在工作台里聊）');
-  sub1.style.cssText='grid-column:1/-1;color:#22d3ee;font-weight:700';
-  grid.appendChild(sub1);
-  if(!clients.length)grid.appendChild(v8Card('还没添加本机版','点右上「添加工具」，从目录加 WorkBuddy / Antigravity / DSH 客户端。'));
+  if(!clients.length)grid.appendChild(v8Card('还没添加本机版','点右上「添加本机」，从目录加 WorkBuddy / Antigravity / DSH 客户端。'));
   clients.forEach(function(t){
     var card=v8Card(t.name,(t.desc||'')+'\n桌面版 · 自动查找 exe');
     var btns=v8El('div','v8CardBtns');
@@ -5080,22 +5248,8 @@ function renderV8ToolSection(home){
     btns.appendChild(v8Btn('选路径','',async function(){await window.workbench.pickAppPath(t.id);}));
     card.appendChild(btns);grid.appendChild(card);
   });
-  var sub2=v8El('div','','网页内嵌账号（工作台内打开，多账号隔离）');
-  sub2.style.cssText='grid-column:1/-1;color:#22d3ee;font-weight:700;margin-top:8px';
-  grid.appendChild(sub2);
-  if(!webs.length)grid.appendChild(v8Card('还没添加网页账号','点右上「添加工具」，从目录加 Muse / Gemini 等网页版。'));
-  webs.forEach(function(t){
-    acctList(t).forEach(function(a){
-      var card=v8Card(v8AccountLabel(t,a),(t.url||'')+' 内嵌 · 可加账号、可改名');
-      var btns=v8El('div','v8CardBtns');
-      btns.appendChild(v8Btn('打开内嵌','primary',function(){openTool(t,a);}));
-      btns.appendChild(v8Btn('+账号','',function(){addV8Account(t);}));
-      btns.appendChild(v8Btn('改名','',function(){renameV8Account(t,a);}));
-      btns.appendChild(v8Btn('删除账号','danger',function(){deleteV8Account(t,a);}));
-      card.appendChild(btns);grid.appendChild(card);
-    });
-  });
 }
+var renderV8ToolSection=renderV8LocalSection;
 function renderV8SkillSection(home){
   var grid=v8Section(home,'v8SecSkills','技能','共享 / 指定智能体 · 下载 / 上传 / 输入','+ 新增技能',function(){openSkillDlg(null);});
   var bar=v8El('div','v8ActionBar');
@@ -5115,33 +5269,41 @@ function renderV8SkillSection(home){
     card.appendChild(btns);grid.appendChild(card);
   });
 }
-function addV8Account(t){
-  var accts=acctList(t);
-  var n='账号'+(accts.length+1);
-  while(accts.indexOf(n)>=0)n='账号'+(parseInt(n.replace('账号',''),10)+1);
-  accts.push(n);saveAccounts();
-  renderAllV8();
+async function addV8Account(t){
   if(t.type==='api'){
-    if(confirm('已添加「'+v8AccountLabel(t,n)+'」。现在填这个账号的 API 密钥吗？\n不填的话暂时不能自动回复。')){
-      openV8KeyDlg(t,n);return;
-    }
+    var key=prompt('粘贴新的 API 密钥（一个密钥对应一个模型，如 '+v8BaseName(t)+'-01）：','');
+    if(key===null)return;
+    key=key.trim();
+    if(!key){alert('没填密钥，未添加模型。');return;}
+    var dup=await v8DuplicateKey(key,'');
+    if(dup){alert('该密钥已存在：已经用于「'+dup.label+'」，不重复添加。');return;}
+    var n=v8CreateInstance(t);
+    var saved=await v8SaveKey(t,n,key);
+    if(saved===false)return;
+    renderAllV8();
+    openTool(t,n);
+    v8FocusChatInput('cliInput');
+    return;
   }
-  openTool(t,n);
+  var acct=v8CreateInstance(t);
+  renderAllV8();
+  openTool(t,acct);
 }
 async function deleteV8Account(t,acct){
   if(window.__deleteAccount)await window.__deleteAccount(t,acct);
-  // 用户在确认框取消/删除失败时账号还在，不许清本地数据
   if((accounts[t.id]||[]).indexOf(acct)>=0)return;
   delete accountLabels[v8Key(t.id,acct)];v8Save('accountLabelsV1',accountLabels);
   delete modelChoices[v8Key(t.id,acct)];v8Save('modelChoicesV1',modelChoices);
   delete soloChatsV8[v8Key(t.id,acct)];v8Save('soloChats',soloChatsV8);
   delete soloMeta[v8Key(t.id,acct)];v8Save('soloMetaV1',soloMeta);
+  soloSessions=(soloSessions||[]).filter(function(x){return x.modelId!==v8Key(t.id,acct);});
+  v8SaveSoloSessions();
   await v8SaveKey(t,acct,'');
   await v8LoadConfig();
   renderAllV8();
   if(scene==='home')renderV8Manage();
 }
-// 密钥弹窗按模型账号存（复用原弹窗 DOM）
+// 密钥弹窗按模型存（复用原弹窗 DOM）
 var v8EditingKey=null;
 async function openV8KeyDlg(t,acct){
   v8EditingKey={tool:t,account:acct};
@@ -5160,12 +5322,13 @@ window.__openV8KeyDlg=openV8KeyDlg;
 $('toolKeySave').onclick=async function(){
   if(!v8EditingKey)return;
   var t=v8EditingKey.tool,a=v8EditingKey.account;
-  await v8SaveKey(t,a,$('toolKeyInput').value);
+  var saved=await v8SaveKey(t,a,$('toolKeyInput').value);
+  if(saved===false)return;
   $('toolKeyDlg').close();
   renderAllV8();
   if(scene==='home')renderV8Manage();
   if(scene==='group')refreshBannerAndMentions();
-  if(current&&current.tool===t.id&&current.acct===a)openTool(t,a);
+  if(current&&current.tool===t.id&&current.acct===a){openTool(t,a,{sessionId:currentSoloSessionId});v8FocusChatInput('cliInput');}
 };
 $('toolKeyClear').onclick=async function(){
   if(!v8EditingKey)return;
@@ -5186,7 +5349,7 @@ $('btnSoloSettings').onclick=function(){
 var v8AddModelDlg=document.createElement('dialog');
 v8AddModelDlg.id='v8AddModelDlg';
 v8AddModelDlg.innerHTML='<button type="button" id="v8AddModelClose" title="关闭" style="float:right;width:36px;height:36px">✕</button><h3>添加模型</h3>'
-  +'<div style="color:var(--muted);font-size:13px;line-height:1.8">选一个 API 模型，填好密钥就能单聊、拉群自动回复。密钥保存在该模型账号下。已经添加过的会再加一个账号（如主力/备用）。</div>'
+  +'<div style="color:var(--muted);font-size:13px;line-height:1.8">选一个 API 模型，填好密钥就能单聊、拉群自动回复。一个密钥对应一个模型；同类再填新密钥会自动编号，如 DeepSeek-01。</div>'
   +'<div class="v8CatalogGrid" id="v8ModelCatalog"></div>'
   +'<h4 style="margin:16px 0 0">自定义 API 模型</h4>'
   +'<label>模型名字</label><input id="v8CustomName" placeholder="如：我的模型">'
@@ -5217,34 +5380,35 @@ function openV8AddModel(){
 }
 window.__openV8AddModel=openV8AddModel;
 async function addV8CatalogModel(item,key){
+  key=String(key||'').trim();
+  if(key){
+    var dup=await v8DuplicateKey(key,'');
+    if(dup){alert('该密钥已存在：已经用于「'+dup.label+'」，不重复添加。');return;}
+  }
   var existing=toolById(item.id);
+  if(existing&&!key){
+    alert('已经有「'+v8AccountLabel(existing,acctList(existing)[0])+'」。填一个新的密钥才会新增同类模型（如 '+v8BaseName(existing)+'-01）。');
+    return;
+  }
   var t=existing;
   if(!t){
-    // 先走原添加逻辑（恢复老定义/目录定义并标记已添加），再补账号密钥
     v8SuppressAddPrompt=true;
     try{await addCatalogTool(item);}finally{v8SuppressAddPrompt=false;}
     t=toolById(item.id)||toolById(catalogToolId(item));
   }
   if(!t){alert('添加失败，换个模型试试');return;}
-  var acct;
-  if(existing){
-    var accts=acctList(t);
-    acct='账号'+(accts.length+1);
-    while(accts.indexOf(acct)>=0)acct='账号'+(parseInt(acct.replace('账号',''),10)+1);
-    accts.push(acct);saveAccounts();
-  }else{
-    acct=acctList(t)[0];
-  }
+  var acct=existing?v8CreateInstance(t):acctList(t)[0];
+  v8MigrateModelNames();
   v8SetModel(t,acct,WB.resolveModel(t.providerId||t.id,'',item.model||t.model));
-  if(key)await v8SaveKey(t,acct,key);
+  if(key){
+    var saved=await v8SaveKey(t,acct,key);
+    if(saved===false)return;
+  }
   v8AddModelDlg.close();
   renderAllV8();
   if(key){
     openTool(t,acct);
-    alert('已添加「'+v8AccountLabel(t,acct)+'」，密钥已保存，发一句话试试。');
-  }else if(existing&&v8KeyFor(t,acct)){
-    openTool(t,acct);
-    alert('已添加「'+v8AccountLabel(t,acct)+'」，暂时共用已有密钥；想分开用可在模型页改这个账号的密钥。');
+    v8FocusChatInput('cliInput');
   }else{
     openV8Manage('models');
     if(confirm('已添加「'+v8AccountLabel(t,acct)+'」，但还没填 API 密钥，不填不能自动回复。现在填吗？')){
@@ -5262,29 +5426,38 @@ $('v8AddCustomModel').onclick=async function(){
   var model=$('v8CustomModel').value.trim();
   var key=$('v8CustomKey').value.trim();
   if(!name||!base||!model){alert('名字、接口地址、模型名都要填');return;}
+  if(key){
+    var dup=await v8DuplicateKey(key,'');
+    if(dup){alert('该密钥已存在：已经用于「'+dup.label+'」，不重复添加。');return;}
+  }
   var tool=WB.normalizeCustomTool({name:name,type:'api',base:base,model:model,desc:'自定义 API 模型'});
   if(!tool){alert('先填模型名字');return;}
   var existing=toolById(tool.id);
+  if(existing&&!key){
+    alert('已经有「'+v8AccountLabel(existing,acctList(existing)[0])+'」。填一个新的密钥才会新增同类模型。');
+    return;
+  }
   var acct;
   if(existing){
-    var accts=acctList(existing);
-    acct='账号'+(accts.length+1);
-    while(accts.indexOf(acct)>=0)acct='账号'+(parseInt(acct.replace('账号',''),10)+1);
-    accts.push(acct);saveAccounts();
     tool=existing;
+    acct=v8CreateInstance(tool);
   }else{
     var old=customTools.find(function(x){return x.id===tool.id;});
     if(old){Object.assign(old,tool);tool=old;}else customTools.push(tool);
     saveCustomTools();
     restoreTool(tool);
     acct=acctList(tool)[0];
+    v8MigrateModelNames();
   }
   v8SetModel(tool,acct,model);
-  if(key)await v8SaveKey(tool,acct,key);
+  if(key){
+    var saved=await v8SaveKey(tool,acct,key);
+    if(saved===false)return;
+  }
   $('v8CustomName').value='';$('v8CustomBase').value='';$('v8CustomModel').value='';$('v8CustomKey').value='';
   v8AddModelDlg.close();
   renderAllV8();
-  if(key){openTool(tool,acct);alert('已添加「'+v8AccountLabel(tool,acct)+'」，密钥已保存。');}
+  if(key){openTool(tool,acct);v8FocusChatInput('cliInput');}
   else{
     openV8Manage('models');
     if(confirm('已添加「'+v8AccountLabel(tool,acct)+'」，但还没填 API 密钥。现在填吗？'))openV8KeyDlg(tool,acct);
@@ -5296,7 +5469,13 @@ addCatalogTool=async function(item){
   if(v8SuppressAddPrompt){await _v8AddCatalogTool(item);renderAllV8();return;}
   var keyEl=$('ctApiKey');
   var hadKey=!!(keyEl&&keyEl.value.trim());
+  if(hadKey){
+    var dup=await v8DuplicateKey(keyEl.value.trim(),'');
+    if(dup){alert('该密钥已存在：已经用于「'+dup.label+'」，不重复添加。');return;}
+  }
   await _v8AddCatalogTool(item);
+  v8MigrateModelNames();
+  await v8DedupeKeys();
   var t=toolById(catalogToolId(item));
   renderAllV8();
   if(t&&t.type==='api'&&!hadKey){
@@ -5314,7 +5493,13 @@ addCustomToolFromForm=async function(showAlert){
   var name=$('ctName').value.trim();
   var keyEl=$('ctApiKey');
   var hadKey=!!(keyEl&&keyEl.value.trim());
+  if(hadKey){
+    var dup2=await v8DuplicateKey(keyEl.value.trim(),'');
+    if(dup2){alert('该密钥已存在：已经用于「'+dup2.label+'」，不重复添加。');return false;}
+  }
   var ok=await _v8AddCustomTool(showAlert);
+  v8MigrateModelNames();
+  await v8DedupeKeys();
   renderAllV8();
   if(ok&&type==='api'&&!hadKey){
     var t=TOOLS.find(function(x){return x.name===name;});
@@ -5325,7 +5510,7 @@ addCustomToolFromForm=async function(showAlert){
   }
   return ok;
 };
-// ---------- 技能：下载 / 上传 / 指定无账号提示 ----------
+// ---------- 技能：下载 / 上传 / 指定无模型提示 ----------
 var v8SkillFile=document.createElement('input');
 v8SkillFile.type='file';v8SkillFile.id='v8SkillFile';
 v8SkillFile.accept='.md,.markdown,.txt,.json';
@@ -5369,7 +5554,7 @@ renderSkillAgents=function(selected){
   var box=$('skillAgents');box.innerHTML='';
   var accounts=v8AllAccounts();
   if(!accounts.length){
-    var empty=v8El('div','','暂未添加工具账号，先添加模型/工具后再指定智能体。');
+    var empty=v8El('div','','暂未添加模型，先添加模型后再指定智能体。');
     empty.style.cssText='color:#f59e0b;font-size:13px;line-height:1.8';
     box.appendChild(empty);
     var go=v8Btn('+ 添加模型','primary',function(){
@@ -5391,7 +5576,7 @@ renderSkillAgents=function(selected){
 var _v8SaveSkillForm=saveSkillForm;
 saveSkillForm=function(){
   if($('skillScopeAgents').checked&&!v8AllAccounts().length){
-    alert('暂未添加工具账号，先添加模型/工具后再指定智能体；或改选「全部智能体共享」。');
+    alert('暂未添加模型，先添加模型后再指定智能体；或改选「全部智能体共享」。');
     return false;
   }
   var ok=_v8SaveSkillForm();
@@ -5405,34 +5590,56 @@ function v8EnsureSwitchers(){
   if(!$('v8SoloModelSel')){
     var wrap=v8El('div','v8ComposerModel');
     wrap.appendChild(v8El('span','','模型'));
-    var sel=document.createElement('select');sel.id='v8SoloModelSel';sel.title='切换模型账号';
+    var sel=document.createElement('select');sel.id='v8SoloModelSel';sel.title='切换这个会话使用的模型';
     wrap.appendChild(sel);
+    var ver=document.createElement('select');ver.id='v8SoloModelVersionSel';ver.title='切换模型版本，发送时立即生效';
+    wrap.appendChild(ver);
+    var ren=v8Btn('会话改名','',function(){renameSoloSession(v8SessionById(currentSoloSessionId));});
+    ren.id='v8RenameSession';
+    wrap.appendChild(ren);
     $('cliRow').insertBefore(wrap,$('cliInput'));
     sel.onchange=function(){
       var parts=sel.value.split('::');
       var t=toolById(parts[0]);
-      if(t)openTool(t,parts.slice(1).join('::'));
+      var acct=parts.slice(1).join('::');
+      var session=v8SessionById(currentSoloSessionId);
+      if(session&&t){
+        session.tool=t.id;session.account=acct;session.modelId=sel.value;
+        session.updatedAt=Date.now();v8SaveSoloSessions();
+      }
+      if(t)openTool(t,acct,{sessionId:currentSoloSessionId});
+      v8FocusChatInput('cliInput');
+    };
+    ver.onchange=function(){
+      var t=current&&toolById(current.tool);
+      if(!t||t.type!=='api')return;
+      v8SetModel(t,current.acct,ver.value);
+      openTool(t,current.acct,{sessionId:currentSoloSessionId});
+      v8FocusChatInput('cliInput');
     };
   }
   if(!$('v8GroupModelSel')){
     var gwrap=v8El('div','v8ComposerModel');
     gwrap.appendChild(v8El('span','','模型'));
-    var gsel=document.createElement('select');gsel.id='v8GroupModelSel';gsel.title='选一个模型只叫它答；全部成员则不 @ 全员答';
+    var gsel=document.createElement('select');gsel.id='v8GroupModelSel';gsel.title='选一个成员只叫它答；全部成员则不 @ 全员答';
     gwrap.appendChild(gsel);
     $('composer').insertBefore(gwrap,$('groupInput'));
     gsel.onchange=function(){
       var inp=$('groupInput');
-      // 去掉已有 @指定，再按选择插入，避免叠加分不清叫谁
       var cleaned=inp.value.replace(/@[^\s@]+\s*/g,'').trimStart();
-      if(gsel.value){
-        var parts=gsel.value.split('::');
-        var t=toolById(parts[0]);
-        var acct=parts.slice(1).join('::');
-        if(t)inp.value='@'+v8AccountLabel(t,acct)+' '+cleaned;
-      }else inp.value=cleaned;
-      inp.focus();
+      if(gsel.value)inp.value='@'+gsel.value+' '+cleaned;
+      else inp.value=cleaned;
+      v8FocusChatInput('groupInput');
     };
   }
+  ['cliInput','groupInput'].forEach(function(id){
+    var inp=$(id);
+    if(inp&&!inp.dataset.v8FocusGuard){
+      inp.dataset.v8FocusGuard='1';
+      inp.addEventListener('pointerdown',function(){v8FocusChatInput(id);});
+      inp.addEventListener('click',function(){v8FocusChatInput(id);});
+    }
+  });
 }
 function renderV8ModelSwitchers(){
   v8EnsureSwitchers();
@@ -5445,24 +5652,51 @@ function renderV8ModelSwitchers(){
       var o=document.createElement('option');o.value='';o.textContent='未添加模型';solo.appendChild(o);
     }
     models.forEach(function(x){
-      var o=document.createElement('option');o.value=x.id;
-      o.textContent=x.label+(x.tool.type==='api'?' · '+v8ModelFor(x.tool,x.account):' · CLI');
-      solo.appendChild(o);
+      var opt=document.createElement('option');opt.value=x.id;
+      opt.textContent=x.label;
+      solo.appendChild(opt);
     });
     if(models.some(function(x){return x.id===cur;}))solo.value=cur;
+  }
+  var ver=$('v8SoloModelVersionSel');
+  if(ver){
+    var t=current&&toolById(current.tool);
+    ver.innerHTML='';
+    if(t&&t.type==='api'){
+      ver.style.display='';
+      var preset=WB.modelPreset(t.providerId||t.id);
+      var choices=preset?preset.choices.slice():[];
+      var curModel=v8ModelFor(t,current.acct);
+      if(choices.indexOf(curModel)<0)choices.unshift(curModel);
+      choices.forEach(function(m){
+        var opt=document.createElement('option');opt.value=m;opt.textContent=m;ver.appendChild(opt);
+      });
+      ver.value=curModel;
+    }else{
+      ver.style.display='none';
+    }
   }
   var group=$('v8GroupModelSel');
   if(group){
     var prev=group.value;
     group.innerHTML='';
     var all=document.createElement('option');all.value='';all.textContent='全部成员';group.appendChild(all);
-    models.forEach(function(x){
-      var o=document.createElement('option');o.value=x.id;o.textContent=x.label;group.appendChild(o);
-    });
-    if(models.some(function(x){return x.id===prev;}))group.value=prev;
+    var members=[];
+    try{members=v8GroupMembers(curGroup(),[]);}catch(e){members=[];}
+    if(!members.length){
+      models.forEach(function(x){
+        var opt=document.createElement('option');opt.value=x.label;opt.textContent=x.label;group.appendChild(opt);
+      });
+    }else{
+      members.forEach(function(m){
+        var label=WB.memberDisplayName(m);
+        var opt=document.createElement('option');opt.value=label;opt.textContent=label;group.appendChild(opt);
+      });
+    }
+    if([].some.call(group.options,function(o){return o.value===prev;}))group.value=prev;
   }
 }
-// ---------- 消息标注：成员 + 工具/账号 + 模型 ----------
+// ---------- 消息标注：成员 + 模型 ----------
 msgEl=function(m){
   var d=v8El('div','msg'+(m.role==='user'?' me':''));
   var who=v8El('div','who');
@@ -5486,11 +5720,13 @@ msgEl=function(m){
   return d;
 };
 // ---------- 单聊真能聊 ----------
-function renderSoloOut(t,acct){
+function renderSoloOut(t,acct,session){
+  session=session||v8SessionById(currentSoloSessionId)||v8SessionForModel(t,acct,false);
   var out=$('cliOut');out.innerHTML='';
-  var msgs=soloChatsV8[v8Key(t.id,acct)]||[];
+  var msgs=session?(session.messages||[]):[];
+  var displayName=session?v8SessionTitle(session):v8AccountLabel(t,acct);
   if(!msgs.length){
-    var hint=v8El('div','','在下面输入，直接和 '+v8AccountLabel(t,acct)+' 对话。'
+    var hint=v8El('div','','在下面输入，直接和 '+displayName+' 对话。'
       +(t.type==='api'?('当前模型 '+v8ModelFor(t,acct)+'。'):'')
       +'已挂载技能：'+skillNamesText(skillsForTool(t.id,acct))+'。');
     hint.style.cssText='color:var(--muted);text-align:center;margin-top:40px;line-height:2';
@@ -5498,100 +5734,123 @@ function renderSoloOut(t,acct){
   }
   msgs.forEach(function(m){
     out.appendChild(msgEl({
-      role:m.role,who:m.role==='user'?'我':v8AccountLabel(t,acct),
-      tool:t.id,acct:acct,model:m.model||(t.type==='api'?v8ModelFor(t,acct):''),
-      origin:t.type==='cli'?'CLI':'',text:m.text
+      role:m.role,who:m.role==='user'?'我':displayName,
+      tool:t.id,acct:acct,model:m.model||'',
+      origin:m.model?'':(t.type==='cli'?'CLI':'历史消息'),text:m.text
     }));
   });
   out.scrollTop=out.scrollHeight;
 }
 var _v8OpenTool=openTool;
-openTool=function(t,acct){
+openTool=function(t,acct,opts){
+  opts=opts||{};
   v8ManageOpen=false;
   overviewKind='';
   if(t.type==='api'||t.type==='cli'){
     hideMainViews();
+    var session=opts.sessionId?v8SessionById(opts.sessionId):null;
+    if(session){
+      if(session.modelId!==v8Key(t.id,acct)&&!opts.keepSessionModel){
+        session=v8SessionForModel(t,acct,true);
+      }else{
+        t=toolById(session.tool)||t;
+        acct=session.account;
+      }
+    }else{
+      session=v8SessionForModel(t,acct,true);
+    }
+    currentSoloSessionId=session.id;
+    localStorage.setItem('currentSoloSessionV1',currentSoloSessionId);
     current={tool:t.id,acct:acct};
     v8PreferredModel=v8Key(t.id,acct);
     localStorage.setItem('preferredModelV1',v8PreferredModel);
-    $('curTool').textContent=v8AccountLabel(t,acct);
-    $('curAcct').textContent=t.type==='api'?('· '+v8ModelFor(t,acct)):'· CLI';
+    $('curTool').textContent=v8SessionTitle(session);
+    $('curAcct').textContent='· '+v8AccountLabel(t,acct)+(t.type==='api'?(' · '+v8ModelFor(t,acct)):' · CLI');
     $('toolDetail').classList.remove('open');
     $('cliView').classList.add('open');
     $('btnSoloSettings').style.display=t.type==='api'?'':'none';
-    $('cliTitle').textContent=v8AccountLabel(t,acct)+'（单聊）';
+    $('cliTitle').textContent=v8SessionTitle(session)+'（对话）';
     $('cliInput').placeholder='输入消息，Enter 发送，Shift+Enter 换行';
     v8LoadConfig().then(function(){
       var hasKey=t.type==='cli'||!!v8KeyFor(t,acct);
       $('cliHint').textContent=(t.type==='api'
-        ?('模型：'+v8ModelFor(t,acct)+'。'+(hasKey?'密钥已填，发一句话就能聊，也可拉进群聊自动回复。':'还没填密钥，点左下「模型密钥」填写后即可对话。'))
+        ?('模型：'+v8AccountLabel(t,acct)+' · '+v8ModelFor(t,acct)+'。'+(hasKey?'密钥已填，发一句话就能聊，也可拉进群聊自动回复。':'还没填密钥，点左下「模型密钥」填写后即可对话。'))
         :('命令：'+(t.cliCommand||'未填')+'。也可拉进群聊 @ 它。'))
         +'已挂载技能：'+skillNamesText(skillsForTool(t.id,acct))+'。';
       renderAllV8();
     });
-    renderSoloOut(t,acct);
+    renderSoloOut(t,acct,session);
     setScene('cli');
     v8NavActive('');
     renderAllV8();
     if(window.setContext)setContext('tool');
+    v8FocusChatInput('cliInput');
     return;
   }
   _v8OpenTool(t,acct);
   $('curTool').textContent=v8AccountLabel(t,acct);
-  $('curAcct').textContent=t.type==='web'?'· 网页内嵌 · 手动':('· '+acct);
-  v8NavActive(t.type==='client'||t.localOnly?'tools':'');
+  $('curAcct').textContent=t.type==='web'?'· 网页内嵌 · 手动':'· 本机版';
+  v8NavActive(t.type==='client'||t.localOnly?'local':'');
   renderAllV8();
 };
 $('cliInput').addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('btnCliSend').click();}
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('btnCliSend').click();}
 });
 var v8SoloSending=false;
 $('btnCliSend').onclick=async function(){
   if(v8SoloSending)return;
-  var t=current&&toolById(current.tool);
+  var session=v8SessionById(currentSoloSessionId);
+  var t=session?toolById(session.tool):(current&&toolById(current.tool));
   if(!t)return;
-  var acct=current.acct;
+  var acct=session?session.account:current.acct;
+  if(!session)session=v8SessionForModel(t,acct,true);
+  currentSoloSessionId=session.id;
   var text=$('cliInput').value.trim();
-  if(!text)return;
+  if(!text){v8FocusChatInput('cliInput');return;}
   await v8LoadConfig();
   var p=v8ProviderFor(t,acct,v8ConfigCache);
   if(!p){
     if(t.type==='api'&&confirm('还没填「'+v8AccountLabel(t,acct)+'」的 API 密钥，填好才能聊。现在填吗？')){
       openV8KeyDlg(t,acct);
-    }else if(t.type==='cli')alert('这个 CLI 还没填命令，去工具管理里补。');
+    }else if(t.type==='cli')alert('这个 CLI 还没填命令，去本机页补。');
     return;
   }
   v8SoloSending=true;
   $('cliInput').value='';
   var key=v8Key(t.id,acct);
-  if(!soloChatsV8[key])soloChatsV8[key]=[];
+  if(!session.messages)session.messages=[];
   var now=Date.now();
-  soloChatsV8[key].push({role:'user',text:text,ts:now});
+  session.messages.push({role:'user',text:text,ts:now});
   var placeholder={role:'assistant',text:'',ts:now,model:p.model||''};
-  soloChatsV8[key].push(placeholder);
+  session.messages.push(placeholder);
+  session.updatedAt=now;
   soloMeta[key]={updatedAt:now};v8Save('soloMetaV1',soloMeta);
-  v8Save('soloChats',soloChatsV8);
-  renderSoloOut(t,acct);renderAllV8();
+  soloChatsV8[key]=session.messages;v8Save('soloChats',soloChatsV8);
+  v8SaveSoloSessions();
+  renderSoloOut(t,acct,session);renderAllV8();
   var btn=$('btnCliSend');btn.disabled=true;btn.textContent='生成中…';
   try{
     var sys='你是一个乐于助人的中文助手，回答简洁准确。'
       +WB.buildSkillPrompt(skillsForTool(t.id,acct,t.providerId));
     var history=[{role:'system',content:sys}];
-    soloChatsV8[key].slice(0,-1).slice(-20).forEach(function(m){
+    session.messages.slice(0,-1).slice(-20).forEach(function(m){
       history.push({role:m.role==='user'?'user':'assistant',content:m.text});
     });
     var reply=await callProvider(p,history,function(txt){
-      placeholder.text=txt;renderSoloOut(t,acct);
+      placeholder.text=txt;renderSoloOut(t,acct,session);
     },null);
     placeholder.text=reply||'（无回复）';
   }catch(e){
     placeholder.text='调用失败：'+e.message;
   }
   placeholder.ts=Date.now();
+  session.updatedAt=placeholder.ts;
   soloMeta[key]={updatedAt:placeholder.ts};v8Save('soloMetaV1',soloMeta);
   btn.disabled=false;btn.textContent='发送';v8SoloSending=false;
-  v8Save('soloChats',soloChatsV8);
-  renderSoloOut(t,acct);renderAllV8();
+  soloChatsV8[key]=session.messages;v8Save('soloChats',soloChatsV8);
+  v8SaveSoloSessions();
+  renderSoloOut(t,acct,session);renderAllV8();
+  v8FocusChatInput('cliInput');
 };
 // ---------- 群聊真能聊：@ 谁谁答，主智能体汇总，网页/本机手动提示 ----------
 function v8GroupMembers(g,list){
@@ -5601,7 +5860,7 @@ function v8GroupMembers(g,list){
       var t=toolById(mm.tool);
       if(t){
         if(!mm.account||acctList(t).indexOf(mm.account)<0)mm.account=acctList(t)[0];
-        if(!mm.displayName)mm.name=v8AccountLabel(t,mm.account);
+        mm.name=v8AccountLabel(t,mm.account);
         mm.providerId=memberProviderId(mm);
       }
       return mm;
@@ -5619,13 +5878,13 @@ refreshBannerAndMentions=async function(){
   var banner=$('banner');
   if(!canAny){
     banner.style.display='block';
-    banner.textContent='这个群暂时没人能自动回复：去「模型」页添加 API 模型并填密钥，再在成员设置里拉进来。网页账号/本机版只能手动聊。';
+    banner.textContent='这个群暂时没人能自动回复：去「模型」页添加 API 模型并填密钥，再在成员设置里拉进来。网页版/本机版只能手动聊。';
   }else banner.style.display='none';
   var row=$('mentionRow');row.innerHTML='<span style="font-size:12px;color:var(--muted)">@ 指定：</span>';
   members.forEach(function(m){
     var label=WB.memberDisplayName(m);
     var b=v8Btn('@'+label,'',function(){insertMention(label);});
-    b.title=WB.memberOriginLabel(m)+' · '+memberStatus(m,list).text;
+    b.title=(m.displayName?m.name+' · ':'')+memberStatus(m,list).text;
     row.appendChild(b);
   });
   renderGroupSkillBar();
@@ -5675,14 +5934,14 @@ sendGroup=async function(){
   var groupId='g'+now;
   var placeholders=targets.map(function(x){
     var m={role:'assistant',who:WB.memberDisplayName(x.member),
-      origin:WB.memberOriginLabel(x.member),tool:x.member.tool,acct:x.member.account,
+      origin:x.member.displayName?x.member.name:'',tool:x.member.tool,acct:x.member.account,
       model:x.provider?(x.provider.model||''):'',isMain:!!x.member.isMain,text:'',ts:now,
       group:targets.length>1?groupId:undefined};
     if(!x.provider){
       var tt=toolById(x.member.tool);
       m.text=tt&&tt.type==='api'
         ?'（还没填密钥，去「模型」页填好后我就能自动回复）'
-        :'（网页/本机账号不自动回复，点开对应窗口手动聊，再把结果贴回群里）';
+        :'（网页版/本机版不自动回复，点开对应窗口手动聊，再把结果贴回群里）';
     }
     t.messages.push(m);
     return {member:x.member,provider:x.provider,msg:m};
@@ -5750,7 +6009,7 @@ renderGroupSkillBar=function(){
   }else{
     members.forEach(function(m){
       var chip=v8El('span','skillChip',WB.memberDisplayName(m)+'：'+skillNamesText(skillsForTool(m.tool,m.account,m.providerId)));
-      chip.title=WB.memberOriginLabel(m);
+      chip.title=m.displayName?m.name:'';
       bar.appendChild(chip);
     });
   }
@@ -5765,7 +6024,7 @@ buildMemberRows=async function(box,existing){
       providerId:memberProviderId({tool:x.tool.id,account:x.account})};
   });
   if(!candidates.length){
-    var empty=v8El('div','','还没添加模型/工具，建群前先去添加模型（API 版填密钥即可自动回复）。');
+    var empty=v8El('div','','还没添加模型，建群前先去添加模型（API 版填密钥即可自动回复）。');
     empty.style.cssText='color:var(--muted);font-size:13px;line-height:1.9;padding:12px 0';
     box.appendChild(empty);
     box.appendChild(v8Btn('+ 添加模型','primary',function(){
@@ -5805,8 +6064,8 @@ buildMemberRows=async function(box,existing){
     row.appendChild(cb);
     row.appendChild(avatarEl(m.tool,m.account,m.name,true));
     var nameCell=v8El('div','ngMemberName');
-    nameCell.appendChild(v8El('b','',WB.memberDisplayName(m)+' · '+m.account));
-    nameCell.appendChild(v8El('span','st','该工具未添加，保存后将从群里移除'));
+    nameCell.appendChild(v8El('b','',WB.memberDisplayName(m)));
+    nameCell.appendChild(v8El('span','st','该模型未添加，保存后将从群里移除'));
     row.appendChild(nameCell);
     var dn=document.createElement('input');dn.type='text';dn.className='ngDisplayName';dn.disabled=true;dn.value=m.displayName||'';
     row.appendChild(dn);
@@ -5829,9 +6088,10 @@ openGroup=function(groupId){
   }
   v8NavActive('');
   renderAllV8();
+  v8FocusChatInput('groupInput');
 };
 if(!$('btnV8NewTopic')){
-  var nt=v8Btn('+ 新话题','',function(){newTopic();openGroup(curGroupId);$('groupInput').focus();});
+  var nt=v8Btn('+ 新话题','',function(){newTopic();openGroup(curGroupId);v8FocusChatInput('groupInput');});
   nt.id='btnV8NewTopic';
   $('groupBar').appendChild(nt);
 }
@@ -5871,7 +6131,7 @@ renderHome=function(){
 var _v8OpenHome=openHome;
 openHome=function(){v8ManageOpen=false;overviewKind='';_v8OpenHome();v8NavActive('home');renderAllV8();};
 openOverview=function(kind){
-  if(kind==='tools')openV8Manage('tools');
+  if(kind==='tools'||kind==='local')openV8Manage('local');
   else{
     var g=curGroup();
     if(g)openGroup(g.id);else $('btnNewGroup').click();
@@ -5887,7 +6147,7 @@ function v8DefaultOpen(){
       openGroup(s.groupId);
     }else{
       var t=toolById(s.tool);
-      if(t)openTool(t,s.account);
+      if(t)openTool(t,s.account,s.sessionId?{sessionId:s.sessionId}:undefined);
     }
     return;
   }
@@ -5900,11 +6160,13 @@ function v8DefaultOpen(){
   }
 }
 v8EnsureSwitchers();
-v8LoadConfig().then(function(){
+v8DedupeKeys().then(function(){
   renderAllV8();
   v8DefaultOpen();
 });
 renderAllV8();
+window.__v8CreateInstance=v8CreateInstance;
+window.__addV8Account=addV8Account;
 window.__wbV8={sessions:v8Sessions,models:v8ModelAccounts,openManage:openV8Manage,
   addModel:openV8AddModel,rename:renameV8Account,modelFor:v8ModelFor};
 })();

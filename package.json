@@ -36,7 +36,7 @@
     ],
     "icon": "build/icon.png"
   },
-  "description": "AgentParlor 多智能体AI工作台：集成 Muse、WorkBuddy、DSH、Gemini、Antigravity，多账号、拉群、右侧文件实时预览",
+  "description": "AgentParlor 多智能体AI工作台：模型与会话分开，一个密钥一个模型，多智能体群聊、技能、本机版启动",
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.0.0",
@@ -55,7 +55,7 @@
     "start": "electron .",
     "test": "node tests/v060.test.js"
   },
-  "version": "0.8.0",
+  "version": "0.8.1",
   "dependencies": {
     "electron-updater": "^6.3.9"
   }

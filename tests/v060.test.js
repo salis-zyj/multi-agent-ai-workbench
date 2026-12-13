@@ -49,7 +49,7 @@ assert.strictEqual(core.normalizeLang('en', 'zh-CN'), 'en');
 assert.strictEqual(core.normalizeLang('', 'zh-CN'), 'zh');
 assert.strictEqual(core.normalizeLang('', 'en-US'), 'en');
 assert.strictEqual(core.t('en', 'home'), 'Home');
-assert.strictEqual(core.t('zh', 'tools'), '工具 · 单干');
+assert.strictEqual(core.t('zh', 'tools'), '本机');
 
 // v0.6.4 登录页判断 + 状态聚合（判断不了不冒充已登录）
 assert.strictEqual(core.detectLoginPage('https://accounts.google.com/signin/v2',''), true);
@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.8.0');
+assert.strictEqual(pkg.version, '0.8.1');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.8.0'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.8.1'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -126,7 +126,7 @@ assert.ok(html.includes('ngMemberName'), '建群成员行未修复');
 for (const id of ['keepOldBox', 'keepOldYes', 'keepOldNo', 'backupList', 'cleanupResult']) {
   assert.ok(html.includes('id="' + id + '"'), '缺保留旧版 UI: ' + id);
 }
-assert.ok(html.includes('多占约 80MB') && html.includes('无法回退') && html.includes('不影响账号数据与登录') && html.includes('可能与旧版不兼容'), '保留旧版风险文案不全');
+assert.ok(html.includes('多占约 80MB') && html.includes('无法回退') && html.includes('不影响模型与会话数据与登录') && html.includes('可能与旧版不兼容'), '保留旧版风险文案不全');
 const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
 assert.ok(mainSrc.includes('autoInstallOnAppQuit = false'), '退出静默安装未关，会绕过保留旧版选择');
 assert.ok(mainSrc.includes("typeof opts.keepOld !== 'boolean'"), '安装前未强制明确选择');
@@ -228,7 +228,7 @@ assert.strictEqual(core.migrateToolKeys({deepseek:'new'},[{id:'deepseek-api',typ
 assert.ok(core.maskSecret('sk-1234567890abcd').includes('••••') && !core.maskSecret('sk-1234567890abcd').includes('1234567890'));
 assert.strictEqual(core.maskSecret(''), '未填写');
 // v0.7.5 界面：双样式侧边栏/设置分栏/工具密钥/删账号/只已添加
-for (const needle of ['sideTabs','data-side-tab','cfgSidebarStyle','settingsLayout','settingsNav','data-settings-pane',
+for (const needle of ['sideTabs','data-side-tab','settingsLayout','settingsNav','data-settings-pane',
   'toolKeyDlg','toolKeyInput','ctApiKey','addedToolsV1','inferAddedToolIds','deleteAccount','acctDel',
   'brandText','btnSideUpdate','migrateLegacyKeys','toolKeys','cleanReleaseNotes']) {
   assert.ok(html.includes(needle), '缺 v0.7.5 界面逻辑: ' + needle);
@@ -239,7 +239,7 @@ assert.ok(!html.includes("homeCard('group','new','新建群聊'"), '群聊总览
 const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js'), 'utf8');
 assert.ok(preloadSrc.includes('deleteAccountData') && mainSrc.includes("ipcMain.handle('delete-account-data'"), '删账号分区 IPC 未接通');
 assert.ok(mainSrc.includes('clearStorageData') && mainSrc.includes('persist:${toolId}::${account}'), '删账号未清对应 partition');
-assert.ok(html.includes('会连带删除这个账号的数据'), '删账号未提示连带删数据');
+assert.ok(html.includes('会连带删除这个模型的数据'), '删模型未提示连带删数据');
 
 // v0.8.0 现行模型与旧默认迁移
 assert.strictEqual(core.resolveModel('gemini', 'gemini-2.0-flash'), 'gemini-3.8-flash');
@@ -314,15 +314,74 @@ const skTxt = core.parseSkillImport('整理会议纪要时先列结论。', '会
 assert.strictEqual(skTxt.name, '会议纪要');
 assert.strictEqual(core.parseSkillImport('   ', 'x.md'), null);
 // v0.8.0 界面：会话左栏/管理页/模型切换/技能导入/默认进最近会话
-for (const needle of ['v8Sessions','v8NewSession','v8NewGroup','v8Search','v8Models','data-v8nav',
+for (const needle of ['v8Sessions','v8NewSession','v8NewGroup','v8Search','data-v8nav',
   'openV8Manage','renderV8ModelSection','renderV8ToolSection','renderV8SkillSection',
   'v8AddModelDlg','openV8AddModel','openV8KeyDlg','v8SoloModelSel','v8GroupModelSel',
-  'importSkillFromUrl','v8SkillFile','暂未添加工具账号','启动本机版（打开外部软件',
-  '网页内嵌账号（工作台内打开','v8DefaultOpen','routeGroupTargets','buildSessionList',
+  'importSkillFromUrl','v8SkillFile','暂未添加模型','启动外部软件',
+  'v8DefaultOpen','routeGroupTargets','buildSessionList',
   'parseSkillImport','gemini-3.8-flash','管理全部','+ 新建群聊']) {
   assert.ok(html.includes(needle), '缺 v0.8.0 界面逻辑: ' + needle);
 }
 assert.ok(html.includes("tag:'对话'") || html.includes("tag: '对话'") || core.buildSessionList({solo:[{tool:'a',account:'b',messages:[]}]} )[0].tag === '对话');
 assert.ok(!html.includes("model:'gemini-2.0-flash'"), '界面默认仍是已下线 Gemini 模型');
+
+
+// v0.8.1 模型实例命名 / 同 key 检测 / 群内名 @ / 会话独立
+assert.strictEqual(core.nextModelInstanceName('DeepSeek', []), 'DeepSeek');
+assert.strictEqual(core.nextModelInstanceName('DeepSeek', ['DeepSeek']), 'DeepSeek-01');
+assert.strictEqual(core.nextModelInstanceName('DeepSeek', ['DeepSeek', 'DeepSeek-01', 'deepseek-02']), 'DeepSeek-03');
+assert.strictEqual(core.nextModelInstanceName('Gemini', ['主力']), 'Gemini');
+const dupHit = core.findDuplicateModelKey(
+  [{ id: 'deepseek-api::账号1', label: 'DeepSeek', key: 'sk-same' },
+   { id: 'gemini-api::账号1', label: 'Gemini', key: 'sk-other' }], 'sk-same', '');
+assert.strictEqual(dupHit.label, 'DeepSeek');
+assert.strictEqual(core.findDuplicateModelKey(
+  [{ id: 'a', label: 'DeepSeek', key: 'sk-same' }], 'sk-same', 'a'), null, '改自己密钥不算重复');
+assert.strictEqual(core.findDuplicateModelKey([{ id: 'a', key: 'k' }], '  ', ''), null);
+// 设了群内名只认群内名，同一模型不同群可不同名
+const aliasMembers = [
+  { tool: 'deepseek-api', account: '账号1', name: 'DeepSeek', displayName: '写手' },
+  { tool: 'deepseek-api', account: 'DeepSeek-01', name: 'DeepSeek-01', displayName: '审稿' }
+];
+assert.deepStrictEqual(core.findMentionedMembers(aliasMembers, '@写手 来一篇'), ['deepseek-api::账号1']);
+assert.deepStrictEqual(core.findMentionedMembers(aliasMembers, '@审稿 看看'), ['deepseek-api::DeepSeek-01']);
+assert.deepStrictEqual(core.findMentionedMembers(aliasMembers, '@DeepSeek 来'), [], '有群内名时不认模型名，避免串人');
+// 会话列表带独立 sessionId / 别名
+const v81Sessions = core.buildSessionList({
+  solo: [
+    { id: 's1', tool: 'deepseek-api', account: '账号1', modelId: 'deepseek-api::账号1', title: 'DeepSeek', alias: '写周报', updatedAt: 100, messages: [{ role: 'user', text: 'hi' }] },
+    { id: 's2', tool: 'deepseek-api', account: '账号1', modelId: 'deepseek-api::账号1', title: 'DeepSeek · 会话2', updatedAt: 200, messages: [] }
+  ],
+  groups: [], topics: []
+});
+assert.strictEqual(v81Sessions.length, 2, '同一模型应可有多个会话');
+assert.strictEqual(v81Sessions[0].sessionId, 's2');
+assert.strictEqual(v81Sessions[1].title, 'DeepSeek');
+assert.strictEqual(v81Sessions[1].alias, '写周报');
+// mock 请求模型名：选中 gemini-4-hydrogen 就请求它，不回退旧模型
+const hydroReq = core.buildProviderRequest(
+  { providerId: 'gemini', kind: 'gemini', key: 'k', model: 'gemini-4-hydrogen' },
+  [{ role: 'user', content: '可以么？' }], true);
+assert.strictEqual(hydroReq.model, 'gemini-4-hydrogen');
+assert.ok(hydroReq.url.includes('/models/gemini-4-hydrogen:generateContent'));
+// v0.8.1 界面：导航简化/无常驻模型列表/设置无失效项/输入聚焦/同 key 提示
+for (const needle of ['data-v8nav="local"','renderV8LocalSection','v8CreateInstance','v8DuplicateKey',
+  '该密钥已存在','nextModelInstanceName','findDuplicateModelKey','soloSessionsV1','v8CreateSoloSession',
+  'renameSoloSession','v8SoloModelVersionSel','v8FocusChatInput','历史消息','DeepSeek-01']) {
+  assert.ok(html.includes(needle), '缺 v0.8.1 界面逻辑: ' + needle);
+}
+assert.ok(!html.includes('id="v8Models"'), '左栏仍常驻已添加模型列表');
+assert.ok(!html.includes('data-v8nav="tools"'), '底部导航仍有工具·单干');
+assert.ok(html.includes('>本机</button>') || html.includes('data-v8nav="local">本机'), '底部导航缺本机');
+const settingsHtml = html.split('<dialog id="settings">')[1].split('<dialog id="toolKeyDlg">')[0];
+assert.ok(!settingsHtml.includes('侧边栏样式') && !settingsHtml.includes('cfgSidebarStyle'), '设置仍有失效侧边栏样式');
+assert.ok(html.includes('#cliInput,#groupInput{pointer-events:auto!important'), '聊天输入框未置顶可点击');
+assert.ok(!html.includes('保存在该模型账号下') && !html.includes('切换模型账号'), '界面仍有账号叫法');
+
+// v0.8.1 补修：群聊/会话行头像只展示，点击冒泡进群，不误弹换头像文件选择器
+assert.ok(html.includes('function avatarEl(tool,acct,name,small,interactive)'), '头像未区分展示与可交互');
+assert.ok(html.includes('if(interactive){'), '头像换图未限制为明确交互入口');
+assert.ok(!html.includes("d.title='点此换头像：'+(name||tool)+(acct?' · '+acct:'');\n  d.onclick"), '群聊头像仍无条件绑定文件选择');
+assert.ok(html.includes("avatarEl(s.kind==='group'?'group':s.tool"), '会话列表群聊头像入口缺失');
 
 console.log('v0.6 单元验证全部通过');
