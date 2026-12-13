@@ -3,26 +3,26 @@
   'use strict';
   var TOOL_CATALOG = [
     // 国内：同一工具分 API / 网页 / 客户端形态，默认优先 API/CLI，网页版添加时选
-    { id:'deepseek-api', region:'cn', name:'DeepSeek API', desc:'填 API 密钥即可用，单聊/群聊自动回复', type:'api', providerId:'deepseek', kind:'openai', base:'https://api.deepseek.com', model:'deepseek-chat' },
+    { id:'deepseek-api', region:'cn', name:'DeepSeek API', desc:'填 API 密钥即可用，单聊/群聊自动回复', type:'api', providerId:'deepseek', kind:'openai', base:'https://api.deepseek.com', model:'deepseek-flash' },
     { id:'deepseek-web', region:'cn', name:'DeepSeek 网页版', desc:'深度求索，网页版内嵌', type:'web', url:'https://chat.deepseek.com', providerId:'deepseek' },
-    { id:'kimi-api', region:'cn', name:'Kimi API', desc:'月之暗面 API，填密钥进单聊/群聊', type:'api', providerId:'kimi', kind:'openai', base:'https://api.moonshot.cn/v1', model:'moonshot-v1-8k' },
+    { id:'kimi-api', region:'cn', name:'Kimi API', desc:'月之暗面 API，填密钥进单聊/群聊', type:'api', providerId:'kimi', kind:'openai', base:'https://api.moonshot.cn/v1', model:'kimi-k3.1-pro' },
     { id:'kimi', region:'cn', name:'Kimi 网页版', desc:'月之暗面长文本，网页版内嵌', type:'web', url:'https://www.kimi.com' },
-    { id:'qwen-api', region:'cn', name:'通义千问 API', desc:'阿里云百炼 API，填密钥进单聊/群聊', type:'api', providerId:'qwen', kind:'openai', base:'https://dashscope.aliyuncs.com/compatible-mode/v1', model:'qwen-plus' },
+    { id:'qwen-api', region:'cn', name:'通义千问 API', desc:'阿里云百炼 API，填密钥进单聊/群聊', type:'api', providerId:'qwen', kind:'openai', base:'https://dashscope.aliyuncs.com/compatible-mode/v1', model:'qwen3.8-flash' },
     { id:'qwen', region:'cn', name:'通义千问 网页版', desc:'阿里云智能体，网页版内嵌', type:'web', url:'https://www.qianwen.com' },
     { id:'doubao', region:'cn', name:'豆包 网页版', desc:'字节跳动智能体，网页版内嵌', type:'web', url:'https://www.doubao.com/chat' },
-    { id:'zhipu-api', region:'cn', name:'智谱清言 API', desc:'智谱 API，填密钥进单聊/群聊', type:'api', providerId:'zhipu', kind:'openai', base:'https://open.bigmodel.cn/api/paas/v4', model:'glm-4-flash' },
+    { id:'zhipu-api', region:'cn', name:'智谱清言 API', desc:'智谱 API，填密钥进单聊/群聊', type:'api', providerId:'zhipu', kind:'openai', base:'https://open.bigmodel.cn/api/paas/v4', model:'glm-5.3-flash' },
     { id:'zhipu', region:'cn', name:'智谱清言 网页版', desc:'智谱 AI，网页版内嵌', type:'web', url:'https://chatglm.cn' },
     { id:'workbuddy-cat', region:'cn', name:'WorkBuddy 客户端', desc:'腾讯智能体，客户端启动', type:'client', exeNames:['WorkBuddy.exe'] },
     { id:'dsh-cat', region:'cn', name:'DSH 客户端', desc:'DeepSeek Harness，客户端启动', type:'client', exeNames:['DeepSeek Harness.exe','dsh.exe'] },
     // 国外
-    { id:'gemini-api', region:'global', name:'Gemini API', desc:'谷歌 API，填密钥进单聊/群聊自动回复', type:'api', providerId:'gemini', kind:'gemini', model:'gemini-2.0-flash' },
+    { id:'gemini-api', region:'global', name:'Gemini API', desc:'谷歌 API，填密钥进单聊/群聊自动回复', type:'api', providerId:'gemini', kind:'gemini', model:'gemini-3.8-flash' },
     { id:'gemini-cli', region:'global', name:'Gemini CLI', desc:'谷歌命令行智能体，进聊天/群聊', type:'cli', cliCommand:'gemini' },
     { id:'gemini-cat', region:'global', name:'Gemini 网页版', desc:'谷歌智能体，网页版内嵌', type:'web', url:'https://gemini.google.com/app', providerId:'gemini' },
-    { id:'chatgpt-api', region:'global', name:'ChatGPT API', desc:'OpenAI API，填密钥进单聊/群聊', type:'api', providerId:'chatgpt', kind:'openai', base:'https://api.openai.com/v1', model:'gpt-4o-mini' },
+    { id:'chatgpt-api', region:'global', name:'ChatGPT API', desc:'OpenAI API，填密钥进单聊/群聊', type:'api', providerId:'chatgpt', kind:'openai', base:'https://api.openai.com/v1', model:'gpt-6-luna' },
     { id:'chatgpt', region:'global', name:'ChatGPT 网页版', desc:'OpenAI，网页版内嵌', type:'web', url:'https://chatgpt.com' },
-    { id:'claude-api', region:'global', name:'Claude API', desc:'Anthropic API，填密钥进单聊/群聊', type:'api', providerId:'claude', kind:'openai', base:'https://api.anthropic.com/v1', model:'claude-sonnet-4-5' },
+    { id:'claude-api', region:'global', name:'Claude API', desc:'Anthropic API，填密钥进单聊/群聊', type:'api', providerId:'claude', kind:'openai', base:'https://api.anthropic.com/v1', model:'claude-sonnet-5-5' },
     { id:'claude', region:'global', name:'Claude 网页版', desc:'Anthropic，网页版内嵌', type:'web', url:'https://claude.ai' },
-    { id:'grok-api', region:'global', name:'Grok API', desc:'xAI API，填密钥进单聊/群聊', type:'api', providerId:'grok', kind:'openai', base:'https://api.x.ai/v1', model:'grok-3-mini' },
+    { id:'grok-api', region:'global', name:'Grok API', desc:'xAI API，填密钥进单聊/群聊', type:'api', providerId:'grok', kind:'openai', base:'https://api.x.ai/v1', model:'grok-4.3' },
     { id:'grok', region:'global', name:'Grok 网页版', desc:'xAI，网页版内嵌', type:'web', url:'https://grok.com' },
     { id:'muse-cat', region:'global', name:'Muse 网页版', desc:'Meta 智能体，网页版内嵌（无公开 API）', type:'web', url:'https://muse.ai' },
     { id:'antigravity-cat', region:'global', name:'Antigravity 客户端', desc:'谷歌开发智能体，客户端启动', type:'client', exeNames:['Antigravity.exe'] }
@@ -99,6 +99,7 @@
     var raw = String(text || '');
     return (members || []).map(normalizeMember).filter(function (m) {
       var names = [memberDisplayName(m), m.name, m.tool].filter(Boolean);
+      names.slice().forEach(function(n){String(n).split(/[·/]/).forEach(function(part){part=part.trim();if(part&&names.indexOf(part)<0)names.push(part);});});
       return names.some(function (n) {
         return new RegExp('@\\s*' + n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'i').test(raw);
       });
@@ -311,6 +312,134 @@
     if (k.length <= 8) return '••••••••';
     return k.slice(0, 3) + '••••••••' + k.slice(-4);
   }
+
+  // ---- v0.8.0 现行模型 / 请求构造 / 会话列表 / 技能导入（纯逻辑） ----
+  var MODEL_PRESETS = {
+    deepseek:{defaultModel:'deepseek-flash',choices:['deepseek-flash','deepseek-v4-pro'],legacy:{'deepseek-chat':'deepseek-flash','deepseek-reasoner':'deepseek-v4-pro','deepseek-v4-flash':'deepseek-flash'}},
+    gemini:{defaultModel:'gemini-3.8-flash',choices:['gemini-3.8-flash','gemini-4-hydrogen','gemini-4-neon','gemini-3.5-flash-lite'],legacy:{'gemini-2.0-flash':'gemini-3.8-flash','gemini-2.5-flash':'gemini-3.8-flash','gemini-1.5-flash':'gemini-3.8-flash'}},
+    kimi:{defaultModel:'kimi-k3.1-pro',choices:['kimi-k3.1-pro','kimi-k3','kimi-k2.7-code'],legacy:{'moonshot-v1-8k':'kimi-k3.1-pro','moonshot-v1-32k':'kimi-k3.1-pro','moonshot-v1-128k':'kimi-k3.1-pro'}},
+    qwen:{defaultModel:'qwen3.8-flash',choices:['qwen3.8-flash','qwen4-max','qwen3.8-max'],legacy:{'qwen-plus':'qwen3.8-flash','qwen-turbo':'qwen3.8-flash','qwen-max':'qwen4-max'}},
+    zhipu:{defaultModel:'glm-5.3-flash',choices:['glm-5.3-flash','glm-5.3','glm-5.4'],legacy:{'glm-4-flash':'glm-5.3-flash','glm-4':'glm-5.3','glm-4-plus':'glm-5.3'}},
+    chatgpt:{defaultModel:'gpt-6-luna',choices:['gpt-6-luna','gpt-5.6-luna','gpt-6.1-sol'],legacy:{'gpt-4o-mini':'gpt-6-luna','gpt-4o':'gpt-6.1-sol','gpt-4.1-mini':'gpt-6-luna'}},
+    claude:{defaultModel:'claude-sonnet-5-5',choices:['claude-sonnet-5-5','claude-sonnet-5','claude-haiku-5-5'],legacy:{'claude-sonnet-4-5':'claude-sonnet-5-5','claude-3-5-sonnet-latest':'claude-sonnet-5-5'}},
+    grok:{defaultModel:'grok-4.3',choices:['grok-4.3','grok-4.7'],legacy:{'grok-3-mini':'grok-4.3','grok-3':'grok-4.3','grok-2-latest':'grok-4.3'}}
+  };
+  function modelPreset(providerId){ return MODEL_PRESETS[String(providerId||'')] || null; }
+  function resolveModel(providerId, stored, fallback){
+    var preset=modelPreset(providerId);
+    var model=String(stored||'').trim();
+    if(preset&&model&&preset.legacy[model]) return preset.legacy[model];
+    if(model) return model;
+    var fb=String(fallback||'').trim();
+    if(preset&&fb&&preset.legacy[fb]) return preset.legacy[fb];
+    return fb || (preset?preset.defaultModel:'');
+  }
+  function providerInstanceId(toolId,account){ return String(toolId||'')+'::'+String(account||'账号1'); }
+  function buildProviderRequest(p,messages,stream){
+    p=p||{}; messages=Array.isArray(messages)?messages:[];
+    var model=resolveModel(p.providerId,p.model);
+    if(p.kind==='gemini'){
+      var sys=messages.find(function(m){return m.role==='system';});
+      var contents=messages.filter(function(m){return m.role!=='system';}).map(function(m){
+        var parts=[{text:String(m.content||'')}];
+        if(m.image){var mm=String(m.image).match(/^data:([^;]+);base64,(.*)$/);if(mm)parts.push({inlineData:{mimeType:mm[1],data:mm[2]}});}
+        return {role:m.role==='assistant'?'model':'user',parts:parts};
+      });
+      var body={contents:contents};
+      if(sys)body.systemInstruction={parts:[{text:String(sys.content||'')} ]};
+      return {url:'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+        method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':p.key||''},body:body,model:model};
+    }
+    var base=String(p.base||'').replace(/\/$/,'');
+    var msgs=messages.map(function(m){
+      if(m.image)return {role:m.role,content:[{type:'text',text:String(m.content||'')},{type:'image_url',image_url:{url:m.image}}]};
+      return {role:m.role,content:String(m.content||'')};
+    });
+    return {url:base+'/chat/completions',method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+(p.key||'')},
+      body:{model:model,messages:msgs,stream:stream!==false},model:model};
+  }
+  function parseOpenAIStreamLine(line){
+    var s=String(line||'').trim();
+    if(s.indexOf('data:')!==0)return '';
+    var data=s.slice(5).trim();
+    if(!data||data==='[DONE]')return '';
+    try{var j=JSON.parse(data);var c=j.choices&&j.choices[0];
+      return (c&&c.delta&&c.delta.content)||(c&&c.message&&c.message.content)||'';}catch(e){return '';}
+  }
+  function parseProviderResponse(p,json){
+    json=json||{};
+    if(p&&p.kind==='gemini'){
+      var cand=json.candidates&&json.candidates[0];
+      var parts=cand&&cand.content&&cand.content.parts||[];
+      return parts.map(function(x){return x.text||'';}).join('');
+    }
+    var c=json.choices&&json.choices[0];
+    return (c&&c.message&&c.message.content)||(c&&c.delta&&c.delta.content)||json.output_text||'';
+  }
+  function routeGroupTargets(members,text){
+    var mentioned=findMentionedMembers(members||[],text||'');
+    var ordered=orderTargets(members||[],mentioned);
+    return {mentionedKeys:mentioned,targets:ordered.targets,main:ordered.main,mainSummarizes:ordered.mainSummarizes};
+  }
+  function sessionPreview(messages){
+    var list=Array.isArray(messages)?messages:[];
+    for(var i=list.length-1;i>=0;i--){
+      var m=list[i]||{}; var text=String(m.text||'').replace(/\s+/g,' ').trim();
+      if(text)return ((m.who&&m.role!=='user')?(m.who+'：'):'')+text.slice(0,60);
+    }
+    return '还没有消息，点开开始聊';
+  }
+  function buildSessionList(input){
+    input=input||{};
+    var out=[];
+    (input.solo||[]).forEach(function(s){
+      out.push({id:'solo:'+s.tool+'::'+s.account,kind:'solo',tag:'对话',tool:s.tool,account:s.account,
+        title:s.title||s.account,preview:sessionPreview(s.messages),updatedAt:Number(s.updatedAt||0),
+        messageCount:(s.messages||[]).length});
+    });
+    (input.groups||[]).forEach(function(g){
+      var topics=(input.topics||[]).filter(function(t){return t.groupId===g.id;});
+      var topic=topics.slice().sort(function(a,b){return Number(b.updatedAt||0)-Number(a.updatedAt||0);})[0]||null;
+      out.push({id:'group:'+g.id,kind:'group',tag:'群聊',groupId:g.id,topicId:topic?topic.id:'',
+        title:g.name,preview:topic?sessionPreview(topic.messages):'还没有消息，点开开始聊',
+        updatedAt:Number(topic&&topic.updatedAt||g.updatedAt||0),messageCount:topic?(topic.messages||[]).length:0});
+    });
+    return out.sort(function(a,b){return b.updatedAt-a.updatedAt;});
+  }
+  function parseSkillImport(text,sourceName){
+    var raw=String(text||'').trim();
+    if(!raw)return null;
+    var fallback=String(sourceName||'导入技能').replace(/\.(md|markdown|txt|json)$/i,'').split(/[\\/]/).pop().trim()||'导入技能';
+    try{
+      var j=JSON.parse(raw);
+      if(j&&typeof j==='object'){
+        var item=Array.isArray(j)?j[0]:(j.skill||j);
+        if(item&&typeof item==='object'){
+          return normalizeSkill({name:item.name||item.title||fallback,desc:item.desc||item.description||'',
+            prompt:item.prompt||item.content||item.instructions||item.body||'',scope:item.scope,agents:item.agents});
+        }
+      }
+    }catch(e){/* 不是 JSON，按 Markdown/纯文本 */}
+    var name=fallback,desc='',body=raw;
+    var fm=raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+    if(fm){
+      body=fm[2].trim();
+      fm[1].split('\n').forEach(function(line){
+        var m=line.match(/^\s*(name|title|description|desc)\s*:\s*(.+?)\s*$/i);
+        if(!m)return;
+        var val=m[2].replace(/^['"]|['"]$/g,'');
+        if(/^(name|title)$/i.test(m[1]))name=val; else desc=val;
+      });
+    }
+    var h=body.match(/^#\s+(.+?)\s*\n+([\s\S]*)$/);
+    if(h){ if(name===fallback)name=h[1].trim(); body=h[2].trim(); }
+    if(!desc){
+      var first=body.split(/\n\s*\n/)[0].replace(/^>\s*/,'').trim();
+      if(first&&first.length<=80&&body.length>first.length)desc=first;
+    }
+    return normalizeSkill({name:name,desc:desc,prompt:body,scope:'all',agents:[]});
+  }
   var I18N = {
     zh: { home:'首页', homeSub:'总览 · 点卡直达', tools:'工具 · 单干', toolsSub:'智能体与账号', groups:'群聊 · 协作', groupsSub:'多智能体协作',
       addTool:'+ 添加工具', newGroup:'+ 新建群聊', settings:'设置', search:'搜索工具、账号、群、话题… Ctrl+K',
@@ -338,6 +467,9 @@
     parseSearchResults:parseSearchResults, cleanSearchUrl:cleanSearchUrl,
     cleanReleaseNotes:cleanReleaseNotes, filterAddedTools:filterAddedTools, migrateToolKeys:migrateToolKeys, maskSecret:maskSecret,
     BUILTIN_SKILLS:BUILTIN_SKILLS, normalizeSkill:normalizeSkill, skillsForAgent:skillsForAgent, buildSkillPrompt:buildSkillPrompt,
+    MODEL_PRESETS:MODEL_PRESETS, modelPreset:modelPreset, resolveModel:resolveModel, providerInstanceId:providerInstanceId,
+    buildProviderRequest:buildProviderRequest, parseOpenAIStreamLine:parseOpenAIStreamLine, parseProviderResponse:parseProviderResponse,
+    routeGroupTargets:routeGroupTargets, buildSessionList:buildSessionList, parseSkillImport:parseSkillImport,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

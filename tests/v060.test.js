@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.7.5');
+assert.strictEqual(pkg.version, '0.8.0');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.7.5'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.8.0'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -240,5 +240,89 @@ const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js
 assert.ok(preloadSrc.includes('deleteAccountData') && mainSrc.includes("ipcMain.handle('delete-account-data'"), '删账号分区 IPC 未接通');
 assert.ok(mainSrc.includes('clearStorageData') && mainSrc.includes('persist:${toolId}::${account}'), '删账号未清对应 partition');
 assert.ok(html.includes('会连带删除这个账号的数据'), '删账号未提示连带删数据');
+
+// v0.8.0 现行模型与旧默认迁移
+assert.strictEqual(core.resolveModel('gemini', 'gemini-2.0-flash'), 'gemini-3.8-flash');
+assert.strictEqual(core.resolveModel('gemini', '', 'gemini-2.0-flash'), 'gemini-3.8-flash');
+assert.strictEqual(core.resolveModel('gemini', 'gemini-4-neon'), 'gemini-4-neon', '用户自选模型不许被覆盖');
+assert.strictEqual(core.resolveModel('deepseek', 'deepseek-chat'), 'deepseek-flash');
+assert.strictEqual(core.TOOL_CATALOG.find(t => t.id === 'gemini-api').model, 'gemini-3.8-flash');
+assert.ok(!core.TOOL_CATALOG.some(t => t.model === 'gemini-2.0-flash'), '目录仍有已下线 Gemini 模型');
+// v0.8.0 请求构造 + mock 调用链（单聊/群聊共用同一构造）
+const gemReq = core.buildProviderRequest(
+  { providerId: 'gemini', kind: 'gemini', key: 'test-key', model: 'gemini-2.0-flash' },
+  [{ role: 'system', content: '你是助手' }, { role: 'user', content: '可以么？' }], true);
+assert.strictEqual(gemReq.model, 'gemini-3.8-flash');
+assert.ok(gemReq.url.includes('/models/gemini-3.8-flash:generateContent'));
+assert.strictEqual(gemReq.headers['x-goog-api-key'], 'test-key');
+assert.strictEqual(gemReq.body.systemInstruction.parts[0].text, '你是助手');
+assert.strictEqual(gemReq.body.contents[0].parts[0].text, '可以么？');
+assert.strictEqual(core.parseProviderResponse({ kind: 'gemini' },
+  { candidates: [{ content: { parts: [{ text: '可以' }, { text: '，能用' }] } }] }), '可以，能用');
+const oaReq = core.buildProviderRequest(
+  { providerId: 'deepseek', kind: 'openai', base: 'https://api.deepseek.com/', key: 'k', model: 'deepseek-chat' },
+  [{ role: 'user', content: 'hi' }], true);
+assert.strictEqual(oaReq.url, 'https://api.deepseek.com/chat/completions');
+assert.strictEqual(oaReq.body.model, 'deepseek-flash');
+assert.strictEqual(oaReq.headers.Authorization, 'Bearer k');
+assert.strictEqual(core.parseOpenAIStreamLine('data: {"choices":[{"delta":{"content":"你好"}}]}'), '你好');
+assert.strictEqual(core.parseOpenAIStreamLine('data: [DONE]'), '');
+assert.strictEqual(core.parseProviderResponse({ kind: 'openai' },
+  { choices: [{ message: { content: '回复' } }] }), '回复');
+// mock fetch：按构造出的请求发，验证模型名与回复解析整链
+(async () => {
+  let seen = null;
+  const mockFetch = async (url, opts) => {
+    seen = { url, body: JSON.parse(opts.body) };
+    return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'mock 回复' }] } }] }) };
+  };
+  const resp = await mockFetch(gemReq.url, { method: gemReq.method, headers: gemReq.headers, body: JSON.stringify(gemReq.body) });
+  assert.ok(seen.url.includes('gemini-3.8-flash'));
+  assert.strictEqual(core.parseProviderResponse({ kind: 'gemini' }, await resp.json()), 'mock 回复');
+})();
+// v0.8.0 群聊 @ 路由：@谁谁答、短名命中、主智能体最后
+const v8Members = [
+  { tool: 'gemini-api', account: '账号1', name: 'Gemini · 主力', providerId: 'gemini-api::账号1' },
+  { tool: 'deepseek-api', account: '账号1', name: 'DeepSeek · 日常', providerId: 'deepseek-api::账号1', isMain: true },
+  { tool: 'muse', account: '账号1', name: 'Muse · 主账号' }
+];
+assert.deepStrictEqual(core.routeGroupTargets(v8Members, '@Gemini·主力 先答').targets.map(m => m.tool), ['gemini-api']);
+assert.deepStrictEqual(core.routeGroupTargets(v8Members, '@Gemini 先答').targets.map(m => m.tool), ['gemini-api'], '@短名应命中');
+const v8All = core.routeGroupTargets(v8Members, '都说说');
+assert.strictEqual(v8All.mainSummarizes, true);
+assert.strictEqual(v8All.targets[v8All.targets.length - 1].tool, 'deepseek-api', '主智能体应最后汇总');
+// v0.8.0 会话列表：单聊/群聊混排、标签、预览、按时间排序
+const v8Sessions = core.buildSessionList({
+  solo: [{ tool: 'gemini-api', account: '账号1', title: 'Gemini · 主力', updatedAt: 200,
+    messages: [{ role: 'user', text: '可以么？' }, { role: 'assistant', who: 'Gemini', text: '可以' }] }],
+  groups: [{ id: 'g1', name: '副业选题群' }],
+  topics: [{ id: 't1', groupId: 'g1', updatedAt: 300, messages: [{ role: 'assistant', who: 'DeepSeek', text: '先推考勤' }] }]
+});
+assert.strictEqual(v8Sessions[0].kind, 'group');
+assert.strictEqual(v8Sessions[0].tag, '群聊');
+assert.strictEqual(v8Sessions[1].tag, '对话');
+assert.ok(v8Sessions[1].preview.includes('可以'));
+// v0.8.0 技能导入：Markdown frontmatter / 标题 / JSON / 纯文本
+const skMd = core.parseSkillImport('---\nname: 小红书标题\ndescription: 写爆款标题\n---\n# 小红书标题\n\n先给 5 个标题再说明理由。', 'x.md');
+assert.strictEqual(skMd.name, '小红书标题');
+assert.strictEqual(skMd.desc, '写爆款标题');
+assert.ok(skMd.prompt.includes('5 个标题'));
+const skJson = core.parseSkillImport('{"name":"JSON技能","description":"d","prompt":"照做"}', 's.json');
+assert.strictEqual(skJson.name, 'JSON技能');
+assert.strictEqual(skJson.prompt, '照做');
+const skTxt = core.parseSkillImport('整理会议纪要时先列结论。', '会议纪要.txt');
+assert.strictEqual(skTxt.name, '会议纪要');
+assert.strictEqual(core.parseSkillImport('   ', 'x.md'), null);
+// v0.8.0 界面：会话左栏/管理页/模型切换/技能导入/默认进最近会话
+for (const needle of ['v8Sessions','v8NewSession','v8NewGroup','v8Search','v8Models','data-v8nav',
+  'openV8Manage','renderV8ModelSection','renderV8ToolSection','renderV8SkillSection',
+  'v8AddModelDlg','openV8AddModel','openV8KeyDlg','v8SoloModelSel','v8GroupModelSel',
+  'importSkillFromUrl','v8SkillFile','暂未添加工具账号','启动本机版（打开外部软件',
+  '网页内嵌账号（工作台内打开','v8DefaultOpen','routeGroupTargets','buildSessionList',
+  'parseSkillImport','gemini-3.8-flash','管理全部','+ 新建群聊']) {
+  assert.ok(html.includes(needle), '缺 v0.8.0 界面逻辑: ' + needle);
+}
+assert.ok(html.includes("tag:'对话'") || html.includes("tag: '对话'") || core.buildSessionList({solo:[{tool:'a',account:'b',messages:[]}]} )[0].tag === '对话');
+assert.ok(!html.includes("model:'gemini-2.0-flash'"), '界面默认仍是已下线 Gemini 模型');
 
 console.log('v0.6 单元验证全部通过');
