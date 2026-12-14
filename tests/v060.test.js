@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.8.1');
+assert.strictEqual(pkg.version, '0.8.2');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.8.1'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.8.2'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -383,5 +383,20 @@ assert.ok(html.includes('function avatarEl(tool,acct,name,small,interactive)'), 
 assert.ok(html.includes('if(interactive){'), '头像换图未限制为明确交互入口');
 assert.ok(!html.includes("d.title='点此换头像：'+(name||tool)+(acct?' · '+acct:'');\n  d.onclick"), '群聊头像仍无条件绑定文件选择');
 assert.ok(html.includes("avatarEl(s.kind==='group'?'group':s.tool"), '会话列表群聊头像入口缺失');
+
+
+// v0.8.2 密钥输入守卫/空状态/对话美化/@成员/别名/垃圾桶
+for (const needle of ['__v8Guard','v8EmptyGuide','还没有模型','v8MentionPicker','v8CheckMention',
+  'v8PickMention','所有人','typingDots','msgCopy','whoName','trashV1','v8TrashSoloSession',
+  'v8TrashGroup','v8RestoreTrash','v8PurgeTrash','renderV8TrashSection','v8CtxMenu',
+  'data-v8nav="trash"','垃圾桶','双击改名','彻底删除后无法找回']) {
+  assert.ok(html.includes(needle), '缺 v0.8.2 界面逻辑: ' + needle);
+}
+assert.ok(!html.includes('data-v8nav="settings"'), '左下角仍有重复设置入口');
+assert.ok(!html.includes("v8Btn('会话改名'"), '输入框旁仍有会话改名按钮');
+assert.ok(html.includes('#btnSoloSettings{display:none!important}'), '输入框旁模型密钥按钮未去掉');
+assert.ok(html.includes("max-width:min(620px,85%)"), '气泡未收窄');
+assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8')).version==='0.8.2','package 版本未升 0.8.2');
+assert.ok(html.includes("APP_VERSION='0.8.2'"), 'APP_VERSION 未升 0.8.2');
 
 console.log('v0.6 单元验证全部通过');
