@@ -325,13 +325,47 @@ ipcMain.handle('search-tools-web', async (_e, query) => {
   }
   return { ok: false, error: lastError || '联网搜索失败' };
 });
-// 导出对话为 Markdown
+// 导出对话 / 附件另存为（完全权限时可存工作区外，路径由用户在弹窗里选）
 ipcMain.handle('save-text-file', async (_e, name, content) => {
-  const r = await dialog.showSaveDialog({ title: '导出对话', defaultPath: name, filters: [{ name: 'Markdown', extensions: ['md'] }] });
+  const safeName = core.safeFileName(name || '未命名文件.md');
+  const ext = (safeName.split('.').pop() || 'md').toLowerCase();
+  const r = await dialog.showSaveDialog({
+    title: '另存为', defaultPath: safeName,
+    filters: [{ name: ext.toUpperCase() + ' 文件', extensions: [ext] }, { name: '所有文件', extensions: ['*'] }]
+  });
   if (r.canceled || !r.filePath) return { ok: false };
   fs.writeFileSync(r.filePath, String(content || ''), 'utf8');
   return { ok: true, path: r.filePath };
 });
+// v0.8.3 工作区：模型生成的附件默认存到 userData/workspace（工作区内修改权限），
+// 文件名只取 basename 并清洗，绝不让模型内容决定目录，防路径穿越；重名自动加序号。
+function workspaceDir() {
+  return path.join(app.getPath('userData'), 'workspace');
+}
+ipcMain.handle('save-workspace-file', async (_e, name, content) => {
+  try {
+    const dir = workspaceDir();
+    fs.mkdirSync(dir, { recursive: true });
+    let safeName = core.safeFileName(path.basename(String(name || '未命名文件.md')));
+    let target = path.join(dir, safeName);
+    if (fs.existsSync(target)) {
+      const dot = safeName.lastIndexOf('.');
+      const stem = dot > 0 ? safeName.slice(0, dot) : safeName;
+      const ext = dot > 0 ? safeName.slice(dot) : '';
+      let i = 1;
+      while (fs.existsSync(target) && i < 1000) {
+        target = path.join(dir, stem + '-' + i + ext);
+        i++;
+      }
+      safeName = path.basename(target);
+    }
+    fs.writeFileSync(target, String(content || ''), 'utf8');
+    return { ok: true, path: target, name: safeName, dir };
+  } catch (e) {
+    return { ok: false, error: '保存到工作区失败：' + (e && e.message || e) };
+  }
+});
+ipcMain.handle('workspace-dir', async () => ({ ok: true, dir: workspaceDir() }));
 
 
 // ---------- v0.6 本机版自动查找 / 通用启动 / CLI ----------
