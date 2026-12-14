@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('workbench', {
   searchToolsWeb: (query) => ipcRenderer.invoke('search-tools-web', query),
   runCli: (command, prompt) => ipcRenderer.invoke('run-cli', command, prompt),
   saveTextFile: (name, content) => ipcRenderer.invoke('save-text-file', name, content),
+  saveWorkspaceFile: (name, content) => ipcRenderer.invoke('save-workspace-file', name, content),
+  workspaceDir: () => ipcRenderer.invoke('workspace-dir'),
   // 电脑智能体（v0.5）
   pcAgentState: () => ipcRenderer.invoke('pc-agent-state'),
   pcAgentSetDirs: (dirs) => ipcRenderer.invoke('pc-agent-set-dirs', dirs),

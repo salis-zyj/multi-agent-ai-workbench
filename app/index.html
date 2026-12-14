@@ -495,6 +495,12 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
 .v8SecHead{display:flex;align-items:center;gap:8px;padding:8px 16px 6px;color:var(--muted);font-size:12px}
 .v8SecHead b{color:var(--text);font-size:13px}.v8SecHead span{margin-left:auto}
 .v8SecHead button{background:transparent;border:none;color:#22d3ee;padding:2px}
+.v8LayoutSeg{margin-left:auto;display:inline-flex;gap:2px;background:var(--input);border:1px solid var(--border);border-radius:999px;padding:2px}
+.v8LayoutSeg button{border:none;background:transparent;color:var(--muted);padding:3px 12px;border-radius:999px;font-size:12px;line-height:1.5}
+.v8LayoutSeg button:hover{color:var(--text)}
+.v8LayoutSeg button.sel{background:var(--accent);color:#fff;font-weight:700}
+.v8GroupHead{display:flex;align-items:center;gap:7px;padding:10px 10px 4px;color:var(--muted);font-size:12px;font-weight:700}
+.v8GroupHead span{font-weight:400}
 #v8Sessions{flex:1;overflow-y:auto;padding:2px 8px 8px;min-height:120px}
 .v8Session{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--text)}
 .v8Session:hover{background:var(--panel)}
@@ -517,10 +523,10 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
 .v8Dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none}
 .v8Dot.warn{background:#f59e0b}
 .v8Rename{background:transparent;border:none;color:var(--muted);font-size:12px;padding:4px}
-.v8BottomNav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid var(--border);padding:8px 8px 4px}
-.v8BottomNav button{background:transparent;border:none;color:var(--muted);padding:8px 2px;border-radius:9px;font-size:13px;white-space:nowrap}
-.v8BottomNav button:hover{color:var(--text);background:var(--panel)}
-.v8BottomNav button.active{color:var(--text);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--border)}
+.v8MainNav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-bottom:1px solid var(--border);padding:6px 8px 10px}
+.v8MainNav button{background:transparent;border:none;color:var(--muted);padding:8px 2px;border-radius:9px;font-size:13px;white-space:nowrap}
+.v8MainNav button:hover{color:var(--text);background:var(--panel)}
+.v8MainNav button.active{color:var(--text);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--border)}
 #sideFooter{margin-top:0}
 #home .homeSec button.primary,#home .v8ActionBar button.primary{min-height:42px;padding:9px 22px;border-radius:10px;font-size:14px;font-weight:700}
 .v8ActionBar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
@@ -554,8 +560,8 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
   #v8Sessions{padding:4px}
   .v8Session{justify-content:center;padding:7px 2px}
   .v8Session .v8Main,.v8Session time{display:none}
-  .v8BottomNav{grid-template-columns:1fr;padding:6px}
-  .v8BottomNav button{font-size:11px;padding:7px 1px}
+  .v8MainNav{grid-template-columns:1fr;padding:6px 6px 8px}
+  .v8MainNav button{font-size:11px;padding:8px 1px}
   .v8CatalogGrid{grid-template-columns:1fr}
 }
 /* ===== v0.8.1 输入框焦点 / 导航简化 ===== */
@@ -564,7 +570,7 @@ dialog input[type=radio],dialog input[type=checkbox]{width:16px;height:16px;flex
 #cliRow,#composer{position:relative;z-index:3;flex:none;background:var(--bg2)}
 #cliInput,#groupInput{pointer-events:auto!important;-webkit-user-select:text!important;user-select:text!important;position:relative;z-index:4}
 webview:not(.active){pointer-events:none!important}
-.v8BottomNav{grid-template-columns:repeat(5,1fr)}
+.v8MainNav{grid-template-columns:repeat(5,1fr)}
 
 /* ===== v0.8.2 对话美化 / @成员 / 垃圾桶 / 密钥输入 ===== */
 dialog{z-index:50}
@@ -619,12 +625,101 @@ body.modal-open webview{pointer-events:none!important;visibility:hidden!importan
 .v8TrashRow span{color:var(--muted);font-size:12px}
 #curTool,#cliTitle{cursor:pointer}
 #curTool:hover,#cliTitle:hover{text-decoration:underline dotted;text-underline-offset:4px}
+
+/* ===== v0.8.3 输入区一体 / 气泡加宽 / 排版 / 附件 / 权限 / 未读 / 技能书 ===== */
+#brand .logo{width:34px;height:34px;border-radius:9px;background:transparent;object-fit:cover;flex:none}
+.avatar{line-height:1;text-align:center;padding:0}
+.avatar.sm{line-height:1}
+#msgs,#cliOut{padding:18px 16px}
+.msg{max-width:min(800px,92%);margin:6px max(4px,calc((100% - 920px)/2));padding:10px 16px 12px;line-height:1.65;
+  background:color-mix(in srgb,var(--panel2) 72%,var(--bg2));border-color:color-mix(in srgb,var(--border) 80%,var(--accent) 20%)}
+html[data-theme="light"] .msg{background:#fff;border-color:#d5dbee}
+.msg.me{background:#2f6fed;border-color:#2f6fed}
+.compare{width:min(920px,100%)}
+.msg .who{margin-bottom:3px;gap:7px}
+.msg .body{font-size:14.5px;line-height:1.65}
+.msg .msgTime{color:var(--muted);font-size:11px;flex:none}
+.msg.me .msgTime{color:#bfdbfe}
+#right{background:color-mix(in srgb,var(--panel) 88%,var(--bg))}
+#fileWrap{background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+/* 输入区一体：附件/成员/权限收进输入框下沿，发送在右下 */
+#composer,#cliRow{width:min(920px,100%);display:block;padding:8px 14px 14px;background:transparent}
+.v83ComposerBox{position:relative;background:var(--input);border:1.5px solid var(--border);border-radius:20px;
+  box-shadow:0 4px 18px rgba(0,0,0,.18);padding:6px 8px 8px}
+.v83ComposerBox:focus-within{border-color:var(--focus)}
+.v83ComposerBox textarea{width:100%;border:none!important;background:transparent!important;box-shadow:none!important;
+  padding:8px 10px 4px;font-size:14.5px;line-height:1.55;resize:none;outline:none;color:var(--text)}
+.v83ComposerBar{display:flex;align-items:center;gap:8px;padding:2px 2px 0;flex-wrap:wrap}
+.v83ComposerBar .v83Spacer{flex:1}
+.v83ComposerBar button{border-radius:999px;padding:6px 13px;font-size:12.5px;background:var(--panel2)}
+.v83ComposerBar button.primary{padding:7px 20px;font-weight:700}
+.v83ComposerBar select{border-radius:999px;padding:6px 9px;background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);font-size:12.5px;max-width:210px}
+#mentionRow{width:min(920px,100%);padding:2px 18px 0}
+#mentionRow button{border-radius:999px;padding:3px 11px;font-size:12px;background:transparent;color:var(--muted)}
+#mentionRow button:hover{color:var(--text);border-color:var(--accent)}
+/* 权限胶囊 + 下拉 */
+.v83PermWrap{position:relative}
+.v83PermBtn{display:inline-flex;align-items:center;gap:5px}
+.v83PermMenu{position:absolute;left:0;bottom:calc(100% + 8px);min-width:230px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.45);padding:6px;z-index:40;display:none}
+.v83PermMenu.open{display:block}
+.v83PermMenu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;
+  border:none;color:var(--text);padding:9px 11px;border-radius:9px;font-size:13.5px}
+.v83PermMenu button:hover{background:var(--panel2)}
+.v83PermMenu button .ck{margin-left:auto;color:var(--focus);font-weight:800}
+.v83PermMenu button small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+/* 代码块：复制 + 长代码折叠 */
+.msg .body pre{position:relative;background:rgba(2,6,23,.55);border:1px solid var(--border);border-radius:12px;
+  padding:30px 14px 12px;overflow:auto;font-size:13px;line-height:1.55;margin:8px 0}
+html[data-theme="light"] .msg .body pre{background:#0f172a;color:#e2e8f0}
+.msg.me .body pre{background:rgba(2,6,23,.35)}
+.codeBar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:5px 10px;
+  font-size:11px;color:#94a3b8;border-bottom:1px solid rgba(148,163,184,.22)}
+.codeBar .codeLang{font-weight:700;letter-spacing:.4px}
+.codeBar button{margin-left:auto;background:transparent;border:none;color:#cbd5e1;font-size:11.5px;padding:2px 8px;border-radius:6px}
+.codeBar button:hover{background:rgba(148,163,184,.2)}
+.codeBar button+button{margin-left:0}
+pre.codeFolded code{display:block;max-height:300px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+/* 回复附件卡 */
+.v83Files{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.v83FileCard{display:flex;align-items:center;gap:11px;background:color-mix(in srgb,var(--bg2) 78%,var(--accent) 8%);
+  border:1px solid var(--border);border-radius:13px;padding:10px 13px}
+.msg.me .v83FileCard{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.v83FileCard .fic{font-size:20px;flex:none}
+.v83FileCard .fmain{flex:1;min-width:0}
+.v83FileCard b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v83FileCard span{color:var(--muted);font-size:11.5px}
+.msg.me .v83FileCard span{color:#dbeafe}
+.v83FileCard button{border-radius:999px;padding:5px 13px;font-size:12px;flex:none}
+.v83FileNote{font-size:12px;color:#f59e0b;line-height:1.6}
+.v83FilePreview{white-space:pre-wrap;overflow-wrap:anywhere;background:rgba(2,6,23,.5);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.6;max-height:420px;overflow:auto;margin-top:8px}
+/* 未读红点 */
+.v83Unread{flex:none;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;
+  font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.v8Session .v83UnreadWrap{position:relative;flex:none}
+.v8Session .v83UnreadWrap .v83Unread{position:absolute;top:-5px;right:-5px}
+/* 左栏导航图标（品牌区下方、新建按钮上方） */
+.v8MainNav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px}
+.v8MainNav .nic{font-size:16px;line-height:1}
+/* 技能书按钮统一高亮 + 弹窗 */
+.v83SkillBar button{min-height:42px;padding:9px 20px;border-radius:10px;font-size:14px;font-weight:700}
+#v83SkillDlDlg,#v83SkillUpDlg,#v83PickModelDlg{width:min(560px,94vw)}
+.v83TplRow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.v83TplRow button{border-radius:999px;padding:7px 15px}
+.v83Err{color:#f87171;font-size:13px;line-height:1.7;min-height:20px}
+.v83PickList{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.v83PickList button{display:flex;align-items:center;gap:11px;text-align:left;padding:11px 14px;border-radius:13px;font-size:14px}
+.v83PickList button small{color:var(--muted);display:block;font-size:11.5px}
+.v83PickList button .lastTag{margin-left:auto;color:var(--focus);font-size:11.5px;flex:none}
 </style>
 </head>
 <body>
 <div id="bgLayer"></div>
 <aside id="side" data-style="sections" data-tab="tools">
-  <div id="brand"><span class="brandMain"><span class="logo">多</span><span class="brandText"><b>AgentParlor</b><span>多智能体AI工作台</span></span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
+  <div id="brand"><span class="brandMain"><img class="logo" src="icon.png" alt="AgentParlor"><span class="brandText"><b>AgentParlor</b><span>多智能体AI工作台</span></span></span><button id="btnSettingsGear" title="设置">⚙</button></div>
   <div class="navItem active" id="navHome"><span class="nic">⌂</span><div><b data-i18n="home">首页</b><span data-i18n="homeSub">总览 · 点卡直达</span></div></div>
   <div class="navItem" id="navTools"><span class="nic">▦</span><div><b data-i18n="tools">本机</b><span data-i18n="toolsSub">本机软件启动</span></div></div>
   <div class="navItem" id="navGroups"><span class="nic">💬</span><div><b data-i18n="groups">群聊 · 协作</b><span data-i18n="groupsSub">多智能体协作</span></div></div>
@@ -654,7 +749,7 @@ body.modal-open webview{pointer-events:none!important;visibility:hidden!importan
     <div id="topicsHead"><span style="font-size:12px;color:var(--muted)">当前群话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.8.2</b><button id="btnSideUpdate" type="button">检查更新</button></div>
+  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.8.3</b><button id="btnSideUpdate" type="button">检查更新</button></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -688,8 +783,8 @@ body.modal-open webview{pointer-events:none!important;visibility:hidden!importan
     <div id="mentionRow"></div>
     <div id="attachChip"></div>
     <div id="composer">
-      <button id="btnAttach" title="附件：文本/md/csv/json，内容随消息一起发">📎 附件</button>
-      <textarea id="groupInput" rows="2" placeholder="输入消息，Enter 发送，Shift+Enter 换行。可 @DeepSeek / @Gemini 只叫一个，不 @ 全部并排回答"></textarea>
+      <button id="btnAttach" title="附件：文本/md/csv/json，内容随消息一起发">＋ 附件</button>
+      <textarea id="groupInput" rows="2" placeholder="输入消息，Enter 发送"></textarea>
       <button id="btnStop" style="display:none">停止</button>
       <button class="primary" id="btnSend">发送</button>
     </div>
@@ -762,6 +857,7 @@ body.modal-open webview{pointer-events:none!important;visibility:hidden!importan
     <nav class="settingsNav" id="settingsNav">
       <button type="button" data-settings-pane="update" class="sel">版本与更新</button>
       <button type="button" data-settings-pane="general">通用</button>
+      <button type="button" data-settings-pane="permission">权限</button>
       <button type="button" data-settings-pane="appearance">外观</button>
       <button type="button" data-settings-pane="local">本机版</button>
       <div class="navHint">API 密钥不在这里堆放：添加模型时填写，一个密钥对应一个模型，在模型页可改。</div>
@@ -770,7 +866,7 @@ body.modal-open webview{pointer-events:none!important;visibility:hidden!importan
       <section class="settingsPane sel" data-pane="update">
         <h4>版本与更新</h4>
         <div class="updateBox">
-          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.8.2</span>
+          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.8.3</span>
             <button id="btnCheckUpdate">检查更新</button>
             <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
             <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
@@ -799,6 +895,13 @@ body.modal-open webview{pointer-events:none!important;visibility:hidden!importan
           <label><input type="checkbox" data-pin="ext"> 浏览器打开</label>
         </div>
         <div style="font-size:12px;color:var(--muted);line-height:1.7">刷新/后退/浏览器打开只在内嵌网页场景显示；取消勾选后从顶栏收起。</div>
+      </section>
+      <section class="settingsPane" data-pane="permission">
+        <h4>权限</h4>
+        <h5>全局默认权限</h5>
+        <div style="font-size:13px;line-height:1.8;color:var(--muted)">新建会话/群聊自动带这个权限；每个会话里也能单独改，只影响那个会话。</div>
+        <div id="v83GlobalPerm" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px">仅查看：模型只能回文字，不生成文件。工作区内修改：回复生成附件并保存到工作区文件夹。完全权限：附件可另存为到任意位置。保存文件都由你点按钮确认，模型不会自己写盘。</div>
       </section>
       <section class="settingsPane" data-pane="appearance">
         <h4>外观</h4>
@@ -1016,7 +1119,9 @@ function normalizeGroup(g){
   return {id:g.id||('grp'+Date.now()),name:g.name||'未命名群',
     mode:['project','task','free'].includes(g.mode)?g.mode:'free',
     members:Array.isArray(g.members)?g.members:[],projectDir:g.projectDir||'',
-    tasks:Array.isArray(g.tasks)?g.tasks:[]};
+    tasks:Array.isArray(g.tasks)?g.tasks:[],
+    permission:['view','workspace','full'].includes(g.permission)?g.permission:'',
+    unread:Math.max(0,Number(g.unread)||0)};
 }
 var groups=(JSON.parse(localStorage.getItem('groupsV1')||'[]')).map(normalizeGroup);
 var curGroupId=localStorage.getItem('curGroupId')||'';
@@ -1097,7 +1202,14 @@ $('btnExt').onclick=()=>{const v=activeView(); if(v) window.workbench.openExtern
 function escHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderMarkdown(src){
   const blocks=[];
-  src=String(src).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,lang,code)=>{blocks.push('<pre><code>'+escHtml(code.replace(/\n$/,''))+'</code></pre>');return '\u0001'+(blocks.length-1)+'\u0001'});
+  src=String(src).replace(/```([^\n`]*)\n?([\s\S]*?)(```|$)/g,(m,info,code)=>{
+    const clean=code.replace(/\n$/,'');
+    const lang=String(info||'').trim().split(/[\s:=]/)[0]||'代码';
+    const long=clean.split('\n').length>18;
+    blocks.push('<pre class="'+(long?'codeFolded':'')+'"><span class="codeBar"><span class="codeLang">'+escHtml(lang)+'</span>'
+      +(long?'<button type="button" class="codeFoldBtn">展开</button>':'')
+      +'<button type="button" class="codeCopyBtn">复制代码</button></span><code>'+escHtml(clean)+'</code></pre>');
+    return '\u0001'+(blocks.length-1)+'\u0001'});
   const lines=escHtml(src).split('\n'); let html='',inTable=false;
   const inline=s=>s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" style="color:#93c5fd">$1</a>');
@@ -3131,7 +3243,8 @@ function createGroupFromForm(){
 var name=$('ngName').value.trim()||('新'+GROUP_MODES[ngMode]);
 var members=collectMemberRows($('ngMembers'));
 var g=normalizeGroup({id:'grp'+Date.now(),name:name,mode:ngMode,members:members,
-projectDir:ngMode==='project'?$('ngProjectDir').value.trim():'',tasks:[]});
+projectDir:ngMode==='project'?$('ngProjectDir').value.trim():'',tasks:[],
+permission:window.WBCore?WBCore.normalizePermission(localStorage.getItem('permDefaultV1')):'view'});
 groups.push(g); curGroupId=g.id; saveGroups();
 $('newGroupDlg').close();
 newTopic(); openGroup(g.id);
@@ -3424,7 +3537,7 @@ $('skillScopeAll').onchange=syncSkillScope;
 $('skillScopeAgents').onchange=syncSkillScope;
 function openSkillDlg(skill){
 editingSkillId=skill?skill.id:null;
-$('skillDlgTitle').textContent=skill?('编辑技能：'+skill.name):'新增技能';
+$('skillDlgTitle').textContent=skill?('编辑技能书：'+skill.name):'编写技能书';
 $('skillName').value=skill?skill.name:'';
 $('skillDesc').value=skill?skill.desc:'';
 $('skillPrompt').value=skill?skill.prompt:'';
@@ -3464,15 +3577,15 @@ renderGroupSkillBar();
 }
 function renderSkillsSection(home){
 var sec=document.createElement('div'); sec.className='homeSec';
-var hh=document.createElement('h2'); hh.textContent='技能'; sec.appendChild(hh);
+var hh=document.createElement('h2'); hh.textContent='技能书'; sec.appendChild(hh);
 var ss=document.createElement('span'); ss.textContent='全部共享或指定智能体，调用时注入上下文'; sec.appendChild(ss);
-var ab=document.createElement('button'); ab.textContent='+ 新增技能';
+var ab=document.createElement('button'); ab.textContent='编写技能书';
 ab.onclick=function(){openSkillDlg(null);}; sec.appendChild(ab);
 home.appendChild(sec);
 var grid=document.createElement('div'); grid.className='cardGrid'; home.appendChild(grid);
 if(!skills.length){
 var empty=document.createElement('div'); empty.style.cssText='color:var(--muted);padding:12px';
-empty.textContent='还没有技能，点「+ 新增技能」建一个。'; grid.appendChild(empty);
+empty.textContent='还没有技能书，点「编写技能书」建一个，或去技能页下载/上传。'; grid.appendChild(empty);
 }
 skills.forEach(function(sk){
 var card=document.createElement('div'); card.className='homeCard skillCard';
@@ -3754,8 +3867,9 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.8.2';
+var APP_VERSION='0.8.3';
 var CHANGELOG=[
+{version:'0.8.3',date:'2026-12-14',notes:'输入区一体：附件、成员选择、权限、发送收进输入框内，不再挤一排；占位文字缩短，@ 指定提示并入一行。\n对话框加宽到约 800px，气泡与背景拉开层次但不刺眼，右侧文件预览区也有色差区分。回复排版优化：代码块带复制代码按钮、长代码可折叠/展开，行距收紧，消息头更紧凑；每条消息带时间戳。\n回复生成附件：模型回复带文件名文件（如 SKILL.md）时生成附件卡片，可预览、保存到工作区、另存为，技能文件可一键存进技能库。\n权限三档：仅查看 / 工作区内修改 / 完全权限。设置里设全局默认（默认仅查看），新建会话自动带上，每个会话/群聊可单独改；仅查看不生成文件，工作区内修改存工作区，完全权限可另存为到任意位置。\n左上角换统一科技节点图标；@ 列表显示群内别名、头像字母居中；新建会话先选模型不默认 Gemini；群聊头像可点头像换图；会话列表未读红点加条数，点开清掉。\n技能书改造：「垃圾桶」改名「垃圾箱」，左栏导航（首页/模型/本机/技能/垃圾箱，带小图标）从左栏最下方挪到品牌区下方、新建会话/新建群聊按钮上方，打开软件默认进首页并高亮首页，首次使用先看清各入口；左栏「会话」标题右侧可切换混排/分开（默认混排，分开时单独会话与群聊分组显示），选择会记住；技能页去掉重复新增按钮，三个入口统一为下载技能书 / 上传技能书 / 编写技能书。下载只收 https 技能链接并校验、抓不到明确提示；上传只收 md 并自动识别填充；每个技能书可按标准模板下载，上传弹窗提供 5 个 md 模板下载。老数据不丢。'},
 {version:'0.8.2',date:'2026-12-14',notes:'修复 API 密钥输入框输入不了：所有弹窗（含动态创建的添加模型弹窗）打开时统一暂停内嵌网页抢焦点，密钥/粘贴输入框可点击、粘贴、编辑。\n模型页空状态引导：还没有模型时明确提示点哪里添加、需要填 API 密钥，添加入口醒目；不预置默认模型。\n对话框美化：气泡收窄居中不铺满，自己右对齐柔和蓝、对方左对齐深灰，圆角间距舒适，头像名字模型标签小字，复制悬停才显，生成中三点状态，输入框大圆角。\n群聊输入 @ 弹出成员列表，可上下键选、回车插入，含所有人。\n消息头显示别名（群内名/会话别名）而非模型原名，改名入口美化；输入框旁去掉模型密钥按钮和模型两字，只留模型/版本切换。\n会话改名：标题双击改名，左栏会话/群聊右键菜单改名或删除；删除进垃圾桶（左下角原重复设置位置），可找回或彻底删除，彻底删除二次确认。老数据不丢。'},
 {version:'0.8.1',date:'2026-12-13',notes:'修复单聊/群聊输入框不能输入：聊天输入区置顶可点击，打开会话自动聚焦，内嵌网页不再抢焦点；模型切换立即生效，发送请求使用当前选中模型名，历史报错不再冒充当前模型。\n模型与会话分开：一个密钥对应一个模型，默认名如 DeepSeek，新增同类密钥自动编号 DeepSeek-01，相同密钥提示该密钥已存在、不重复添加；全界面去掉账号叫法。同一模型可用在多个会话，每个会话和每个群聊可给模型起不同名字，群聊 @ 使用群内名。\n导航简化为首页/模型/本机/技能/设置：模型页只管模型，本机页只放本机版启动，技能页只管技能，首页不动；左栏不再常驻已添加模型列表。\n设置删除侧边栏样式等失效项，只保留生效设置。老模型、密钥、会话、群聊自动迁移不丢。'},
 {version:'0.8.0',date:'2026-12-13',notes:'整合版真能聊：左栏改为新建会话/新建群聊+搜索+会话列表，单聊与群聊混排并带对话/群聊小标签、预览和时间，打开软件默认进最近会话，不再藏会话。\n模型与工具分开管理：API 模型添加时填密钥并保存在该模型下，可改名、切换/自填模型、未填密钥明确提示；本机版归本机并标注启动外部软件，网页内嵌账号多登录隔离。\n默认模型更新：Gemini 默认 gemini-3.8-flash，DeepSeek/Kimi/通义/智谱/ChatGPT/Claude/Grok 同步现行默认，旧默认自动迁移。\n群聊 @ 谁谁答、主智能体最后汇总，消息标注成员与模型；技能支持共享/指定、网上链接下载、手动上传和手动输入，指定时无账号会提示先添加。\n只展示已添加、建群只选已添加；老工具/模型/群聊/密钥/技能数据保留迁移。'},
@@ -4696,6 +4810,7 @@ var v8ManageSection='models';
 var v8ManageOpen=false;
 var v8SuppressAddPrompt=false;
 var v8SessionQuery='';
+var v8SessionLayout=localStorage.getItem('sessionLayoutV1')==='split'?'split':'mixed';
 var v8PreferredModel=localStorage.getItem('preferredModelV1')||'';
 var soloSessions=v8Json('soloSessionsV1',null);
 var currentSoloSessionId=localStorage.getItem('currentSoloSessionV1')||'';
@@ -4905,7 +5020,8 @@ function v8CreateSoloSession(t,acct){
     id:'solo-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),
     modelId:modelId,tool:t.id,account:acct,
     title:same?label+' · 会话'+(same+1):label,
-    alias:'',messages:[],updatedAt:Date.now()
+    alias:'',messages:[],updatedAt:Date.now(),unread:0,
+    permission:WB.normalizePermission(localStorage.getItem('permDefaultV1'))
   };
   soloSessions.unshift(session);
   v8SaveSoloSessions();
@@ -5047,20 +5163,22 @@ if(typeof callModelOnce==='function'){
     return callProvider(pp,messages,function(){},signal);
   };
 }
-// ---------- 左栏：新建 + 搜索 + 会话混排 + 已添加模型 + 底部导航 ----------
+// ---------- 左栏：导航(品牌区下方) + 新建 + 搜索 + 会话混排；底部只留版本号+检查更新 ----------
 var sideEl=$('side');
 var v8Side=document.createElement('div');v8Side.id='v8Side';
-v8Side.innerHTML='<div class="v8NewRow"><button id="v8NewSession" type="button">+ 新建会话</button>'
+v8Side.innerHTML='<nav class="v8MainNav">'
+  +'<button type="button" class="active" data-v8nav="home"><span class="nic">⌂</span>首页</button>'
+  +'<button type="button" data-v8nav="models"><span class="nic">◈</span>模型</button>'
+  +'<button type="button" data-v8nav="local"><span class="nic">▦</span>本机</button>'
+  +'<button type="button" data-v8nav="skills"><span class="nic">📖</span>技能</button>'
+  +'<button type="button" data-v8nav="trash"><span class="nic">🗑</span>垃圾箱</button></nav>'
+  +'<div class="v8NewRow"><button id="v8NewSession" type="button">+ 新建会话</button>'
   +'<button id="v8NewGroup" type="button">+ 新建群聊</button></div>'
   +'<div class="v8SearchWrap"><input id="v8Search" placeholder="搜索会话 / 群聊 / 模型"></div>'
-  +'<div class="v8SecHead"><b>会话</b><span>对话与群聊混排</span></div>'
-  +'<div id="v8Sessions"></div>'
-  +'<nav class="v8BottomNav">'
-  +'<button type="button" data-v8nav="home">首页</button>'
-  +'<button type="button" data-v8nav="models">模型</button>'
-  +'<button type="button" data-v8nav="local">本机</button>'
-  +'<button type="button" data-v8nav="skills">技能</button>'
-  +'<button type="button" data-v8nav="trash">🗑 垃圾桶</button></nav>';
+  +'<div class="v8SecHead"><b>会话</b><div class="v8LayoutSeg" role="group" aria-label="会话排列">'
+  +'<button type="button" data-v8layout="mixed" class="'+(v8SessionLayout==='mixed'?'sel':'')+'">混排</button>'
+  +'<button type="button" data-v8layout="split" class="'+(v8SessionLayout==='split'?'sel':'')+'">分开</button></div></div>'
+  +'<div id="v8Sessions"></div>';
 sideEl.insertBefore(v8Side,$('sideFooter'));
 function v8FmtTime(ts){
   if(!ts)return '';
@@ -5080,7 +5198,8 @@ function v8Sessions(){
   var solo=(soloSessions||[]).map(function(session){
     return {id:session.id,sessionId:session.id,tool:session.tool,account:session.account,
       modelId:session.modelId,title:v8SessionTitle(session),alias:session.alias||'',
-      messages:session.messages||[],updatedAt:Number(session.updatedAt||0)};
+      messages:session.messages||[],updatedAt:Number(session.updatedAt||0),
+      unread:Math.max(0,Number(session.unread)||0)};
   });
   TOOLS.filter(function(t){return t.type==='web';}).forEach(function(t){
     acctList(t).forEach(function(a){
@@ -5088,6 +5207,15 @@ function v8Sessions(){
     });
   });
   var list=WB.buildSessionList({solo:solo,groups:groups,topics:topics});
+  list.forEach(function(x){
+    if(x.kind==='group'){
+      var gg=groups.find(function(g){return g.id===x.groupId;});
+      x.unread=gg?Math.max(0,Number(gg.unread)||0):0;
+    }else{
+      var ss=solo.find(function(y){return y.id===x.sessionId;});
+      x.unread=ss?ss.unread:0;
+    }
+  });
   if(v8SessionQuery){
     var q=v8SessionQuery.toLowerCase();
     list=list.filter(function(x){return (x.title+' '+x.preview+' '+x.tag).toLowerCase().indexOf(q)>=0;});
@@ -5107,11 +5235,27 @@ function renderV8Sessions(){
     empty.textContent=v8SessionQuery?'没搜到会话，换个词试试。':'还没有会话。先添加模型填密钥，再点「新建会话」。';
     box.appendChild(empty);return;
   }
-  list.forEach(function(s){
+  var sections=WB.groupSessionList?WB.groupSessionList(list,v8SessionLayout):[{title:'',items:list}];
+  sections.forEach(function(sec){
+    if(sec.title&&sec.items.length){
+      var gh=document.createElement('div');gh.className='v8GroupHead';
+      gh.textContent=sec.title;
+      var gc=document.createElement('span');gc.textContent=sec.items.length+' 个';gh.appendChild(gc);
+      box.appendChild(gh);
+    }
+    sec.items.forEach(function(s){
     var row=document.createElement('button');row.type='button';
     row.className='v8Session'+(v8IsActiveSession(s)?' active':'');
     var t=s.kind==='solo'?toolById(s.tool):null;
-    row.appendChild(avatarEl(s.kind==='group'?'group':s.tool,s.kind==='group'?s.groupId:s.account,s.kind==='group'?'群':s.title));
+    var avWrap=document.createElement('span');avWrap.className='v83UnreadWrap';
+    var avEl=avatarEl(s.kind==='group'?'group':s.tool,s.kind==='group'?s.groupId:s.account,s.kind==='group'?'群':s.title,false,s.kind==='group');
+    if(s.kind==='group')avEl.title='点此换群聊头像';
+    avWrap.appendChild(avEl);
+    if(s.unread>0&&!v8IsActiveSession(s)){
+      var ub=document.createElement('span');ub.className='v83Unread';
+      ub.textContent=s.unread>99?'99+':String(s.unread);avWrap.appendChild(ub);
+    }
+    row.appendChild(avWrap);
     var main=document.createElement('span');main.className='v8Main';
     var title=document.createElement('span');title.className='v8Title';
     var b=document.createElement('b');b.textContent=s.title;title.appendChild(b);
@@ -5122,9 +5266,15 @@ function renderV8Sessions(){
     var time=document.createElement('time');time.textContent=v8FmtTime(s.updatedAt);row.appendChild(time);
     row.onclick=function(){
       if(s.kind==='group'){
+        var gg2=groups.find(function(g){return g.id===s.groupId;});
+        if(gg2&&gg2.unread){gg2.unread=0;saveGroups();}
         if(s.topicId){curTopicId=s.topicId;saveTopics();}
         openGroup(s.groupId);
-      }else if(t){openTool(t,s.account,s.sessionId?{sessionId:s.sessionId}:undefined);}
+      }else if(t){
+        var ss2=s.sessionId?v8SessionById(s.sessionId):null;
+        if(ss2&&ss2.unread){ss2.unread=0;v8SaveSoloSessions();}
+        openTool(t,s.account,s.sessionId?{sessionId:s.sessionId}:undefined);
+      }
     };
     if(s.kind==='solo'&&s.sessionId){
       row.title='右键改名 / 删除会话';
@@ -5148,6 +5298,12 @@ function renderV8Sessions(){
       };
     }
     box.appendChild(row);
+    });
+  });
+}
+function v8SyncSessionLayout(){
+  document.querySelectorAll('[data-v8layout]').forEach(function(b){
+    b.classList.toggle('sel',b.dataset.v8layout===v8SessionLayout);
   });
 }
 
@@ -5245,7 +5401,7 @@ function renderV8TrashSection(home){
   var wrap=v8El('div','');
   if(!trashItems.length){
     var empty=v8El('div','v8EmptyGuide');
-    empty.appendChild(v8El('div','big','🗑 垃圾桶是空的'));
+    empty.appendChild(v8El('div','big','🗑 垃圾箱是空的'));
     empty.appendChild(v8El('p','','删除的会话和群聊会先到这里，可以找回，也可以彻底删除。'));
     wrap.appendChild(empty);home.appendChild(wrap);return;
   }
@@ -5275,11 +5431,23 @@ $('v8NewGroup').onclick=function(){$('btnNewGroup').click();};
 $('v8NewSession').onclick=function(){
   var models=v8ModelAccounts();
   if(!models.length){openV8AddModel();return;}
-  var picked=models.find(function(x){return x.id===v8PreferredModel;})||models[0];
-  var session=v8CreateSoloSession(picked.tool,picked.account);
-  openTool(picked.tool,picked.account,{sessionId:session.id});
-  v8FocusChatInput('cliInput');
+  function startWith(picked){
+    var session=v8CreateSoloSession(picked.tool,picked.account);
+    openTool(picked.tool,picked.account,{sessionId:session.id});
+    v8FocusChatInput('cliInput');
+  }
+  if(models.length===1){startWith(models[0]);return;}
+  if(window.__v83PickModel){window.__v83PickModel(models,v8PreferredModel,startWith);return;}
+  startWith(models.find(function(x){return x.id===v8PreferredModel;})||models[0]);
 };
+document.querySelectorAll('[data-v8layout]').forEach(function(b){
+  b.onclick=function(){
+    v8SessionLayout=b.dataset.v8layout==='split'?'split':'mixed';
+    try{localStorage.setItem('sessionLayoutV1',v8SessionLayout);}catch(e){}
+    v8SyncSessionLayout();
+    renderV8Sessions();
+  };
+});
 document.querySelectorAll('[data-v8nav]').forEach(function(b){
   b.onclick=function(){
     var nav=b.dataset.v8nav;
@@ -5347,8 +5515,8 @@ function renderV8Manage(){
   var meta={
     models:{title:'模型',sub:'一个密钥对应一个模型；同类新增自动编号，如 DeepSeek-01',action:'+ 添加模型',fn:openV8AddModel},
     local:{title:'本机',sub:'只放本机版，点了打开外部软件，不在工作台里聊',action:'+ 添加本机',fn:function(){openAddTool();$('catSearch').value='客户端';renderCatalog();$('ctType').value='client';}},
-    skills:{title:'技能',sub:'只管技能：共享或指定模型，支持下载 / 上传 / 输入',action:'+ 新增技能',fn:function(){openSkillDlg(null);}},
-    trash:{title:'垃圾桶',sub:'删除的会话和群聊先到这里，可找回或彻底删除',action:'',fn:null}
+    skills:{title:'技能',sub:'技能书：下载 / 上传 / 编写，共享或指定模型',action:'',fn:null},
+    trash:{title:'垃圾箱',sub:'删除的会话和群聊先到这里，可找回或彻底删除',action:'',fn:null}
   }[v8ManageSection]||{};
   var head=v8El('div','v8ManageHead');
   var titleBox=document.createElement('div');
@@ -5460,12 +5628,12 @@ function renderV8LocalSection(home){
 }
 var renderV8ToolSection=renderV8LocalSection;
 function renderV8SkillSection(home){
-  var grid=v8Section(home,'v8SecSkills','技能','共享 / 指定智能体 · 下载 / 上传 / 输入','+ 新增技能',function(){openSkillDlg(null);});
-  var bar=v8El('div','v8ActionBar');
+  var grid=v8Section(home,'v8SecSkills','技能书','共享 / 指定智能体 · 下载 / 上传 / 编写','',null);
+  var bar=v8El('div','v8ActionBar v83SkillBar');
   bar.style.gridColumn='1/-1';
-  bar.appendChild(v8Btn('网上下载（链接导入）','primary',importSkillFromUrl));
-  bar.appendChild(v8Btn('手动上传文件','',function(){$('v8SkillFile').click();}));
-  bar.appendChild(v8Btn('手动输入','',function(){openSkillDlg(null);}));
+  bar.appendChild(v8Btn('下载技能书','primary',function(){if(window.__v83SkillDownload)window.__v83SkillDownload();else importSkillFromUrl();}));
+  bar.appendChild(v8Btn('上传技能书','primary',function(){if(window.__v83SkillUpload)window.__v83SkillUpload();else $('v8SkillFile').click();}));
+  bar.appendChild(v8Btn('编写技能书','primary',function(){openSkillDlg(null);}));
   grid.appendChild(bar);
   skills.forEach(function(sk){
     var card=v8Card(sk.name,'');
@@ -5474,6 +5642,7 @@ function renderV8SkillSection(home){
     card.appendChild(v8El('p','',sk.desc||sk.prompt.slice(0,100)));
     var btns=v8El('div','v8CardBtns');
     btns.appendChild(v8Btn('编辑','',function(){openSkillDlg(sk);}));
+    btns.appendChild(v8Btn('下载技能书','',function(){if(window.__v83DownloadSkill)window.__v83DownloadSkill(sk);}));
     btns.appendChild(v8Btn('删除','danger',function(){deleteSkill(sk);setTimeout(function(){if(scene==='home')renderV8Manage();},30);}));
     card.appendChild(btns);grid.appendChild(card);
   });
@@ -5914,6 +6083,7 @@ msgEl=function(m){
   }
   who.appendChild(avatarEl(m.role==='user'?'me':(m.tool||whoName.toLowerCase()),m.acct||'',whoName,true));
   who.appendChild(v8El('span','whoName',whoName));
+  if(m.ts)who.appendChild(v8El('span','msgTime',WB.formatMsgTime(m.ts)));
   if(m.role!=='user'){
     var tagText=m.model?('API · '+m.model):(m.origin&&m.origin!==whoName?m.origin:(m.acct&&!m.model?'网页内嵌':''));
     if(tagText)who.appendChild(v8El('span','modelTag',tagText));
@@ -5931,6 +6101,11 @@ msgEl=function(m){
     body.innerHTML=m.role==='user'?escHtml(m.text||'').replace(/\n/g,'<br>'):renderMarkdown(m.text||'');
   }
   d.appendChild(who);d.appendChild(body);
+  if(m.role!=='user'&&m.text&&window.__v83AttachFiles){
+    var filesBox=v8El('div','v83Files');
+    d.appendChild(filesBox);
+    window.__v83AttachFiles(filesBox,m);
+  }
   d._body=body;d._msg=m;
   return d;
 };
@@ -5949,7 +6124,7 @@ function renderSoloOut(t,acct,session){
   }
   msgs.forEach(function(m){
     out.appendChild(msgEl({
-      role:m.role,who:m.role==='user'?'我':displayName,
+      role:m.role,who:m.role==='user'?'我':displayName,ts:m.ts||0,
       tool:t.id,acct:acct,model:m.model||'',
       origin:m.model?'':(t.type==='cli'?'CLI':'历史消息'),text:m.text
     }));
@@ -5975,6 +6150,7 @@ openTool=function(t,acct,opts){
       session=v8SessionForModel(t,acct,true);
     }
     currentSoloSessionId=session.id;
+    if(session.unread){session.unread=0;v8SaveSoloSessions();}
     localStorage.setItem('currentSoloSessionV1',currentSoloSessionId);
     current={tool:t.id,acct:acct};
     v8PreferredModel=v8Key(t.id,acct);
@@ -6060,6 +6236,7 @@ $('btnCliSend').onclick=async function(){
   }
   placeholder.ts=Date.now();
   session.updatedAt=placeholder.ts;
+  if(!(scene==='cli'&&currentSoloSessionId===session.id))session.unread=Math.max(0,Number(session.unread)||0)+1;
   soloMeta[key]={updatedAt:placeholder.ts};v8Save('soloMetaV1',soloMeta);
   btn.disabled=false;btn.textContent='发送';v8SoloSending=false;
   soloChatsV8[key]=session.messages;v8Save('soloChats',soloChatsV8);
@@ -6208,6 +6385,11 @@ sendGroup=async function(){
   abortCtl=null;
   $('btnSend').disabled=false;$('btnStop').style.display='none';$('btnSend').textContent='发送';
   t.updatedAt=Date.now();
+  var sentGroup=curGroup();
+  if(sentGroup&&!(scene==='group'&&curGroupId===sentGroup.id)){
+    sentGroup.unread=Math.max(0,Number(sentGroup.unread)||0)+callablePh.length;
+    saveGroups();
+  }
   saveTopics();renderMsgs();renderAllV8();renderGroupSkillBar();
 };
 $('btnSend').onclick=sendGroup;
@@ -6298,6 +6480,7 @@ openGroup=function(groupId){
   _v8OpenGroup(groupId);
   var g=curGroup();
   if(g){
+    if(g.unread){g.unread=0;saveGroups();}
     $('curTool').textContent=g.name;
     $('curAcct').textContent='· '+GROUP_MODES[g.mode]+' · @谁谁答';
   }
@@ -6352,27 +6535,9 @@ openOverview=function(kind){
     if(g)openGroup(g.id);else $('btnNewGroup').click();
   }
 };
-// 初始化：默认进最近会话；没有会话进模型管理/新建会话
+// 初始化：默认进首页、导航高亮首页，首次使用先看清各入口；删掉当前会话后也回首页
 function v8DefaultOpen(){
-  var list=v8Sessions().filter(function(s){return s.messageCount>0;});
-  if(list.length){
-    var s=list[0];
-    if(s.kind==='group'){
-      if(s.topicId){curTopicId=s.topicId;saveTopics();}
-      openGroup(s.groupId);
-    }else{
-      var t=toolById(s.tool);
-      if(t)openTool(t,s.account,s.sessionId?{sessionId:s.sessionId}:undefined);
-    }
-    return;
-  }
-  var models=v8ModelAccounts();
-  if(models.length){
-    var picked=models.find(function(x){return x.id===v8PreferredModel;})||models[0];
-    openTool(picked.tool,picked.account);
-  }else{
-    openV8Manage('models');
-  }
+  openHome();
 }
 
 // ---------- v0.8.2 群聊 @ 成员列表 ----------
@@ -6481,7 +6646,445 @@ renderAllV8();
 window.__v8CreateInstance=v8CreateInstance;
 window.__addV8Account=addV8Account;
 window.__wbV8={sessions:v8Sessions,models:v8ModelAccounts,openManage:openV8Manage,
-  addModel:openV8AddModel,rename:renameV8Account,modelFor:v8ModelFor};
+  addModel:openV8AddModel,rename:renameV8Account,modelFor:v8ModelFor,
+  sessionById:v8SessionById,saveSoloSessions:v8SaveSoloSessions,
+  currentSessionId:function(){return currentSoloSessionId;},
+  renderAll:renderAllV8,focusInput:v8FocusChatInput,accountLabel:v8AccountLabel};
+})();
+</script>
+
+<script>
+// ================= v0.8.3 输入区一体 / 权限 / 附件 / 技能书 / 未读 =================
+(function(){
+var WB=window.WBCore;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function btn(text,cls,fn){var b=el('button',cls||'',text);b.type='button';b.onclick=fn;return b;}
+
+// ---------- 权限 ----------
+function globalPerm(){return WB.normalizePermission(localStorage.getItem('permDefaultV1'));}
+function permTarget(){
+if(scene==='cli'&&window.__wbV8){
+var s=window.__wbV8.sessionById(window.__wbV8.currentSessionId());
+if(s)return {kind:'solo',obj:s};
+}
+if(scene==='group'){
+var g=curGroup();
+if(g)return {kind:'group',obj:g};
+}
+return null;
+}
+function currentPerm(){
+var t=permTarget();
+return WB.normalizePermission((t&&t.obj.permission)||globalPerm());
+}
+function setCurrentPerm(p){
+p=WB.normalizePermission(p);
+var t=permTarget();
+if(t){
+t.obj.permission=p;
+if(t.kind==='solo')window.__wbV8.saveSoloSessions();else saveGroups();
+}
+syncPermUI();
+reEnhanceFiles();
+}
+var permBtns=[];
+function makePermControl(){
+var wrap=el('span','v83PermWrap');
+var b=btn('','v83PermBtn',function(e){
+e.stopPropagation();
+var menu=wrap.querySelector('.v83PermMenu');
+var open=menu.classList.contains('open');
+document.querySelectorAll('.v83PermMenu.open').forEach(function(m){m.classList.remove('open');});
+if(!open){renderPermMenu(menu);menu.classList.add('open');}
+});
+b.title='这个会话的权限：仅查看不生成文件，工作区内修改可存附件，完全权限可另存为';
+var menu=el('div','v83PermMenu');
+wrap.appendChild(b);wrap.appendChild(menu);
+permBtns.push(b);
+return wrap;
+}
+function renderPermMenu(menu){
+menu.innerHTML='';
+var cur=currentPerm();
+WB.PERMISSION_LEVELS.forEach(function(lv){
+var b=btn('','',function(){
+menu.classList.remove('open');
+setCurrentPerm(lv.id);
+});
+b.appendChild(el('span','',lv.icon));
+var main=el('span','');
+main.appendChild(document.createTextNode(lv.label));
+main.appendChild(el('small','',lv.desc));
+b.appendChild(main);
+if(lv.id===cur)b.appendChild(el('span','ck','✓'));
+menu.appendChild(b);
+});
+}
+document.addEventListener('pointerdown',function(e){
+if(!e.target.closest||!e.target.closest('.v83PermWrap')){
+document.querySelectorAll('.v83PermMenu.open').forEach(function(m){m.classList.remove('open');});
+}
+});
+function syncPermUI(){
+var info=WB.permissionInfo(currentPerm());
+permBtns.forEach(function(b){b.textContent=info.icon+' '+info.label+' ▴';});
+renderGlobalPerm();
+}
+function renderGlobalPerm(){
+var box=$('v83GlobalPerm');if(!box)return;
+var cur=globalPerm();
+if(box.dataset.cur===cur&&box.children.length)return;
+box.dataset.cur=cur;
+box.innerHTML='';
+WB.PERMISSION_LEVELS.forEach(function(lv){
+var lab=el('label','');
+lab.style.cssText='display:flex;align-items:flex-start;gap:9px;margin:0;color:var(--text);cursor:pointer';
+var r=document.createElement('input');r.type='radio';r.name='v83GlobalPerm';r.value=lv.id;r.checked=lv.id===cur;
+r.onchange=function(){
+localStorage.setItem('permDefaultV1',lv.id);
+box.dataset.cur='';
+syncPermUI();reEnhanceFiles();
+};
+lab.appendChild(r);
+var main=el('span','');
+main.appendChild(el('b','',lv.icon+' '+lv.label));
+main.appendChild(el('small','',lv.desc));
+main.querySelector('small').style.cssText='display:block;color:var(--muted);font-size:12px;margin-top:1px';
+lab.appendChild(main);
+box.appendChild(lab);
+});
+}
+// 发送时把权限告诉模型：仅查看别声称生成文件；可写时用带文件名代码块交付
+var _v83CallProvider=callProvider;
+callProvider=async function(p,history,onDelta,signal){
+var perm=currentPerm();
+var hint=perm==='view'
+?'\n\n你只能回复文字，不能生成或保存文件，也不要声称已生成附件/已写入磁盘。需要交付文件内容时直接贴出，并提示用户把输入区权限改成「工作区内修改」后即可生成附件保存。'
+:'\n\n需要交付文件时，用带文件名的代码块输出，例如 ```md:SKILL.md 后跟文件内容再以 ``` 结尾，工作台会生成附件卡片供用户点保存。不要声称你已经把文件写入磁盘。';
+var hist=(history||[]).map(function(m){return Object.assign({},m);});
+var sys=hist.find(function(m){return m.role==='system';});
+if(sys)sys.content=String(sys.content||'')+hint;
+else hist.unshift({role:'system',content:hint.trim()});
+return _v83CallProvider(p,hist,onDelta,signal);
+};
+
+// ---------- 回复附件卡 ----------
+function downloadBlob(name,content){
+var blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+var a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download=name;
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+async function saveToWorkspace(file,button){
+button.disabled=true;
+try{
+if(window.workbench&&window.workbench.saveWorkspaceFile){
+var r=await window.workbench.saveWorkspaceFile(file.name,file.content);
+if(r&&r.ok){button.textContent='已存工作区 ✓';button.title=r.path||'';return;}
+alert((r&&r.error)||'保存到工作区失败');
+}else{
+downloadBlob(file.name,file.content);
+button.textContent='已下载 ✓';
+}
+}finally{button.disabled=false;}
+}
+async function saveAsFile(file,button){
+button.disabled=true;
+try{
+if(window.workbench&&window.workbench.saveTextFile){
+var r=await window.workbench.saveTextFile(file.name,file.content);
+if(r&&r.ok){button.textContent='已另存 ✓';button.title=r.path||'';}
+}else{
+downloadBlob(file.name,file.content);
+button.textContent='已下载 ✓';
+}
+}finally{button.disabled=false;}
+}
+function saveSkillFromFile(file,button){
+var sk=WB.parseSkillImport(file.content,file.name);
+if(!sk||!sk.prompt){alert('没从这个文件里读出技能内容，检查 frontmatter 和正文。');return;}
+var idx=skills.findIndex(function(x){return x.name===sk.name;});
+if(idx>=0){
+if(!confirm('技能库里已有「'+sk.name+'」，覆盖它吗？'))return;
+sk.id=skills[idx].id;sk.scope=skills[idx].scope;sk.agents=skills[idx].agents;
+skills[idx]=sk;
+}else{
+sk.id='skill-'+Date.now();
+skills.push(sk);
+}
+saveSkills();
+button.textContent='已存技能库 ✓';button.disabled=true;
+if(scene==='home')renderHome();
+}
+window.__v83AttachFiles=function(box,m){
+box._msg=m;
+box.innerHTML='';
+var files=WB.extractReplyFiles(m.text||'');
+if(!files.length)return;
+var perm=currentPerm();
+if(!WB.canGenerateFiles(perm)){
+box.appendChild(el('div','v83FileNote',
+'检测到文件「'+files.map(function(f){return f.name;}).join('、')+'」，当前是「仅查看」权限，不生成附件。把输入区权限改成「工作区内修改」后，这里会出现保存按钮。'));
+return;
+}
+files.forEach(function(file){
+var card=el('div','v83FileCard');
+card.appendChild(el('span','fic',file.isSkill?'📖':'📄'));
+var main=el('span','fmain');
+main.appendChild(el('b','',file.name));
+main.appendChild(el('span','',(file.lang||'文件')+' · '+Math.max(1,Math.round(file.content.length/102.4)/10)+' KB'+(file.isSkill?' · 技能书':'')));
+card.appendChild(main);
+var preview=null;
+card.appendChild(btn('预览','',function(){
+if(preview){preview.remove();preview=null;this.textContent='预览';return;}
+preview=el('div','v83FilePreview');
+if(/\.md$|\.markdown$/i.test(file.name))preview.innerHTML=renderMarkdown(file.content);
+else preview.textContent=file.content;
+box.appendChild(preview);
+this.textContent='收起';
+}));
+var saveBtn=btn('保存到工作区','primary',function(){saveToWorkspace(file,saveBtn);});
+card.appendChild(saveBtn);
+if(WB.canSaveOutside(perm)){
+var asBtn=btn('另存为','',function(){saveAsFile(file,asBtn);});
+card.appendChild(asBtn);
+}
+if(file.isSkill){
+var skBtn=btn('存进技能库','',function(){saveSkillFromFile(file,skBtn);});
+card.appendChild(skBtn);
+}
+box.appendChild(card);
+});
+};
+function reEnhanceFiles(){
+document.querySelectorAll('.v83Files').forEach(function(box){
+if(box._msg)window.__v83AttachFiles(box,box._msg);
+});
+}
+// 代码块复制 / 折叠（事件委托，流式重渲染也生效）
+document.addEventListener('click',function(e){
+var copy=e.target.closest?e.target.closest('.codeCopyBtn'):null;
+if(copy){
+var pre=copy.closest('pre');
+var code=pre?pre.querySelector('code'):null;
+if(code&&navigator.clipboard)navigator.clipboard.writeText(code.textContent);
+copy.textContent='已复制';setTimeout(function(){copy.textContent='复制代码';},1200);
+return;
+}
+var fold=e.target.closest?e.target.closest('.codeFoldBtn'):null;
+if(fold){
+var pre2=fold.closest('pre');
+if(pre2){pre2.classList.toggle('codeFolded');fold.textContent=pre2.classList.contains('codeFolded')?'展开':'收起';}
+}
+});
+
+// ---------- 输入区一体 ----------
+function buildComposerBox(inputId,barItems){
+var inp=$(inputId);if(!inp||inp.closest('.v83ComposerBox'))return;
+var box=el('div','v83ComposerBox');
+inp.parentNode.insertBefore(box,inp);
+box.appendChild(inp);
+var bar=el('div','v83ComposerBar');
+barItems.forEach(function(item){if(item)bar.appendChild(item);});
+box.appendChild(bar);
+return box;
+}
+function setupComposers(){
+// 群聊：附件 + 成员选择 + 权限 | 停止 发送
+var groupModelWrap=document.querySelector('#composer.v8ComposerModel');
+var spacer1=el('span','v83Spacer');
+var groupBox=buildComposerBox('groupInput',[
+$('btnAttach'),groupModelWrap,makePermControl(),spacer1,$('btnStop'),$('btnSend')
+]);
+var picker=$('v8MentionPicker');
+if(groupBox&&picker)groupBox.appendChild(picker);
+$('groupInput').placeholder='输入消息，Enter 发送（@ 某人只叫它答）';
+// 单聊：模型/版本 + 权限 | 发送
+var soloModelWrap=document.querySelector('#cliRow.v8ComposerModel');
+var spacer2=el('span','v83Spacer');
+buildComposerBox('cliInput',[soloModelWrap,makePermControl(),spacer2,$('btnCliSend')]);
+$('cliInput').placeholder='输入消息，Enter 发送';
+syncPermUI();
+}
+// @ 指定行弱化：只留成员胶囊
+var mentionRow=$('mentionRow');
+if(mentionRow&&window.MutationObserver){
+new MutationObserver(function(){
+var first=mentionRow.querySelector('span');
+if(first&&first.textContent.indexOf('@ 指定')>=0)first.textContent='@';
+}).observe(mentionRow,{childList:true});
+}
+
+// ---------- 群聊头头像（点头像换图） ----------
+var groupAvatarBox=el('span','');
+groupAvatarBox.id='v83GroupAvatar';
+groupAvatarBox.style.cssText='display:none;align-items:center';
+$('top').insertBefore(groupAvatarBox,$('curTool'));
+var lastGroupAvatarSig='';
+function syncGroupAvatar(){
+var g=scene==='group'?curGroup():null;
+if(!g){groupAvatarBox.style.display='none';lastGroupAvatarSig='';return;}
+var sig=g.id+'|'+String(avatars['group::'+g.id]||'').length;
+groupAvatarBox.style.display='inline-flex';
+if(sig===lastGroupAvatarSig)return;
+lastGroupAvatarSig=sig;
+groupAvatarBox.innerHTML='';
+var av=avatarEl('group',g.id,'群',true,true);
+av.title='点此换群聊头像';
+groupAvatarBox.appendChild(av);
+}
+
+// ---------- 新建会话选模型 ----------
+var pickDlg=document.createElement('dialog');pickDlg.id='v83PickModelDlg';
+pickDlg.innerHTML='<h3>新建会话 · 先选模型</h3>'
++'<div style="color:var(--muted);font-size:13px;line-height:1.8">选这个会话用哪个模型，之后在会话里也能切换。</div>'
++'<div class="v83PickList" id="v83PickList"></div>'
++'<div style="display:flex;justify-content:flex-end"><button type="button" id="v83PickCancel">取消</button></div>';
+document.body.appendChild(pickDlg);
+$('v83PickCancel').onclick=function(){pickDlg.close();};
+window.__v83PickModel=function(models,preferredId,startWith){
+var list=$('v83PickList');list.innerHTML='';
+models.forEach(function(x){
+var b=btn('','',function(){pickDlg.close();startWith(x);});
+b.appendChild(avatarEl(x.tool.id,x.account,x.label,true));
+var main=el('span','');
+main.appendChild(document.createTextNode(x.label));
+main.appendChild(el('small','',x.tool.type==='api'?window.__wbV8.modelFor(x.tool,x.account):'CLI'));
+b.appendChild(main);
+if(x.id===preferredId)b.appendChild(el('span','lastTag','上次用的'));
+list.appendChild(b);
+});
+pickDlg.showModal();
+};
+
+// ---------- 技能书：下载 / 上传 / 模板 / 导出 ----------
+var dlDlg=document.createElement('dialog');dlDlg.id='v83SkillDlDlg';
+dlDlg.innerHTML='<h3>下载技能书</h3>'
++'<div style="color:var(--muted);font-size:13px;line-height:1.8">粘贴技能文件链接，只支持 https 且指向.md /.markdown /.txt（如 GitHub raw 链接）。</div>'
++'<label>技能书链接</label><input id="v83SkillUrl" placeholder="https://raw.githubusercontent.com/…/SKILL.md">'
++'<div class="v83Err" id="v83SkillDlErr"></div>'
++'<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="v83SkillDlCancel">取消</button>'
++'<button type="button" class="primary" id="v83SkillDlGo">下载并导入</button></div>';
+document.body.appendChild(dlDlg);
+$('v83SkillDlCancel').onclick=function(){dlDlg.close();};
+window.__v83SkillDownload=function(){
+$('v83SkillDlErr').textContent='';
+dlDlg.showModal();
+requestAnimationFrame(function(){$('v83SkillUrl').focus();});
+};
+$('v83SkillDlGo').onclick=async function(){
+var err=$('v83SkillDlErr');
+var checked=WB.validateSkillUrl($('v83SkillUrl').value);
+if(!checked.ok){err.textContent=checked.error;return;}
+var go=$('v83SkillDlGo');go.disabled=true;go.textContent='下载中…';err.textContent='';
+try{
+var resp=await fetch(checked.url);
+if(!resp.ok)throw new Error('服务器返回 HTTP '+resp.status+'，链接可能失效或需要登录才能看。');
+var text=await resp.text();
+if(!text.trim())throw new Error('链接打开了，但里面是空的，没有技能内容。');
+if(text.length>512*1024)throw new Error('技能文件太大了（上限 512KB），精简后再导入。');
+if(/^\s*<!doctype html|^\s*<html/i.test(text))throw new Error('这个链接返回的是网页不是技能文件，换 raw 直链试试。');
+var name=checked.url.split('/').pop().split('?')[0]||'SKILL.md';
+var sk=WB.parseSkillImport(text,name);
+if(!sk||!sk.prompt)throw new Error('没从文件里读出技能内容，检查 frontmatter（name/description）和正文是否完整。');
+var idx=skills.findIndex(function(x){return x.name===sk.name;});
+if(idx>=0){
+if(!confirm('技能库里已有「'+sk.name+'」，覆盖它吗？'))return;
+sk.id=skills[idx].id;sk.scope=skills[idx].scope;sk.agents=skills[idx].agents;
+skills[idx]=sk;
+}else{
+sk.id='skill-'+Date.now();
+skills.push(sk);
+}
+saveSkills();
+dlDlg.close();
+if(window.__wbV8)window.__wbV8.openManage('skills');
+alert('已导入技能书「'+sk.name+'」，默认全部智能体共享，可在技能卡里改成指定智能体。');
+}catch(e){
+err.textContent='下载失败：'+(e&&e.name==='TypeError'
+?'连不上这个链接（网络不通或对方不允许跨域读取），检查链接是否公开可访问，或改用上传技能书。'
+:(e.message||e));
+}finally{
+go.disabled=false;go.textContent='下载并导入';
+}
+};
+var upDlg=document.createElement('dialog');upDlg.id='v83SkillUpDlg';
+upDlg.innerHTML='<h3>上传技能书</h3>'
++'<div style="color:var(--muted);font-size:13px;line-height:1.8">只支持.md 文件。上传后自动识别 frontmatter（name/description）和正文，填充到技能编辑区，确认后保存。</div>'
++'<h4 style="margin:16px 0 4px">没有现成的？先下载一个模板改</h4>'
++'<div class="v83TplRow" id="v83TplRow"></div>'
++'<div class="v83Err" id="v83SkillUpErr"></div>'
++'<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="v83SkillUpCancel">取消</button>'
++'<button type="button" class="primary" id="v83SkillUpPick">选择.md 文件</button></div>';
+document.body.appendChild(upDlg);
+$('v83SkillUpCancel').onclick=function(){upDlg.close();};
+WB.SKILL_TEMPLATES.forEach(function(tpl){
+$('v83TplRow').appendChild(btn('⬇ '+tpl.label,'',async function(){
+if(window.workbench&&window.workbench.saveTextFile){
+await window.workbench.saveTextFile(tpl.fileName,tpl.content);
+}else downloadBlob(tpl.fileName,tpl.content);
+}));
+});
+var upFile=document.createElement('input');
+upFile.type='file';upFile.accept='.md,.markdown';upFile.style.display='none';
+document.body.appendChild(upFile);
+window.__v83SkillUpload=function(){
+$('v83SkillUpErr').textContent='';
+upDlg.showModal();
+};
+$('v83SkillUpPick').onclick=function(){upFile.click();};
+upFile.onchange=function(e){
+var f=e.target.files[0];e.target.value='';
+if(!f)return;
+var err=$('v83SkillUpErr');
+if(!/\.(md|markdown)$/i.test(f.name)){err.textContent='只支持.md 技能书文件，这个文件是「'+f.name+'」。';return;}
+if(f.size>512*1024){err.textContent='技能文件太大了（上限 512KB），精简后再上传。';return;}
+var reader=new FileReader();
+reader.onload=function(){
+var sk=WB.parseSkillImport(String(reader.result||''),f.name);
+if(!sk||!sk.prompt){err.textContent='没从文件里读出技能内容，检查 frontmatter（name/description）和正文是否完整。';return;}
+upDlg.close();
+openSkillDlg(null);
+$('skillName').value=sk.name;
+$('skillDesc').value=sk.desc||'';
+$('skillPrompt').value=sk.prompt;
+$('skillDlgTitle').textContent='上传技能书 · 确认后保存';
+};
+reader.onerror=function(){err.textContent='文件读不了，换一个试试。';};
+reader.readAsText(f);
+};
+// 旧隐藏文件框兜底也只收 md
+var legacyFile=$('v8SkillFile');
+if(legacyFile)legacyFile.accept='.md,.markdown';
+window.__v83DownloadSkill=async function(sk){
+var md=WB.skillToMarkdown(sk);
+var name=WB.skillFileName(sk);
+if(window.workbench&&window.workbench.saveTextFile){
+await window.workbench.saveTextFile(name,md);
+}else downloadBlob(name,md);
+};
+
+// ---------- 同步循环：场景/会话切换时刷新权限胶囊与群头像 ----------
+var lastSyncKey='';
+setInterval(function(){
+var t=permTarget();
+var key=scene+'|'+(t?t.kind+':'+(t.obj.id||''):'')+'|'+currentPerm()+'|'+globalPerm();
+if(key!==lastSyncKey){lastSyncKey=key;syncPermUI();}
+syncGroupAvatar();
+},600);
+
+setupComposers();
+syncPermUI();
+syncGroupAvatar();
+// 首屏消息在 v0.8.3 层加载前已渲染，补一次附件卡与时间戳后的附件增强
+reEnhanceFiles();
+if(scene==='group')renderMsgs();
+else if(scene==='cli'&&current&&window.__wbV8){
+  var curTool83=toolById(current.tool);
+  if(curTool83)openTool(curTool83,current.acct,{sessionId:window.__wbV8.currentSessionId()});
+  setupComposers();
+}
 })();
 </script>
 

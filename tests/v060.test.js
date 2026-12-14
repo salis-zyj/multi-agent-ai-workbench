@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.8.2');
+assert.strictEqual(pkg.version, '0.8.3');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -371,8 +371,8 @@ for (const needle of ['data-v8nav="local"','renderV8LocalSection','v8CreateInsta
   assert.ok(html.includes(needle), '缺 v0.8.1 界面逻辑: ' + needle);
 }
 assert.ok(!html.includes('id="v8Models"'), '左栏仍常驻已添加模型列表');
-assert.ok(!html.includes('data-v8nav="tools"'), '底部导航仍有工具·单干');
-assert.ok(html.includes('>本机</button>') || html.includes('data-v8nav="local">本机'), '底部导航缺本机');
+assert.ok(!html.includes('data-v8nav="tools"'), '左栏导航仍有工具·单干');
+assert.ok(html.includes('>本机</button>') || html.includes('data-v8nav="local">本机'), '左栏导航缺本机');
 const settingsHtml = html.split('<dialog id="settings">')[1].split('<dialog id="toolKeyDlg">')[0];
 assert.ok(!settingsHtml.includes('侧边栏样式') && !settingsHtml.includes('cfgSidebarStyle'), '设置仍有失效侧边栏样式');
 assert.ok(html.includes('#cliInput,#groupInput{pointer-events:auto!important'), '聊天输入框未置顶可点击');
@@ -395,8 +395,100 @@ for (const needle of ['__v8Guard','v8EmptyGuide','还没有模型','v8MentionPic
 assert.ok(!html.includes('data-v8nav="settings"'), '左下角仍有重复设置入口');
 assert.ok(!html.includes("v8Btn('会话改名'"), '输入框旁仍有会话改名按钮');
 assert.ok(html.includes('#btnSoloSettings{display:none!important}'), '输入框旁模型密钥按钮未去掉');
-assert.ok(html.includes("max-width:min(620px,85%)"), '气泡未收窄');
-assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8')).version==='0.8.2','package 版本未升 0.8.2');
-assert.ok(html.includes("APP_VERSION='0.8.2'"), 'APP_VERSION 未升 0.8.2');
+assert.ok(html.includes('max-width:min(800px,92%)'), 'v0.8.3 气泡未加宽');
+assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8')).version==='0.8.3','package 版本未升 0.8.3');
+assert.ok(html.includes("APP_VERSION='0.8.3'"), 'APP_VERSION 未升 0.8.3');
+
+
+// v0.8.3 权限三档
+assert.strictEqual(core.normalizePermission('full'), 'full');
+assert.strictEqual(core.normalizePermission(''), 'view', '权限缺省应为仅查看');
+assert.strictEqual(core.normalizePermission('乱填'), 'view');
+assert.strictEqual(core.canGenerateFiles('view'), false, '仅查看不应生成文件');
+assert.strictEqual(core.canGenerateFiles('workspace'), true);
+assert.strictEqual(core.canSaveOutside('workspace'), false, '工作区权限不应另存为到外面');
+assert.strictEqual(core.canSaveOutside('full'), true);
+assert.deepStrictEqual(core.PERMISSION_LEVELS.map(x => x.label), ['仅查看', '工作区内修改', '完全权限']);
+// 时间戳
+const now83 = new Date(2026, 11, 14, 22, 30).getTime();
+assert.strictEqual(core.formatMsgTime(new Date(2026, 11, 14, 9, 5).getTime(), now83), '09:05');
+assert.strictEqual(core.formatMsgTime(new Date(2026, 11, 13, 9, 5).getTime(), now83), '昨天 09:05');
+assert.strictEqual(core.formatMsgTime(new Date(2026, 11, 1, 9, 5).getTime(), now83), '12月1日 09:05');
+assert.strictEqual(core.formatMsgTime(new Date(2025, 11, 1, 9, 5).getTime(), now83), '2025年12月1日 09:05');
+assert.strictEqual(core.formatMsgTime(0, now83), '');
+// 回复附件识别：带文件名才生成，普通代码块不生成
+const skillReply = '给你写好了：\n\n```md:SKILL.md\n---\nname: demo\ndescription: 演示\n---\n\n# demo\n正文\n```\n存一下就行。';
+const files83 = core.extractReplyFiles(skillReply);
+assert.strictEqual(files83.length, 1);
+assert.strictEqual(files83[0].name, 'SKILL.md');
+assert.strictEqual(files83[0].isSkill, true);
+assert.ok(files83[0].content.includes('name: demo'));
+assert.strictEqual(core.extractReplyFiles('```js\nconsole.log(1)\n```').length, 0, '普通代码块不应生成附件');
+assert.strictEqual(core.extractReplyFiles('文件如下 **周报.md**：\n```markdown\n# 周报\n```')[0].name, '周报.md');
+assert.strictEqual(core.extractReplyFiles('---\nname: solo\ndescription: 整段技能\n---\n\n# solo')[0].name, 'SKILL.md');
+assert.strictEqual(core.safeFileName('../../etc/passwd'), 'passwd', '文件名应防路径穿越');
+// 技能书链接校验
+assert.strictEqual(core.validateSkillUrl('https://raw.githubusercontent.com/a/b/main/SKILL.md').ok, true);
+assert.strictEqual(core.validateSkillUrl('http://example.com/SKILL.md').ok, false, 'http 应拒绝');
+assert.strictEqual(core.validateSkillUrl('https://example.com/page.html').ok, false, '网页链接应拒绝');
+assert.strictEqual(core.validateSkillUrl('https://127.0.0.1/SKILL.md').ok, false, '内网应拒绝');
+assert.strictEqual(core.validateSkillUrl('不是链接').ok, false);
+// 技能书标准模板导出 + 内置模板
+const exported83 = core.skillToMarkdown({ name: '周报写作', desc: '整理周报', prompt: '按三段输出。' });
+assert.ok(exported83.startsWith('---\nname: 周报写作\ndescription: 整理周报\n---'), '导出应带 frontmatter');
+for (const sec of ['适用场景', '执行步骤', '规则与约束', '输出格式']) assert.ok(exported83.includes(sec), '导出缺 ' + sec);
+assert.strictEqual(core.SKILL_TEMPLATES.length, 5, '应有 5 个技能模板');
+core.SKILL_TEMPLATES.forEach(t => {
+  assert.ok(t.fileName.endsWith('.md'), '模板应为 md: ' + t.fileName);
+  const parsed = core.parseSkillImport(t.content, t.fileName);
+  assert.ok(parsed && parsed.prompt, '模板应能被识别填充: ' + t.label);
+});
+assert.strictEqual(core.skillFileName({ name: '周报 写作', prompt: 'x' }), '周报-写作.md');
+// v0.8.3 界面逻辑存在性
+for (const needle of ['v83ComposerBox','v83PermMenu','permDefaultV1','__v83AttachFiles','v83FileCard',
+  '保存到工作区','存进技能库','codeCopyBtn','复制代码','codeFoldBtn','msgTime','formatMsgTime',
+  '垃圾箱','__v83PickModel','先选模型','下载技能书','上传技能书','编写技能书','validateSkillUrl',
+  'SKILL_TEMPLATES','v83Unread','点此换群聊头像','data-settings-pane="permission"','全局默认权限',
+  'icon.png" alt="AgentParlor"','extractReplyFiles']) {
+  assert.ok(html.includes(needle), '缺 v0.8.3 界面逻辑: ' + needle);
+}
+assert.ok(!html.includes('网上下载（链接导入）'), '技能旧按钮名未改');
+assert.ok(!html.includes("v8Btn('手动上传文件'"), '技能旧上传按钮未改');
+assert.ok(html.includes('data-v8nav="trash"><span class="nic">'), '左栏导航垃圾箱缺图标');
+// v0.8.3 补：左栏导航挪到新建按钮上方 + 默认首页高亮
+assert.ok(!html.includes('v8BottomNav'), '左栏导航仍是底部导航类名');
+const navIdx = html.indexOf('<nav class="v8MainNav">');
+const newRowIdx = html.indexOf('<div class="v8NewRow">');
+const searchIdx = html.indexOf('class="v8SearchWrap"');
+const sessionsIdx = html.indexOf('id="v8Sessions"');
+assert.ok(navIdx > 0 && navIdx < newRowIdx && newRowIdx < searchIdx && searchIdx < sessionsIdx,
+  '左栏顺序应为导航 -> 新建按钮 -> 搜索 -> 会话列表');
+assert.ok(html.includes('class="active" data-v8nav="home"'), '导航默认未高亮首页');
+assert.ok(html.includes('function v8DefaultOpen(){\n  openHome();\n}'), '打开软件未默认进首页');
+assert.ok(!html.includes('默认进最近会话；没有会话进模型管理'), '仍默认进最近会话');
+// v0.8.3 补：会话混排/分开切换并记住
+const layoutList = [
+  { kind: 'group', title: '群A' }, { kind: 'solo', title: '对话1' },
+  { kind: 'group', title: '群B' }, { kind: 'solo', title: '对话2' }
+];
+assert.deepStrictEqual(core.groupSessionList(layoutList, 'mixed').map(x => x.title), ['']);
+assert.deepStrictEqual(core.groupSessionList(layoutList, 'mixed')[0].items.map(x => x.title),
+  ['群A', '对话1', '群B', '对话2'], '混排应保持原时间序');
+const splitSecs = core.groupSessionList(layoutList, 'split');
+assert.deepStrictEqual(splitSecs.map(x => x.title), ['单独会话', '群聊']);
+assert.deepStrictEqual(splitSecs[0].items.map(x => x.title), ['对话1', '对话2']);
+assert.deepStrictEqual(splitSecs[1].items.map(x => x.title), ['群A', '群B']);
+assert.deepStrictEqual(core.groupSessionList(layoutList, '未知值')[0].items.length, 4, '未知排列回退混排');
+assert.deepStrictEqual(core.groupSessionList(null, 'split').map(x => x.items.length), [0, 0]);
+for (const needle of ['data-v8layout="mixed"', 'data-v8layout="split"', 'v8LayoutSeg',
+  'sessionLayoutV1', 'v8SyncSessionLayout', 'groupSessionList', 'v8GroupHead']) {
+  assert.ok(html.includes(needle), '缺混排/分开切换: ' + needle);
+}
+assert.ok(!html.includes('<span>对话与群聊混排</span>'), '会话标题右侧仍是静态混排文字');
+const main83 = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
+assert.ok(main83.includes("save-workspace-file"), '主进程缺工作区保存');
+assert.ok(main83.includes('safeFileName'), '工作区保存未清洗文件名');
+const preload83 = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js'), 'utf8');
+assert.ok(preload83.includes('saveWorkspaceFile'), 'preload 缺工作区保存桥');
 
 console.log('v0.6 单元验证全部通过');

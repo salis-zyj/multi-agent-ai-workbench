@@ -409,6 +409,15 @@
     });
     return out.sort(function(a,b){return b.updatedAt-a.updatedAt;});
   }
+  // 会话列表排列：mixed 混排一组；split 单独会话/群聊分两组（组内保持原时间序）
+  function groupSessionList(list,layout){
+    var items=Array.isArray(list)?list:[];
+    if(layout!=='split')return [{title:'',items:items}];
+    return [
+      {title:'单独会话',items:items.filter(function(x){return x.kind!=='group';})},
+      {title:'群聊',items:items.filter(function(x){return x.kind==='group';})}
+    ];
+  }
   function parseSkillImport(text,sourceName){
     var raw=String(text||'').trim();
     if(!raw)return null;
@@ -482,6 +491,155 @@
     var dict = I18N[normalizeLang(lang)] || I18N.zh;
     return dict[key] || I18N.zh[key] || key;
   }
+  // ---- v0.8.3 权限三档 / 时间戳 / 回复附件 / 技能书（纯逻辑） ----
+  var PERMISSION_LEVELS = [
+    { id:'view', label:'仅查看', icon:'👁', desc:'模型只能回文字，不生成文件' },
+    { id:'workspace', label:'工作区内修改', icon:'🗂', desc:'可生成附件并保存到工作区' },
+    { id:'full', label:'完全权限', icon:'🛡', desc:'可另存为到工作区外任意位置' }
+  ];
+  function normalizePermission(p) {
+    return PERMISSION_LEVELS.some(function (x) { return x.id === p; }) ? p : 'view';
+  }
+  function permissionInfo(p) {
+    var id = normalizePermission(p);
+    return PERMISSION_LEVELS.find(function (x) { return x.id === id; });
+  }
+  function canGenerateFiles(p) { return normalizePermission(p) !== 'view'; }
+  function canSaveOutside(p) { return normalizePermission(p) === 'full'; }
+  // 消息时间戳：今天只显时:分，昨天带「昨天」，更早带月/日，跨年带年份
+  function formatMsgTime(ts, nowTs) {
+    var t = Number(ts || 0);
+    if (!t) return '';
+    var d = new Date(t), now = new Date(nowTs || Date.now());
+    var hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (d.toDateString() === now.toDateString()) return hm;
+    var y = new Date(now.getTime() - 86400000);
+    if (d.toDateString() === y.toDateString()) return '昨天 ' + hm;
+    if (d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+  }
+  var FILE_EXT_LANG = { md:'markdown', markdown:'markdown', txt:'text', json:'json', js:'javascript',
+    ts:'typescript', py:'python', html:'html', css:'css', csv:'csv', yml:'yaml', yaml:'yaml',
+    sh:'bash', ps1:'powershell', sql:'sql', xml:'xml', ini:'ini', toml:'toml' };
+  function safeFileName(name) {
+    var n = String(name || '').trim().split(/[\\/]/).pop().replace(/[:*?"<>|]/g, '-').replace(/^[.\-]+/, '');
+    return n.slice(0, 80) || '未命名文件.md';
+  }
+  // 从模型回复里识别「带文件名的文件内容」生成附件；普通代码块不算，避免刷屏。
+  // 识别：```md:SKILL.md / ```SKILL.md / ```markdown title=SKILL.md；
+  // 代码块前一行写了文件名（如 **SKILL.md** 或 `SKILL.md`）；整段是技能 frontmatter。
+  function extractReplyFiles(text) {
+    var raw = String(text || '');
+    var files = [], seen = {};
+    function push(name, content, lang) {
+      name = safeFileName(name);
+      content = String(content || '').replace(/\n$/, '');
+      if (!content.trim() || seen[name]) return;
+      seen[name] = 1;
+      var ext = (name.split('.').pop() || '').toLowerCase();
+      files.push({ name:name, content:content, lang:lang || FILE_EXT_LANG[ext] || ext,
+        isSkill:/^skill\.md$/i.test(name) || /^---\s*\n[\s\S]*?\bname\s*:/.test(content) });
+    }
+    var lines = raw.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var open = lines[i].match(/^```\s*([^\s`]*)\s*(.*?)\s*$/);
+      if (!open) continue;
+      var info = (open[1] || '') + (open[2] ? ' ' + open[2] : '');
+      var body = [];
+      var j = i + 1;
+      while (j < lines.length && !/^```\s*$/.test(lines[j])) { body.push(lines[j]); j++; }
+      var content = body.join('\n');
+      var name = '';
+      var m1 = info.match(/(?:^|[\s:=])([\w.\-一-龥]+\.(?:md|markdown|txt|json|js|ts|py|html|css|csv|ya?ml|sh|ps1|sql|xml|ini|toml))\b/i);
+      if (m1) name = m1[1];
+      if (!name) {
+        // 看代码块前两行有没有写文件名
+        for (var k = Math.max(0, i - 2); k < i; k++) {
+          var m2 = lines[k].match(/([\w.\-一-龥]+\.(?:md|markdown|txt|json|csv|ya?ml))\b/i);
+          if (m2 && /(文件|保存|生成|附件|如下|：|:)/.test(lines[k])) { name = m2[1]; break; }
+        }
+      }
+      if (!name && /^---\s*\n[\s\S]*?\bname\s*:/.test(content)) name = 'SKILL.md';
+      if (name) push(name, content, (open[1] || '').split(':')[0]);
+      i = j;
+    }
+    // 整段回复就是一份技能书（frontmatter 开头、无代码块包裹）
+    if (!files.length && /^---\s*\n[\s\S]*?\bname\s*:[\s\S]*?\n---/.test(raw.trim())) {
+      push('SKILL.md', raw.trim(), 'markdown');
+    }
+    return files;
+  }
+  // 下载技能书链接校验：只收 https + 指向 md/文本（raw 链接放行）
+  function validateSkillUrl(url) {
+    var u = String(url || '').trim();
+    if (!u) return { ok:false, error:'先粘贴技能书链接。' };
+    var parsed;
+    try { parsed = new URL(u); } catch (e) { return { ok:false, error:'链接格式不对，检查是不是复制完整了。' }; }
+    if (parsed.protocol !== 'https:') return { ok:false, error:'只支持 https 链接，http 或其他协议不收。' };
+    if (isPrivateHost(parsed.hostname)) return { ok:false, error:'不能下载内网/本机地址的技能书。' };
+    var path = parsed.pathname.toLowerCase();
+    var isRaw = parsed.hostname === 'raw.githubusercontent.com' || parsed.hostname === 'gist.githubusercontent.com';
+    if (!isRaw && !/\.(md|markdown|txt)$/.test(path)) {
+      return { ok:false, error:'链接要指向 .md / .markdown / .txt 技能文件（如 GitHub raw 链接），网页链接读不出技能内容。' };
+    }
+    return { ok:true, url:u };
+  }
+  // 技能书标准模板导出：frontmatter name+description + 四段正文（业内 SKILL.md 规范）
+  function skillToMarkdown(skill) {
+    var sk = normalizeSkill(skill) || { name:'未命名技能', desc:'', prompt:'' };
+    var body = String(sk.prompt || '').trim();
+    var hasSections = /适用场景/.test(body) && /执行步骤/.test(body);
+    if (!hasSections) {
+      body = '# ' + sk.name + '\n\n## 1. 适用场景\n- ' + (sk.desc || '当用户需要处理……任务时启用本技能。') +
+        '\n\n## 2. 执行步骤\n' + (body || '1. 检查输入是否缺少关键信息，缺少则先提问确认。\n2. 按核心规则处理。\n3. 套用输出模板返回结果。') +
+        '\n\n## 3. 规则与约束\n- 必须做到：……\n- 禁止行为：……\n- 不确定处理：缺失信息标注「待补充」。' +
+        '\n\n## 4. 输出格式\n### 模块一：[标题]\n- [要点]\n\n### 模块二：[标题]\n- [要点]';
+    }
+    return '---\nname: ' + sk.name + '\ndescription: ' + (sk.desc || sk.name) + '\n---\n\n' + body + '\n';
+  }
+  function skillFileName(skill) {
+    var sk = normalizeSkill(skill);
+    var base = sk ? sk.name.replace(/[\\/:*?"<>|\s]+/g, '-') : 'skill';
+    return safeFileName(base + '.md');
+  }
+  // 内置技能模板（上传弹窗可下载，均为 md）
+  function skillTemplate(name, desc, scene, steps, rules, output) {
+    return '---\nname: ' + name + '\ndescription: ' + desc + '\n---\n\n# ' + name +
+      '\n\n## 1. 适用场景\n' + scene + '\n\n## 2. 执行步骤\n' + steps +
+      '\n\n## 3. 规则与约束\n' + rules + '\n\n## 4. 输出格式\n' + output + '\n';
+  }
+  var SKILL_TEMPLATES = [
+    { id:'general', label:'通用技能模板', fileName:'通用技能模板.md',
+      content:skillTemplate('your-skill-name', '一句话说明这个技能能做什么、在什么场景下触发',
+        '- 当用户需要处理……任务时启用本技能。',
+        '1. 检查输入是否缺少关键信息，缺少则先提问确认。\n2. 按核心规则处理。\n3. 套用输出模板返回结果。',
+        '- 必须做到：……\n- 禁止行为：……\n- 不确定处理：缺失信息标注「待补充」。',
+        '### 模块一：[标题]\n- [要点 1]\n- [要点 2]\n\n### 模块二：[标题]\n- [要点 1]\n\n## 5. 示例（可选，有助于提高稳定性）\n**用户输入**：……\n**期望输出**：……') },
+    { id:'writing', label:'写作类模板', fileName:'写作技能模板.md',
+      content:skillTemplate('writing-skill', '按固定风格与结构产出中文文案，如周报/公众号/小红书',
+        '- 需要把素材整理成可直接发布的文案时启用。\n- 明确受众、渠道、字数后再动笔。',
+        '1. 确认受众、目的、渠道与字数。\n2. 先给标题/开头 2-3 个候选。\n3. 按结构写正文，数据与事实不编造。\n4. 结尾给行动引导或下一步。',
+        '- 必须做到：口语自然、短句为主、结果先行。\n- 禁止行为：堆形容词、编数据、用广告腔。\n- 不确定处理：缺素材处标注「待补充」。',
+        '### 标题候选\n- ……\n\n### 正文\n……\n\n### 结尾引导\n……') },
+    { id:'code', label:'代码类模板', fileName:'代码技能模板.md',
+      content:skillTemplate('code-skill', '写/改/审查代码时遵循的规范与检查清单',
+        '- 涉及编程实现、排障、代码审查时启用。',
+        '1. 先复述需求与边界，确认输入输出。\n2. 给出可运行代码，关键处注释。\n3. 自查边界、异常、并发与安全。\n4. 说明怎么验证（测试命令/预期结果）。',
+        '- 必须做到：先找 bug 与边界，再谈风格。\n- 禁止行为：贴不可运行的伪代码冒充成品。\n- 不确定处理：标注假设与待确认点。',
+        '### 结论\n……\n\n### 代码\n```\n……\n```\n\n### 验证方法\n……') },
+    { id:'process', label:'流程类模板', fileName:'流程技能模板.md',
+      content:skillTemplate('process-skill', '把重复性工作固化成可照做的步骤清单',
+        '- 同一件事要反复做、且步骤相对固定时启用。',
+        '1. 列前置条件与所需材料。\n2. 按顺序执行，每步写清判断标准。\n3. 异常分支单独列处理办法。\n4. 完成后按验收清单核对。',
+        '- 必须做到：每步可验证、留记录。\n- 禁止行为：跳步、凭感觉放行。\n- 不确定处理：停下来确认，不猜。',
+        '### 前置条件\n- ……\n\n### 步骤清单\n1. ……\n\n### 验收\n- ……') },
+    { id:'analysis', label:'分析类模板', fileName:'分析技能模板.md',
+      content:skillTemplate('analysis-skill', '用数据与证据做判断，给结论、依据与风险',
+        '- 需要选型、评估、复盘、算账时启用。',
+        '1. 先给结论，再给证据。\n2. 列关键数据与来源，区分事实与推测。\n3. 给 2-3 个方案对比（成本/风险/收益）。\n4. 给推荐与止损/验证办法。',
+        '- 必须做到：数字可核、坏消息先说。\n- 禁止行为：凭感觉拍方向、保证收益。\n- 不确定处理：给把握区间，不装确定。',
+        '### 结论\n……\n\n### 证据\n- ……\n\n### 方案对比\n| 方案 | 成本 | 风险 |\n|---|---|---|\n\n### 推荐与下一步\n……') }
+  ];
   var api = { TOOL_CATALOG:TOOL_CATALOG, filterCatalog:filterCatalog, normalizeCustomTool:normalizeCustomTool,
     normalizeMember:normalizeMember, memberKey:memberKey, memberDisplayName:memberDisplayName,
     memberOriginLabel:memberOriginLabel, pickMainMember:pickMainMember, orderTargets:orderTargets,
@@ -491,8 +649,12 @@
     BUILTIN_SKILLS:BUILTIN_SKILLS, normalizeSkill:normalizeSkill, skillsForAgent:skillsForAgent, buildSkillPrompt:buildSkillPrompt,
     MODEL_PRESETS:MODEL_PRESETS, modelPreset:modelPreset, resolveModel:resolveModel, providerInstanceId:providerInstanceId,
     buildProviderRequest:buildProviderRequest, parseOpenAIStreamLine:parseOpenAIStreamLine, parseProviderResponse:parseProviderResponse,
-    routeGroupTargets:routeGroupTargets, buildSessionList:buildSessionList, parseSkillImport:parseSkillImport,
+    routeGroupTargets:routeGroupTargets, buildSessionList:buildSessionList, groupSessionList:groupSessionList, parseSkillImport:parseSkillImport,
     nextModelInstanceName:nextModelInstanceName, findDuplicateModelKey:findDuplicateModelKey,
+    PERMISSION_LEVELS:PERMISSION_LEVELS, normalizePermission:normalizePermission, permissionInfo:permissionInfo,
+    canGenerateFiles:canGenerateFiles, canSaveOutside:canSaveOutside, formatMsgTime:formatMsgTime,
+    extractReplyFiles:extractReplyFiles, safeFileName:safeFileName, validateSkillUrl:validateSkillUrl,
+    skillToMarkdown:skillToMarkdown, skillFileName:skillFileName, SKILL_TEMPLATES:SKILL_TEMPLATES,
     I18N:I18N, normalizeLang:normalizeLang, t:t };
   root.WBCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
