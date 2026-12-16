@@ -714,6 +714,75 @@ pre.codeFolded code{display:block;max-height:300px;overflow:hidden;
 .v83PickList button{display:flex;align-items:center;gap:11px;text-align:left;padding:11px 14px;border-radius:13px;font-size:14px}
 .v83PickList button small{color:var(--muted);display:block;font-size:11.5px}
 .v83PickList button .lastTag{margin-left:auto;color:var(--focus);font-size:11.5px;flex:none}
+
+/* ===== v0.8.4 浅色配色重做 / 对话式群聊 / 右栏文件预览 / 成员模型版本 ===== */
+/* 浅色：变量先拉开层次（背景灰蓝、面板白、输入框白+深边框），标签/气泡单独配深字 */
+html[data-theme="light"]{--bg:#e8edf6;--bg2:#f7f9fd;--panel:#ffffff;--panel2:#e3eaf6;
+  --border:#b9c6de;--text:#16203a;--muted:#4c5a78;--input:#ffffff;--me:#2f6fed;--focus:#0369a1}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-theme="light"] .v8Tag.solo{color:#075985;background:#bae6fd}
+html[data-theme="light"] .v8Tag.group{color:#6b21a8;background:#e9d5ff}
+html[data-theme="light"] .badge{color:#075985;background:#e0f2fe}
+html[data-theme="light"] .msg{background:#ffffff;border-color:#c3d0e8;color:var(--text);
+  box-shadow:0 2px 10px rgba(30,50,90,.10)}
+html[data-theme="light"] .msg.me{background:#2f6fed;border-color:#2f6fed;color:#fff}
+html[data-theme="light"] .msg.me .who,html[data-theme="light"] .msg.me .whoName{color:#fff}
+html[data-theme="light"] .msg.me .msgTime{color:#bfdbfe}
+html[data-theme="light"] .msg .modelTag{color:#075985;background:#e0f2fe}
+html[data-theme="light"] .msg.me .modelTag{color:#dbeafe;background:rgba(255,255,255,.22)}
+html[data-theme="light"] .msg .body code{background:#eef2fa;color:#16203a}
+html[data-theme="light"] .v83ComposerBox{background:#ffffff;border-color:#93a9cc;
+  box-shadow:0 6px 22px rgba(30,50,90,.16)}
+html[data-theme="light"] .v83ComposerBox textarea{color:var(--text)}
+html[data-theme="light"] .v83ComposerBox textarea::placeholder{color:#72809c}
+html[data-theme="light"] .v83ComposerBar button{background:#e3eaf6;color:#16203a;border-color:#b9c6de}
+html[data-theme="light"] .v83ComposerBar select{background:#e3eaf6;color:#16203a;border-color:#b9c6de}
+html[data-theme="light"] #mentionRow button{background:#ffffff;color:#33456b;border-color:#b9c6de}
+html[data-theme="light"] .v83FileCard{background:#eef3fc;border-color:#c3d0e8}
+html[data-theme="light"] .v83FileNote{color:#b45309}
+html[data-theme="light"] .skillChip,html[data-theme="light"] .skillScope{color:#075985}
+html[data-theme="light"] #v8NewGroup{color:#0369a1;border-color:#0369a1;background:#e0f2fe}
+html[data-theme="light"] .v8SecHead button{color:#0369a1}
+html[data-theme="light"] .v83FilePreview{background:#f1f5fb;color:var(--text)}
+/* 发送等主按钮不被输入区按钮底色覆盖（深浅都生效） */
+.v83ComposerBar button.primary{background:#2f6fed;border-color:#2f6fed;color:#fff}
+.v83ComposerBar button.primary:hover{background:#1d5ad8}
+html[data-theme="light"] .v83ComposerBar button.primary{background:#2f6fed;border-color:#2f6fed;color:#fff}
+/* @ 胶囊收进输入框内顶部，不再飘在框外 */
+.v83ComposerBox #mentionRow{width:auto;margin:0;padding:4px 6px 2px}
+/* 群聊回复对话式上下排列：一问多答一条接一条，主智能体汇总最后 */
+.compare{display:flex;flex-direction:column;gap:2px;width:auto;margin:0}
+.compare .msg{width:fit-content;max-width:min(800px,92%);margin:6px max(4px,calc((100% - 920px)/2));
+  align-self:flex-start}
+/* 成员设置行：加模型版本下拉一列 */
+.ngMemberRow{grid-template-columns:auto auto minmax(130px,1fr) minmax(110px,150px) minmax(130px,170px) auto}
+.ngMemberRow select.ngMemberModel{width:100%;min-width:0;padding:6px;border-radius:8px;
+  background:var(--input);color:var(--text);border:1px solid var(--border);font-size:12px}
+@media (max-width:720px){
+  .ngMemberRow{grid-template-columns:auto auto minmax(110px,1fr) auto}
+  .ngMemberRow select.ngMemberModel{grid-column:3/5}
+}
+/* 右栏附件预览：左侧文件清单 + 右侧内容 */
+#right.v84FileMode{width:min(640px,52vw)}
+#v84FilePanel{display:none;flex:1;min-height:0;flex-direction:column}
+#right.v84FileMode #v84FilePanel{display:flex}
+#right.v84FileMode #ctxTitle,#right.v84FileMode #ctxSub,
+#right.v84FileMode #ctxBody,#right.v84FileMode #fileWrap{display:none}
+.v84FileHead{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.v84FileHead b{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v84FileMain{flex:1;min-height:0;display:flex;border-top:1px solid var(--border)}
+.v84FileList{width:168px;flex:none;overflow:auto;border-right:1px solid var(--border);padding:8px;
+  display:flex;flex-direction:column;gap:4px;background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+.v84FileList button{text-align:left;border:1px solid transparent;background:transparent;color:var(--text);
+  padding:8px 9px;border-radius:9px;font-size:12.5px;overflow-wrap:anywhere;line-height:1.45}
+.v84FileList button:hover{background:var(--panel)}
+.v84FileList button.sel{background:var(--panel);border-color:var(--accent);font-weight:700}
+.v84FileList button small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.v84FileView{flex:1;min-width:0;overflow:auto;padding:14px 16px;font-size:13px;line-height:1.7;
+  white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg2)}
+.v84FileView.md{white-space:normal}
+html[data-theme="light"] .v84FileView{background:#ffffff}
+html[data-theme="light"] .v84FileList{background:#eef2fa}
 </style>
 </head>
 <body>
@@ -749,7 +818,7 @@ pre.codeFolded code{display:block;max-height:300px;overflow:hidden;
     <div id="topicsHead"><span style="font-size:12px;color:var(--muted)">当前群话题</span><button id="btnNewTopic">+ 新话题</button></div>
     <div id="topics"></div>
   </div>
-  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.8.3</b><button id="btnSideUpdate" type="button">检查更新</button></div>
+  <div id="sideFooter"><span class="footVer">AgentParlor</span><b>v0.8.4</b><button id="btnSideUpdate" type="button">检查更新</button></div>
 </aside>
 <div class="split" id="splitSide"></div>
 <section id="main">
@@ -866,7 +935,7 @@ pre.codeFolded code{display:block;max-height:300px;overflow:hidden;
       <section class="settingsPane sel" data-pane="update">
         <h4>版本与更新</h4>
         <div class="updateBox">
-          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.8.3</span>
+          <div class="uRow"><span>当前版本</span><span class="uVer" id="curVersion">v0.8.4</span>
             <button id="btnCheckUpdate">检查更新</button>
             <button id="btnDownloadUpdate" class="primary" style="display:none">立即更新</button>
             <button id="btnInstallUpdate" class="primary" style="display:none">重启并安装</button>
@@ -1338,7 +1407,7 @@ function renderMsgs(){
     if(m.group){
       const row=document.createElement('div'); row.className='compare';
       const group=t.messages.filter(x=>x.group===m.group);
-      row.style.gridTemplateColumns='repeat('+Math.min(group.length,3)+',1fr)';
+      // v0.8.4 对话式上下排列，不再并排卡片（.compare 已改纵向 flex）
       group.forEach(g=>row.appendChild(msgEl(g)));
       box.appendChild(row); i+=group.length;
     }else{ box.appendChild(msgEl(m)); i++; }
@@ -3015,7 +3084,7 @@ var m=t.messages[i];
 if(m.group){
 var row=document.createElement('div'); row.className='compare';
 var group=t.messages.filter(function(x){return x.group===m.group});
-row.style.gridTemplateColumns='repeat('+Math.min(group.length,3)+',1fr)';
+// v0.8.4 对话式上下排列，不再并排卡片（.compare 已改纵向 flex）
 group.forEach(function(g,gi){var el=msgEl(g);el.dataset.msgIndex=String(i+gi);row.appendChild(el);});
 box.appendChild(row); i+=group.length;
 }else{ var el2=msgEl(m); el2.dataset.msgIndex=String(i); box.appendChild(el2); i++;}
@@ -3226,11 +3295,13 @@ function collectMemberRows(box){
 var rows=[].slice.call(box.querySelectorAll('.ngMemberRow'));
 return rows.filter(function(r){return r.querySelector('input[type=checkbox]').checked}).map(function(r){
 var cb=r.querySelector('input[type=checkbox]');
+var msel=r.querySelector('.ngMemberModel');
 return WB.normalizeMember({
 tool:cb.dataset.tool, account:cb.dataset.account, name:cb.dataset.name,
 providerId:cb.dataset.providerId||null,
 displayName:r.querySelector('.ngDisplayName').value.trim(),
-isMain:r.querySelector('.ngMainRadio').checked
+isMain:r.querySelector('.ngMainRadio').checked,
+model:msel?msel.value:''
 });
 });
 }
@@ -3246,6 +3317,7 @@ var g=normalizeGroup({id:'grp'+Date.now(),name:name,mode:ngMode,members:members,
 projectDir:ngMode==='project'?$('ngProjectDir').value.trim():'',tasks:[],
 permission:window.WBCore?WBCore.normalizePermission(localStorage.getItem('permDefaultV1')):'view'});
 groups.push(g); curGroupId=g.id; saveGroups();
+if(window.__v84BackupMembers)window.__v84BackupMembers(g);
 $('newGroupDlg').close();
 newTopic(); openGroup(g.id);
 return true;
@@ -3265,7 +3337,9 @@ memberDlg.querySelector('#memberCancel').onclick=function(){memberDlg.close();};
 function saveMemberForm(){
 var g=curGroup(); if(!g)return false;
 g.members=collectMemberRows($('memberRows'));
-saveGroups(); memberDlg.close();
+saveGroups();
+if(window.__v84BackupMembers)window.__v84BackupMembers(g);
+memberDlg.close();
 openGroup(g.id);
 return true;
 }
@@ -3867,8 +3941,9 @@ filterCatalog:WB.filterCatalog,orderTargets:WB.orderTargets,normalizeLang:WB.nor
 // ================= v0.7.0 自动更新 + 更新日志 =================
 // 每版发版时：同步更新下面 CHANGELOG 首条，并把同样内容写进 GitHub Release 说明，
 // 这样旧版弹窗/设置页看到的更新内容与更新日志一致。
-var APP_VERSION='0.8.3';
+var APP_VERSION='0.8.4';
 var CHANGELOG=[
+{version:'0.8.4',date:'2026-12-16',notes:'浅色主题整套配色重做：对话/群聊标签、自己发的消息、API 模型标签在浅色下都看得清；聊天输入框有明确底色和边框，附件/权限/发送按钮样式归位，@ 成员胶囊和成员下拉收进输入框内不再飘在外面。\n设置不记忆根治：会话权限、成员勾选、主智能体、群内别名保存后双写备份并读回校验，写不进去当场提示；老群成员为空时把实际在答的模型落成真实成员，成员设置回显兼容老账号名。\n附件预览改到右侧：点预览在对话框右侧开预览区，预览区左侧列文件清单可切换，不再挤在气泡里。\n模型卡去掉改名入口，模型就叫模型名（同类多密钥自动编号名保留显示）；新增「刷新模型列表」：用已填密钥调官方 models 接口拉最新模型填入下拉（模型页、单聊版本、群成员版本都可用），拉取失败明确提示并保留预设与自填，密钥只发往对应厂商官方接口。\n群成员模型版本可在群里切换：成员设置里每个成员单独选版本（或跟随模型页），只影响该群该成员，消息标签显示实际版本。\n群聊回复改对话式上下排列：一问多答一条接一条像群聊，主智能体汇总最后，成员再多也不横向挤。老数据不丢。'},
 {version:'0.8.3',date:'2026-12-14',notes:'输入区一体：附件、成员选择、权限、发送收进输入框内，不再挤一排；占位文字缩短，@ 指定提示并入一行。\n对话框加宽到约 800px，气泡与背景拉开层次但不刺眼，右侧文件预览区也有色差区分。回复排版优化：代码块带复制代码按钮、长代码可折叠/展开，行距收紧，消息头更紧凑；每条消息带时间戳。\n回复生成附件：模型回复带文件名文件（如 SKILL.md）时生成附件卡片，可预览、保存到工作区、另存为，技能文件可一键存进技能库。\n权限三档：仅查看 / 工作区内修改 / 完全权限。设置里设全局默认（默认仅查看），新建会话自动带上，每个会话/群聊可单独改；仅查看不生成文件，工作区内修改存工作区，完全权限可另存为到任意位置。\n左上角换统一科技节点图标；@ 列表显示群内别名、头像字母居中；新建会话先选模型不默认 Gemini；群聊头像可点头像换图；会话列表未读红点加条数，点开清掉。\n技能书改造：「垃圾桶」改名「垃圾箱」，左栏导航（首页/模型/本机/技能/垃圾箱，带小图标）从左栏最下方挪到品牌区下方、新建会话/新建群聊按钮上方，打开软件默认进首页并高亮首页，首次使用先看清各入口；左栏「会话」标题右侧可切换混排/分开（默认混排，分开时单独会话与群聊分组显示），选择会记住；技能页去掉重复新增按钮，三个入口统一为下载技能书 / 上传技能书 / 编写技能书。下载只收 https 技能链接并校验、抓不到明确提示；上传只收 md 并自动识别填充；每个技能书可按标准模板下载，上传弹窗提供 5 个 md 模板下载。老数据不丢。'},
 {version:'0.8.2',date:'2026-12-14',notes:'修复 API 密钥输入框输入不了：所有弹窗（含动态创建的添加模型弹窗）打开时统一暂停内嵌网页抢焦点，密钥/粘贴输入框可点击、粘贴、编辑。\n模型页空状态引导：还没有模型时明确提示点哪里添加、需要填 API 密钥，添加入口醒目；不预置默认模型。\n对话框美化：气泡收窄居中不铺满，自己右对齐柔和蓝、对方左对齐深灰，圆角间距舒适，头像名字模型标签小字，复制悬停才显，生成中三点状态，输入框大圆角。\n群聊输入 @ 弹出成员列表，可上下键选、回车插入，含所有人。\n消息头显示别名（群内名/会话别名）而非模型原名，改名入口美化；输入框旁去掉模型密钥按钮和模型两字，只留模型/版本切换。\n会话改名：标题双击改名，左栏会话/群聊右键菜单改名或删除；删除进垃圾桶（左下角原重复设置位置），可找回或彻底删除，彻底删除二次确认。老数据不丢。'},
 {version:'0.8.1',date:'2026-12-13',notes:'修复单聊/群聊输入框不能输入：聊天输入区置顶可点击，打开会话自动聚焦，内嵌网页不再抢焦点；模型切换立即生效，发送请求使用当前选中模型名，历史报错不再冒充当前模型。\n模型与会话分开：一个密钥对应一个模型，默认名如 DeepSeek，新增同类密钥自动编号 DeepSeek-01，相同密钥提示该密钥已存在、不重复添加；全界面去掉账号叫法。同一模型可用在多个会话，每个会话和每个群聊可给模型起不同名字，群聊 @ 使用群内名。\n导航简化为首页/模型/本机/技能/设置：模型页只管模型，本机页只放本机版启动，技能页只管技能，首页不动；左栏不再常驻已添加模型列表。\n设置删除侧边栏样式等失效项，只保留生效设置。老模型、密钥、会话、群聊自动迁移不丢。'},
@@ -4075,8 +4150,9 @@ function memberRowsSnapshot(boxId){
     var cb=r.querySelector('input[type=checkbox]');
     var dn=r.querySelector('.ngDisplayName');
     var radio=r.querySelector('.ngMainRadio');
+    var msel=r.querySelector('.ngMemberModel');
     return [cb?cb.dataset.tool+'/'+cb.dataset.account:'',cb&&cb.checked?1:0,
-      dn?dn.value.trim():'',radio&&radio.checked?1:0];
+      dn?dn.value.trim():'',radio&&radio.checked?1:0,msel?msel.value:''];
   });
 }
 var CONFIGS={
@@ -5082,7 +5158,7 @@ memberProviderId=function(m){
 memberStatus=function(m,list){
   var t=toolById(m.tool);
   var pid=memberProviderId(m);
-  if(pid&&(list||[]).some(function(p){return p.id===pid;}))return {can:true,text:'可自动回复 · '+(t&&t.type==='api'?v8ModelFor(t,m.account):'CLI')};
+  if(pid&&(list||[]).some(function(p){return p.id===pid;}))return {can:true,text:'可自动回复 · '+(t&&t.type==='api'?(m.model||v8ModelFor(t,m.account)):'CLI')};
   if(t&&t.type==='api')return {can:false,text:'待填密钥：去「模型」页填好即可自动回复'};
   if(t&&t.type==='cli')return {can:false,text:'CLI 未填命令'};
   if(t&&(t.type==='client'||t.localOnly))return {can:false,text:'启动本机版后手动聊，群里 @ 不自动启动'};
@@ -5101,7 +5177,7 @@ function v8FocusChatInput(id){
 callProvider=async function(p,history,onDelta,signal){
   onDelta=onDelta||function(){};
   // 发送瞬间重读当前选中模型，显示什么就请求什么，不用旧缓存
-  if(p&&p.toolId&&p.account){
+  if(p&&p.toolId&&p.account&&!p.modelOverride){
     var freshChoices=v8Json('modelChoicesV1',{});
     var freshTool=toolById(p.toolId);
     if(freshTool&&freshTool.type==='api'){
@@ -5570,9 +5646,9 @@ function renderV8ModelSection(home){
       ctl.appendChild(v8El('span','','当前模型'));
       var sel=document.createElement('select');
       var preset=WB.modelPreset(t.providerId||t.id);
-      var choices=preset?preset.choices.slice():[];
       var cur=v8ModelFor(t,a);
-      if(choices.indexOf(cur)<0)choices.unshift(cur);
+      var fetched=(window.__v84ModelLists||{})[v8Key(t.id,a)]||[];
+      var choices=WB.mergeModelChoices(preset?preset.choices:[],fetched,cur);
       choices.forEach(function(m){
         var o=document.createElement('option');o.value=m;o.textContent=m;sel.appendChild(o);
       });
@@ -5602,7 +5678,7 @@ function renderV8ModelSection(home){
     if(t.type==='api'&&!hasKey)btns.appendChild(v8Btn('填写密钥','v8WarnBtn',function(){openV8KeyDlg(t,a);}));
     else btns.appendChild(v8Btn('单聊','primary',function(){openTool(t,a);}));
     if(t.type==='api'&&hasKey)btns.appendChild(v8Btn('改密钥','',function(){openV8KeyDlg(t,a);}));
-    btns.appendChild(v8Btn('✎ 改名','v8RenameBtn',function(){renameV8Account(t,a);}));
+    if(t.type==='api'&&hasKey)btns.appendChild(v8Btn('刷新模型列表','',function(){if(window.__v84RefreshModels)window.__v84RefreshModels(t,a,this);}));
     btns.appendChild(v8Btn('+模型','',function(){addV8Account(t);}));
     btns.appendChild(v8Btn('删除模型','danger',function(){deleteV8Account(t,a);}));
     card.appendChild(btns);
@@ -6038,9 +6114,9 @@ function renderV8ModelSwitchers(){
     if(t&&t.type==='api'){
       ver.style.display='';
       var preset=WB.modelPreset(t.providerId||t.id);
-      var choices=preset?preset.choices.slice():[];
       var curModel=v8ModelFor(t,current.acct);
-      if(choices.indexOf(curModel)<0)choices.unshift(curModel);
+      var fetched=(window.__v84ModelLists||{})[v8Key(t.id,current.acct)]||[];
+      var choices=WB.mergeModelChoices(preset?preset.choices:[],fetched,curModel);
       choices.forEach(function(m){
         var opt=document.createElement('option');opt.value=m;opt.textContent=m;ver.appendChild(opt);
       });
@@ -6297,6 +6373,8 @@ sendGroup=async function(){
   var targets=routed.targets.map(function(m){
     var pid=memberProviderId(m);
     var p=list.find(function(x){return x.id===pid;});
+    // 群内单独选了模型版本就用那个，只影响本群本成员
+    if(p&&m.model)p=Object.assign({},p,{model:m.model,modelOverride:true});
     return {member:m,provider:p||null};
   });
   var callable=targets.filter(function(x){return x.provider;});
@@ -6432,7 +6510,8 @@ buildMemberRows=async function(box,existing){
     return;
   }
   candidates.forEach(function(c){
-    var old=(existing||[]).map(WB.normalizeMember).find(function(m){return WB.memberKey(m)===WB.memberKey(c);});
+    // 回显匹配兼容老账号名（账号1/API），否则勾选/主智能体/群内名看着像没记住
+    var old=WB.matchSavedMember(existing||[],c,candidates);
     var row=v8El('div','ngMemberRow');
     var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!old;
     cb.dataset.tool=c.tool;cb.dataset.account=c.account;cb.dataset.name=c.name;
@@ -6446,6 +6525,25 @@ buildMemberRows=async function(box,existing){
     var dn=document.createElement('input');dn.type='text';dn.className='ngDisplayName';
     dn.placeholder='群内名（可空）';dn.value=old?old.displayName:'';
     row.appendChild(dn);
+    // 群内单独选模型版本：空=跟随模型页；只影响这个群这个成员
+    var t84=toolById(c.tool);
+    var msel=document.createElement('select');msel.className='ngMemberModel';
+    msel.title='这个成员在本群用的模型版本';
+    if(t84&&t84.type==='api'){
+      var preset84=WB.modelPreset(t84.providerId||t84.id);
+      var fetched84=(window.__v84ModelLists||{})[v8Key(t84.id,c.account)]||[];
+      var cur84=(old&&old.model)||'';
+      var follow84=document.createElement('option');follow84.value='';
+      follow84.textContent='跟随模型页 · '+v8ModelFor(t84,c.account);msel.appendChild(follow84);
+      WB.mergeModelChoices(preset84?preset84.choices:[],fetched84,cur84).forEach(function(m){
+        var o=document.createElement('option');o.value=m;o.textContent=m;msel.appendChild(o);
+      });
+      msel.value=cur84;
+    }else{
+      var o84=document.createElement('option');o84.value='';o84.textContent='—';msel.appendChild(o84);
+      msel.disabled=true;
+    }
+    row.appendChild(msel);
     var mainLabel=document.createElement('label');
     var radio=document.createElement('input');radio.type='radio';radio.name='ngMain';radio.className='ngMainRadio';
     radio.checked=!!(old&&old.isMain);
@@ -6454,7 +6552,7 @@ buildMemberRows=async function(box,existing){
     box.appendChild(row);
   });
   (existing||[]).map(WB.normalizeMember).forEach(function(m){
-    if(candidates.some(function(c){return WB.memberKey(c)===WB.memberKey(m);}))return;
+    if(candidates.some(function(c){return WB.matchSavedMember([m],c,candidates);}))return;
     var row=v8El('div','ngMemberRow');
     var cb=document.createElement('input');cb.type='checkbox';cb.checked=false;cb.disabled=true;
     cb.dataset.tool=m.tool;cb.dataset.account=m.account;cb.dataset.name=m.name;
@@ -6466,6 +6564,9 @@ buildMemberRows=async function(box,existing){
     row.appendChild(nameCell);
     var dn=document.createElement('input');dn.type='text';dn.className='ngDisplayName';dn.disabled=true;dn.value=m.displayName||'';
     row.appendChild(dn);
+    var msel2=document.createElement('select');msel2.className='ngMemberModel';msel2.disabled=true;
+    var o2=document.createElement('option');o2.value=m.model||'';o2.textContent=m.model||'—';
+    msel2.appendChild(o2);row.appendChild(msel2);
     var mainLabel=document.createElement('label');
     var radio=document.createElement('input');radio.type='radio';radio.name='ngMain';radio.className='ngMainRadio';radio.disabled=true;
     mainLabel.appendChild(radio);mainLabel.appendChild(document.createTextNode(' 主智能体'));
@@ -6549,7 +6650,7 @@ function v8MentionItems(query){
     members.forEach(function(m){
       var t=toolById(m.tool);
       items.push({label:WB.memberDisplayName(m),
-        sub:(m.displayName?m.name+' · ':'')+(t&&t.type==='api'?v8ModelFor(t,m.account):(t?t.name:m.tool)),
+        sub:(m.displayName?m.name+' · ':'')+(t&&t.type==='api'?(m.model||v8ModelFor(t,m.account)):(t?t.name:m.tool)),
         tool:m.tool,account:m.account});
     });
   }else{
@@ -6673,15 +6774,26 @@ if(g)return {kind:'group',obj:g};
 }
 return null;
 }
+function permBackup(){
+try{return JSON.parse(localStorage.getItem('permByTargetV1')||'{}');}catch(e){return {};}
+}
 function currentPerm(){
 var t=permTarget();
-return WB.normalizePermission((t&&t.obj.permission)||globalPerm());
+if(t){
+var backed=permBackup()[t.kind+':'+t.obj.id];
+if(backed)return WB.normalizePermission(backed);
+if(t.obj.permission)return WB.normalizePermission(t.obj.permission);
+}
+return globalPerm();
 }
 function setCurrentPerm(p){
 p=WB.normalizePermission(p);
 var t=permTarget();
 if(t){
 t.obj.permission=p;
+var map=permBackup();map[t.kind+':'+t.obj.id]=p;
+try{localStorage.setItem('permByTargetV1',JSON.stringify(map));}
+catch(e){alert('权限保存失败：本机存储写不进去（可能空间满了）。');}
 if(t.kind==='solo')window.__wbV8.saveSoloSessions();else saveGroups();
 }
 syncPermUI();
@@ -6835,14 +6947,17 @@ var main=el('span','fmain');
 main.appendChild(el('b','',file.name));
 main.appendChild(el('span','',(file.lang||'文件')+' · '+Math.max(1,Math.round(file.content.length/102.4)/10)+' KB'+(file.isSkill?' · 技能书':'')));
 card.appendChild(main);
-var preview=null;
 card.appendChild(btn('预览','',function(){
-if(preview){preview.remove();preview=null;this.textContent='预览';return;}
-preview=el('div','v83FilePreview');
-if(/\.md$|\.markdown$/i.test(file.name))preview.innerHTML=renderMarkdown(file.content);
-else preview.textContent=file.content;
-box.appendChild(preview);
-this.textContent='收起';
+// v0.8.4：右侧开预览区（左侧文件清单可切换），不在气泡里挤
+if(window.__v84OpenFilePreview){
+var all=[];
+document.querySelectorAll('.v83Files').forEach(function(b){
+if(b._msg)WB.extractReplyFiles(b._msg.text||'').forEach(function(f){
+if(!all.some(function(x){return x.name===f.name&&x.content===f.content;}))all.push(f);
+});
+});
+window.__v84OpenFilePreview(all.length?all:files,file);
+}
 }));
 var saveBtn=btn('保存到工作区','primary',function(){saveToWorkspace(file,saveBtn);});
 card.appendChild(saveBtn);
@@ -6892,16 +7007,19 @@ return box;
 }
 function setupComposers(){
 // 群聊：附件 + 成员选择 + 权限 | 停止 发送
-var groupModelWrap=document.querySelector('#composer.v8ComposerModel');
+var groupModelWrap=document.querySelector('#composer .v8ComposerModel');
 var spacer1=el('span','v83Spacer');
 var groupBox=buildComposerBox('groupInput',[
 $('btnAttach'),groupModelWrap,makePermControl(),spacer1,$('btnStop'),$('btnSend')
 ]);
 var picker=$('v8MentionPicker');
 if(groupBox&&picker)groupBox.appendChild(picker);
+// @ 成员胶囊收进输入框内顶部，不飘在框外
+var mRow=$('mentionRow');
+if(groupBox&&mRow)groupBox.insertBefore(mRow,groupBox.firstChild);
 $('groupInput').placeholder='输入消息，Enter 发送（@ 某人只叫它答）';
 // 单聊：模型/版本 + 权限 | 发送
-var soloModelWrap=document.querySelector('#cliRow.v8ComposerModel');
+var soloModelWrap=document.querySelector('#cliRow .v8ComposerModel');
 var spacer2=el('span','v83Spacer');
 buildComposerBox('cliInput',[soloModelWrap,makePermControl(),spacer2,$('btnCliSend')]);
 $('cliInput').placeholder='输入消息，Enter 发送';
@@ -7085,6 +7203,190 @@ else if(scene==='cli'&&current&&window.__wbV8){
   if(curTool83)openTool(curTool83,current.acct,{sessionId:window.__wbV8.currentSessionId()});
   setupComposers();
 }
+})();
+</script>
+
+<script>
+// ================= v0.8.4 持久化根治 / 刷新模型列表 / 右栏文件预览 =================
+(function(){
+var WB=window.WBCore;
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+
+// 兜底：成员/模型下拉必须在输入框内（旧选择器写错曾飘在框外）
+(function fixComposerWraps(){
+[['#composer','#groupInput'],['#cliRow','#cliInput']].forEach(function(pair){
+var wrap=document.querySelector(pair[0]+' .v8ComposerModel');
+var inp=$(pair[1].slice(1));
+var box=inp&&inp.closest('.v83ComposerBox');
+var bar=box&&box.querySelector('.v83ComposerBar');
+if(wrap&&bar&&wrap.parentNode!==bar)bar.insertBefore(wrap,bar.children[1]||null);
+});
+var mRow=$('mentionRow');
+var gInp=$('groupInput');
+var gBox=gInp&&gInp.closest('.v83ComposerBox');
+if(mRow&&gBox&&mRow.parentNode!==gBox)gBox.insertBefore(mRow,gBox.firstChild);
+})();
+
+// ---------- 官方模型列表缓存 + 刷新（密钥只发往对应厂商官方接口） ----------
+try{window.__v84ModelLists=JSON.parse(localStorage.getItem('modelListsV1')||'{}');}
+catch(e){window.__v84ModelLists={};}
+window.__v84RefreshModels=async function(t,acct,button){
+var label=window.__wbV8?window.__wbV8.accountLabel(t,acct):t.name;
+if(button){button.disabled=true;button.textContent='刷新中…';}
+try{
+var cfg=window.workbench&&window.workbench.getConfig?await window.workbench.getConfig():{};
+var keys=(cfg&&cfg.toolKeys)||{};
+var key=keys[t.id+'::'+acct]||keys[t.id]||'';
+if(!key)throw new Error('还没填密钥，先填密钥再刷新模型列表。');
+var p={kind:t.kind||'openai',providerId:t.providerId||t.id,base:(t.base||'').replace(/\/$/,''),key:key};
+var req=WB.buildModelsRequest(p);
+var resp;
+try{resp=await fetch(req.url,{method:req.method,headers:req.headers});}
+catch(e){throw new Error('连不上官方接口（'+(e.message||e)+'），检查网络/代理后重试；下拉仍保留预设和自填。');}
+if(!resp.ok){
+var hint=(resp.status===401||resp.status===403)?'密钥可能无效或没权限，重新填密钥。':
+resp.status===404?'这个接口没有模型列表接口，下拉保留预设和自填。':'';
+throw new Error('官方接口返回 HTTP '+resp.status+'。'+hint);
+}
+var json=await resp.json();
+var models=WB.parseModelsResponse(p,json);
+if(!models.length)throw new Error('官方接口没返回可用模型，下拉保留预设和自填。');
+window.__v84ModelLists[t.id+'::'+acct]=models;
+try{localStorage.setItem('modelListsV1',JSON.stringify(window.__v84ModelLists));}catch(e){}
+alert('「'+label+'」已刷新官方模型列表，共 '+models.length+' 个，下拉里可直接选最新模型。');
+if(window.__wbV8)window.__wbV8.openManage('models');
+}catch(e){
+alert('刷新模型列表失败：'+(e.message||e));
+}finally{
+if(button){button.disabled=false;button.textContent='刷新模型列表';}
+}
+};
+
+// ---------- 成员/别名/主智能体权威备份 + 启动恢复 ----------
+function memberBackup(){
+try{return JSON.parse(localStorage.getItem('groupMembersV1')||'{}');}catch(e){return {};}
+}
+window.__v84BackupMembers=function(g){
+if(!g)return;
+var map=memberBackup();
+map[g.id]=(g.members||[]).map(WB.normalizeMember);
+try{localStorage.setItem('groupMembersV1',JSON.stringify(map));}
+catch(e){alert('成员保存失败：本机存储写不进去（可能空间满了），勾选/群内名/主智能体可能没记住。');return;}
+// 读回校验：写进去的和读回来的一致才算记住
+var back=memberBackup()[g.id]||[];
+if(JSON.stringify(back)!==JSON.stringify(map[g.id])){
+alert('成员保存校验不一致，请再保存一次；若反复出现，检查本机存储空间。');
+}
+};
+// 启动恢复：有备份的群以备份为准（包括故意清空）；没备份且成员为空的老群，
+// 把此前靠回退逻辑在答的模型落成真实成员，成员设置里勾选状态才真实。
+(function restoreMembers(){
+var map=memberBackup();
+var changed=false;
+groups.forEach(function(g){
+if(Object.prototype.hasOwnProperty.call(map,g.id)){
+var restored=(map[g.id]||[]).map(WB.normalizeMember);
+if(JSON.stringify(restored)!==JSON.stringify((g.members||[]).map(WB.normalizeMember))){
+g.members=restored;changed=true;
+}
+}else if(!g.members||!g.members.length){
+var models=window.__wbV8?window.__wbV8.models():[];
+if(models.length){
+g.members=models.map(function(x){
+return WB.normalizeMember({tool:x.tool.id,account:x.account,name:x.label,
+providerId:x.tool.providerId||null});
+});
+changed=true;
+}
+}
+});
+if(changed){
+saveGroups();
+groups.forEach(function(g){window.__v84BackupMembers(g);});
+if(scene==='group'&&typeof refreshBannerAndMentions==='function')refreshBannerAndMentions();
+}
+})();
+// 权限备份回填到会话/群对象，对象与备份一致
+(function restorePerms(){
+var map={};
+try{map=JSON.parse(localStorage.getItem('permByTargetV1')||'{}');}catch(e){}
+var gChanged=false,sChanged=false;
+groups.forEach(function(g){
+var p=map['group:'+g.id];
+if(p&&g.permission!==p){g.permission=p;gChanged=true;}
+});
+if(window.__wbV8){
+(window.__wbV8.sessions()||[]).forEach(function(s){
+var sess=window.__wbV8.sessionById(s.sessionId||s.id);
+var p=sess&&map['solo:'+sess.id];
+if(p&&sess.permission!==p){sess.permission=p;sChanged=true;}
+});
+}
+if(gChanged)saveGroups();
+if(sChanged)window.__wbV8.saveSoloSessions();
+})();
+// 保存读回校验：groups 写后读回比对，写不进去当场提示，不再静默丢
+var _saveGroups84=saveGroups;
+saveGroups=function(){
+try{_saveGroups84();}
+catch(e){alert('保存失败：本机存储写不进去（可能空间满了），成员/权限可能没记住。');return;}
+try{
+var back=JSON.parse(localStorage.getItem('groupsV1')||'[]');
+var cur=back.find(function(g){return g.id===curGroupId;});
+var mine=groups.find(function(g){return g.id===curGroupId;});
+if(mine&&cur&&JSON.stringify((cur.members||[]).map(WB.normalizeMember))!==
+JSON.stringify((mine.members||[]).map(WB.normalizeMember))){
+alert('成员保存校验不一致，请再保存一次。');
+}
+}catch(e){}
+};
+
+// ---------- 右栏附件预览：左侧文件清单 + 右侧内容 ----------
+var right=$('right');
+var panel=el('div','');panel.id='v84FilePanel';
+var head=el('div','v84FileHead');
+var headTitle=el('b','','文件预览');
+var closeBtn=el('button','','关闭预览');closeBtn.type='button';
+closeBtn.onclick=function(){
+right.classList.remove('v84FileMode');
+if(scene==='group'||scene==='cli'){right.classList.remove('open');document.body.classList.remove('right-open');}
+};
+head.appendChild(headTitle);head.appendChild(closeBtn);
+var main=el('div','v84FileMain');
+var listBox=el('div','v84FileList');
+var view=el('div','v84FileView');
+main.appendChild(listBox);main.appendChild(view);
+panel.appendChild(head);panel.appendChild(main);
+right.appendChild(panel);
+window.__v84OpenFilePreview=function(files,selected){
+files=files||[];
+if(!files.length)return;
+var sel=selected&&files.some(function(f){return f.name===selected.name&&f.content===selected.content;})
+?selected:files[0];
+function render(){
+listBox.innerHTML='';
+files.forEach(function(f){
+var b=el('button',f===sel?'sel':'');
+b.type='button';
+b.appendChild(document.createTextNode((f.isSkill?'📖 ':'📄 ')+f.name));
+b.appendChild(el('small','',(f.lang||'文件')+' · '+Math.max(1,Math.round(f.content.length/102.4)/10)+' KB'));
+b.onclick=function(){sel=f;render();};
+listBox.appendChild(b);
+});
+headTitle.textContent='文件预览 · '+sel.name;
+if(/\.md$|\.markdown$/i.test(sel.name)){
+view.className='v84FileView md';
+view.innerHTML=renderMarkdown(sel.content);
+}else{
+view.className='v84FileView';
+view.textContent=sel.content;
+}
+view.scrollTop=0;
+}
+render();
+right.classList.add('open');right.classList.add('v84FileMode');
+document.body.classList.add('right-open');
+};
 })();
 </script>
 
