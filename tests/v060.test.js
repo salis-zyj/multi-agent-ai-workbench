@@ -84,7 +84,7 @@ assert.strictEqual(core.cleanSearchUrl('https://localhost:3000'), '');
 const fs = require('fs');
 const path = require('path');
 const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
-assert.strictEqual(pkg.version, '0.8.3');
+assert.strictEqual(pkg.version, '0.8.4');
 assert.ok(pkg.dependencies && pkg.dependencies['electron-updater'], '缺 electron-updater 依赖');
 assert.deepStrictEqual(pkg.build.publish, [{ provider: 'github', owner: 'salis-zyj', repo: 'multi-agent-ai-workbench', releaseType: 'release' }]);
 const wf = fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'build-windows.yml'), 'utf8');
@@ -93,7 +93,7 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'u
 for (const id of ['btnCheckUpdate', 'btnDownloadUpdate', 'btnInstallUpdate', 'btnChangelog', 'updateDlg', 'changelogDlg', 'updateNotes', 'updateDlgNotes']) {
   assert.ok(html.includes('id="' + id + '"'), '缺更新 UI: ' + id);
 }
-assert.ok(html.includes("version:'0.8.2'"), '更新日志缺当前版本条目');
+assert.ok(html.includes("version:'0.8.4'"), '更新日志缺当前版本条目');
 // v0.7.1 品牌：AgentParlor、appId 不变保更新/数据、图标配置齐全
 assert.strictEqual(pkg.build.productName, 'AgentParlor');
 assert.strictEqual(pkg.build.appId, 'com.saliszyj.multiagent.workbench');
@@ -396,8 +396,8 @@ assert.ok(!html.includes('data-v8nav="settings"'), '左下角仍有重复设置�
 assert.ok(!html.includes("v8Btn('会话改名'"), '输入框旁仍有会话改名按钮');
 assert.ok(html.includes('#btnSoloSettings{display:none!important}'), '输入框旁模型密钥按钮未去掉');
 assert.ok(html.includes('max-width:min(800px,92%)'), 'v0.8.3 气泡未加宽');
-assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8')).version==='0.8.3','package 版本未升 0.8.3');
-assert.ok(html.includes("APP_VERSION='0.8.3'"), 'APP_VERSION 未升 0.8.3');
+assert.ok(JSON.parse(fs.readFileSync(path.join(__dirname,'..','package.json'),'utf8')).version==='0.8.4','package 版本未升 0.8.4');
+assert.ok(html.includes("APP_VERSION='0.8.4'"), 'APP_VERSION 未升 0.8.4');
 
 
 // v0.8.3 权限三档
@@ -490,5 +490,55 @@ assert.ok(main83.includes("save-workspace-file"), '主进程缺工作区保存')
 assert.ok(main83.includes('safeFileName'), '工作区保存未清洗文件名');
 const preload83 = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js'), 'utf8');
 assert.ok(preload83.includes('saveWorkspaceFile'), 'preload 缺工作区保存桥');
+
+// v0.8.4 成员回显匹配：老账号名对到实例名候选，多实例不串人
+const cand84 = [
+  { tool: 'deepseek-api', account: 'DeepSeek', name: 'DeepSeek' },
+  { tool: 'gemini-api', account: 'Gemini', name: 'Gemini' }
+];
+const saved84 = [
+  { tool: 'deepseek-api', account: '账号1', name: 'DeepSeek', displayName: '小深', isMain: true, model: 'deepseek-v4-pro' }
+];
+const hit84 = core.matchSavedMember(saved84, cand84[0], cand84);
+assert.ok(hit84 && hit84.displayName === '小深' && hit84.isMain, '老账号名成员应回显勾选/别名/主智能体');
+assert.strictEqual(hit84.model, 'deepseek-v4-pro', '成员群内模型版本应保留');
+assert.strictEqual(core.matchSavedMember(saved84, cand84[1], cand84), null);
+const candMulti84 = cand84.concat([{ tool: 'deepseek-api', account: 'DeepSeek-01', name: 'DeepSeek-01' }]);
+assert.strictEqual(core.matchSavedMember(saved84, candMulti84[0], candMulti84), null,
+  '同工具多实例时老账号名不应乱对，避免串人');
+assert.strictEqual(core.normalizeMember({ tool: 'x', account: 'y' }).model, '', '成员模型缺省跟随模型页');
+// v0.8.4 官方模型列表请求/解析/合并
+const gemModelsReq = core.buildModelsRequest({ kind: 'gemini', providerId: 'gemini', key: 'K' });
+assert.ok(gemModelsReq.url.startsWith('https://generativelanguage.googleapis.com/v1beta/models'));
+assert.strictEqual(gemModelsReq.headers['x-goog-api-key'], 'K');
+assert.deepStrictEqual(core.parseModelsResponse({ kind: 'gemini' }, { models: [
+  { name: 'models/gemini-9-flash', supportedGenerationMethods: ['generateContent'] },
+  { name: 'models/text-embedding-1', supportedGenerationMethods: ['embedContent'] },
+  { name: 'models/gemini-9-flash', supportedGenerationMethods: ['generateContent'] }
+]}), ['gemini-9-flash'], 'Gemini 只留可生成文本的模型并去重');
+const oaModelsReq = core.buildModelsRequest({ kind: 'openai', providerId: 'deepseek', base: 'https://api.deepseek.com/', key: 'K2' });
+assert.strictEqual(oaModelsReq.url, 'https://api.deepseek.com/models');
+assert.strictEqual(oaModelsReq.headers.Authorization, 'Bearer K2');
+assert.deepStrictEqual(core.parseModelsResponse({ kind: 'openai' },
+  { data: [{ id: 'deepseek-v9' }, { id: 'deepseek-v9' }, {}] }), ['deepseek-v9']);
+const clModelsReq = core.buildModelsRequest({ kind: 'openai', providerId: 'claude', base: 'https://api.anthropic.com/v1', key: 'K3' });
+assert.strictEqual(clModelsReq.headers['x-api-key'], 'K3');
+assert.ok(clModelsReq.headers['anthropic-version'], 'Claude 模型列表需版本头');
+assert.deepStrictEqual(core.mergeModelChoices(['a', 'b'], ['c', 'a'], 'b'), ['b', 'c', 'a'],
+  '下拉合并：当前选中在列、官方最新优先、预设兜底');
+// v0.8.4 界面逻辑存在性
+for (const needle of ['permByTargetV1', 'groupMembersV1', '__v84BackupMembers', '__v84RefreshModels',
+  '刷新模型列表', 'modelListsV1', '__v84OpenFilePreview', 'v84FilePanel', 'v84FileList',
+  'ngMemberModel', '跟随模型页', 'modelOverride', 'matchSavedMember',
+  'html[data-theme="light"] .msg.me', 'html[data-theme="light"] .v8Tag.solo',
+  '#composer .v8ComposerModel', '#cliRow .v8ComposerModel',
+  '.compare{display:flex;flex-direction:column']) {
+  assert.ok(html.includes(needle), '缺 v0.8.4 界面逻辑: ' + needle);
+}
+assert.ok(!html.includes("v8Btn('✎ 改名'"), '模型卡仍有改名入口');
+assert.ok(!html.includes('gridTemplateColumns'), '群聊仍并排卡片');
+assert.ok(!html.includes("querySelector('#composer.v8ComposerModel')"), '成员下拉选择器仍写错会飘在框外');
+const readme84 = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8');
+assert.ok(readme84.includes('## v0.8.4'), 'README 缺 v0.8.4 小节');
 
 console.log('v0.6 单元验证全部通过');

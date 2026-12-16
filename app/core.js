@@ -69,8 +69,27 @@
     return {
       tool: m.tool || '', account: m.account || '', name: m.name || m.tool || '',
       displayName: String(m.displayName || '').trim(),
-      providerId: m.providerId || null, isMain: !!m.isMain
+      providerId: m.providerId || null, isMain: !!m.isMain,
+      // 群内单独选的模型版本；空 = 跟随模型页当前版本
+      model: String(m.model || '').trim()
     };
+  }
+  // 成员设置回显匹配：老数据 account 可能是「账号1/API/CLI」等旧叫法，
+  // 现在候选 account 是模型实例名（如 DeepSeek / DeepSeek-01），键对不上就会
+  // 表现为勾选/主智能体/群内名「没记住」。精确键优先，其次同工具旧账号名
+  // 对到该工具第一个候选（多实例时只认精确键，避免串人）。
+  var LEGACY_ACCOUNTS = ['账号1', 'API', 'CLI', '本机版', ''];
+  function matchSavedMember(existing, candidate, candidates) {
+    var list = (existing || []).map(normalizeMember);
+    var cand = normalizeMember(candidate);
+    var exact = list.find(function (m) { return memberKey(m) === memberKey(cand); });
+    if (exact) return exact;
+    var sameToolCands = (candidates || []).map(normalizeMember)
+      .filter(function (c) { return c.tool === cand.tool; });
+    if (sameToolCands.length !== 1) return null;
+    return list.find(function (m) {
+      return m.tool === cand.tool && LEGACY_ACCOUNTS.indexOf(m.account) >= 0;
+    }) || null;
   }
   function memberDisplayName(m) {
     m = normalizeMember(m);
@@ -336,6 +355,50 @@
     return fb || (preset?preset.defaultModel:'');
   }
   function providerInstanceId(toolId,account){ return String(toolId||'')+'::'+String(account||'账号1'); }
+  // ---- v0.8.4 刷新官方模型列表（纯逻辑构造/解析，密钥只进对应厂商请求头） ----
+  function buildModelsRequest(p){
+    p=p||{};
+    if(p.kind==='gemini'){
+      return {url:'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',
+        method:'GET',headers:{'x-goog-api-key':p.key||''}};
+    }
+    var base=String(p.base||'').replace(/\/$/,'');
+    if(p.providerId==='claude'){
+      return {url:base+'/models?limit=1000',method:'GET',
+        headers:{'x-api-key':p.key||'','anthropic-version':'2023-06-01'}};
+    }
+    return {url:base+'/models',method:'GET',
+      headers:{'Authorization':'Bearer '+(p.key||'')}};
+  }
+  function parseModelsResponse(p,json){
+    json=json||{};
+    var out=[],seen={};
+    function push(id){
+      id=String(id||'').trim().replace(/^models\//,'');
+      if(!id||seen[id])return;
+      seen[id]=1;out.push(id);
+    }
+    if(p&&p.kind==='gemini'){
+      (Array.isArray(json.models)?json.models:[]).forEach(function(m){
+        var methods=m&&m.supportedGenerationMethods;
+        if(Array.isArray(methods)&&methods.indexOf('generateContent')<0)return;
+        push(m&&(m.name||m.id));
+      });
+    }else{
+      (Array.isArray(json.data)?json.data:[]).forEach(function(m){push(m&&(m.id||m.name));});
+    }
+    return out;
+  }
+  // 下拉选项合并：当前选中永远在列，官方最新列表优先，预设兜底补齐
+  function mergeModelChoices(presetChoices,fetched,current){
+    var out=[],seen={};
+    [current].concat(fetched||[]).concat(presetChoices||[]).forEach(function(m){
+      m=String(m||'').trim();
+      if(!m||seen[m])return;
+      seen[m]=1;out.push(m);
+    });
+    return out;
+  }
   function buildProviderRequest(p,messages,stream){
     p=p||{}; messages=Array.isArray(messages)?messages:[];
     var model=resolveModel(p.providerId,p.model);
@@ -641,14 +704,14 @@
         '### 结论\n……\n\n### 证据\n- ……\n\n### 方案对比\n| 方案 | 成本 | 风险 |\n|---|---|---|\n\n### 推荐与下一步\n……') }
   ];
   var api = { TOOL_CATALOG:TOOL_CATALOG, filterCatalog:filterCatalog, normalizeCustomTool:normalizeCustomTool,
-    normalizeMember:normalizeMember, memberKey:memberKey, memberDisplayName:memberDisplayName,
+    normalizeMember:normalizeMember, memberKey:memberKey, matchSavedMember:matchSavedMember, memberDisplayName:memberDisplayName,
     memberOriginLabel:memberOriginLabel, pickMainMember:pickMainMember, orderTargets:orderTargets,
     findMentionedMembers:findMentionedMembers, searchMessages:searchMessages, detectLoginPage:detectLoginPage, detectEmbeddedBlocked:detectEmbeddedBlocked, aggregateWebState:aggregateWebState,
     parseSearchResults:parseSearchResults, cleanSearchUrl:cleanSearchUrl,
     cleanReleaseNotes:cleanReleaseNotes, filterAddedTools:filterAddedTools, migrateToolKeys:migrateToolKeys, maskSecret:maskSecret,
     BUILTIN_SKILLS:BUILTIN_SKILLS, normalizeSkill:normalizeSkill, skillsForAgent:skillsForAgent, buildSkillPrompt:buildSkillPrompt,
     MODEL_PRESETS:MODEL_PRESETS, modelPreset:modelPreset, resolveModel:resolveModel, providerInstanceId:providerInstanceId,
-    buildProviderRequest:buildProviderRequest, parseOpenAIStreamLine:parseOpenAIStreamLine, parseProviderResponse:parseProviderResponse,
+    buildProviderRequest:buildProviderRequest, buildModelsRequest:buildModelsRequest, parseModelsResponse:parseModelsResponse, mergeModelChoices:mergeModelChoices, parseOpenAIStreamLine:parseOpenAIStreamLine, parseProviderResponse:parseProviderResponse,
     routeGroupTargets:routeGroupTargets, buildSessionList:buildSessionList, groupSessionList:groupSessionList, parseSkillImport:parseSkillImport,
     nextModelInstanceName:nextModelInstanceName, findDuplicateModelKey:findDuplicateModelKey,
     PERMISSION_LEVELS:PERMISSION_LEVELS, normalizePermission:normalizePermission, permissionInfo:permissionInfo,
